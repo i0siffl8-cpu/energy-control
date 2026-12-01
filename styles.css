@@ -137,6 +137,7 @@ ul {
   align-items: center;
   gap: 9px;
   flex-shrink: 0;
+  cursor: pointer;
 }
 
 .brand-wordmark {
@@ -152,10 +153,24 @@ ul {
   font-size: 1.04rem;
 }
 
+.brand-wordmark span {
+  transition: color 0.28s ease;
+}
+
 .brand-mark {
   height: 30px;
   width: auto;
   object-fit: contain;
+  transition: transform 0.35s cubic-bezier(0.22, 1, 0.36, 1), filter 0.35s ease;
+}
+
+.brand-logo:hover .brand-mark {
+  transform: translate(3px, -1.5px) scale(1.07);
+  filter: drop-shadow(0 0 8px rgba(71, 176, 255, 0.58));
+}
+
+.brand-logo:hover .brand-wordmark span:last-child {
+  color: #8fd2ff;
 }
 
 .top-nav {
@@ -531,11 +546,11 @@ ul {
   border-radius: var(--radius-sm);
   background: rgba(18, 43, 77, 0.55);
   border: 1px solid rgba(56, 139, 230, 0.14);
-  transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
+  transition: background 0.22s ease, border-color 0.22s ease, transform 0.22s ease, box-shadow 0.22s ease;
 }
 
 .hero-sys-link:hover {
-  background: rgba(24, 98, 178, 0.38);
+  background: rgba(24, 98, 178, 0.32);
   border-color: var(--border-strong);
   transform: translateX(3px);
 }
@@ -550,6 +565,7 @@ ul {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  transition: background 0.22s ease, color 0.22s ease;
 }
 
 .hero-sys-link .sys-name {
@@ -563,7 +579,83 @@ ul {
 .hero-sys-link .sys-arr {
   color: var(--sky-accent);
   font-size: 0.95rem;
+  transition: color 0.22s ease, transform 0.22s ease;
 }
+
+.hero-sys-link:hover .sys-arr {
+  transform: translateX(2px);
+}
+
+/* Деликатные смысловые цветовые акценты при наведении на направления (Hero + Subnav) */
+.hero-sys-link[href="#kipia"]:hover,
+.subnav-pill[href="#kipia"]:hover,
+.subnav-pill[href="#kipia"].active {
+  background: rgba(56, 162, 255, 0.16);
+  border-color: rgba(92, 192, 255, 0.45);
+}
+.hero-sys-link[href="#kipia"]:hover .sys-icon { background: rgba(56, 162, 255, 0.24); color: #67c8ff; }
+.hero-sys-link[href="#kipia"]:hover .sys-arr,
+.subnav-pill[href="#kipia"]:hover svg,
+.subnav-pill[href="#kipia"].active svg { color: #67c8ff; }
+
+.hero-sys-link[href="#electro"]:hover,
+.subnav-pill[href="#electro"]:hover,
+.subnav-pill[href="#electro"].active,
+.subnav-pill[href="#switchboards"]:hover,
+.subnav-pill[href="#switchboards"].active {
+  background: rgba(245, 197, 66, 0.11);
+  border-color: rgba(245, 197, 66, 0.42);
+}
+.hero-sys-link[href="#electro"]:hover .sys-icon { background: rgba(245, 197, 66, 0.2); color: #f6cd5c; }
+.hero-sys-link[href="#electro"]:hover .sys-arr,
+.subnav-pill[href="#electro"]:hover svg,
+.subnav-pill[href="#electro"].active svg,
+.subnav-pill[href="#switchboards"]:hover svg,
+.subnav-pill[href="#switchboards"].active svg { color: #f6cd5c; }
+
+.hero-sys-link[href="#lowcurrent"]:hover,
+.subnav-pill[href="#lowcurrent"]:hover,
+.subnav-pill[href="#lowcurrent"].active {
+  background: rgba(52, 211, 153, 0.11);
+  border-color: rgba(52, 211, 153, 0.4);
+}
+.hero-sys-link[href="#lowcurrent"]:hover .sys-icon { background: rgba(52, 211, 153, 0.2); color: #5eead4; }
+.hero-sys-link[href="#lowcurrent"]:hover .sys-arr,
+.subnav-pill[href="#lowcurrent"]:hover svg,
+.subnav-pill[href="#lowcurrent"].active svg { color: #52dca8; }
+
+.hero-sys-link[href="#ventilation"]:hover,
+.subnav-pill[href="#ventilation"]:hover,
+.subnav-pill[href="#ventilation"].active {
+  background: rgba(56, 224, 196, 0.11);
+  border-color: rgba(56, 224, 196, 0.4);
+}
+.hero-sys-link[href="#ventilation"]:hover .sys-icon { background: rgba(56, 224, 196, 0.2); color: #5eead4; }
+.hero-sys-link[href="#ventilation"]:hover .sys-arr,
+.subnav-pill[href="#ventilation"]:hover svg,
+.subnav-pill[href="#ventilation"].active svg { color: #5eead4; }
+
+.hero-sys-link[href="#refrigeration"]:hover,
+.subnav-pill[href="#refrigeration"]:hover,
+.subnav-pill[href="#refrigeration"].active {
+  background: rgba(125, 211, 252, 0.13);
+  border-color: rgba(147, 224, 255, 0.46);
+}
+.hero-sys-link[href="#refrigeration"]:hover .sys-icon { background: rgba(125, 211, 252, 0.22); color: #9be0ff; }
+.hero-sys-link[href="#refrigeration"]:hover .sys-arr,
+.subnav-pill[href="#refrigeration"]:hover svg,
+.subnav-pill[href="#refrigeration"].active svg { color: #9be0ff; }
+
+.hero-sys-link[href="#water"]:hover,
+.subnav-pill[href="#water"]:hover,
+.subnav-pill[href="#water"].active {
+  background: rgba(59, 130, 246, 0.16);
+  border-color: rgba(96, 165, 250, 0.46);
+}
+.hero-sys-link[href="#water"]:hover .sys-icon { background: rgba(59, 130, 246, 0.25); color: #60a5fa; }
+.hero-sys-link[href="#water"]:hover .sys-arr,
+.subnav-pill[href="#water"]:hover svg,
+.subnav-pill[href="#water"].active svg { color: #60a5fa; }
 
 /* ==========================================================================
    3. Sticky Quick-Jump Systems Bar (Продуманная навигация по 7 услугам)
