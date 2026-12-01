@@ -34,6 +34,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Manrope:wght@400;500;600;700;800&family=Montserrat:ital,wght@0,700;0,800;1,800&display=swap" rel="stylesheet" />
+  <link rel="preload" as="image" href="assets/figma/hero-control-room.jpg" fetchpriority="high" />
+
   <link rel="stylesheet" href="styles.css" />
 
   <!-- Структурированные данные Schema.org (JSON-LD) -->
@@ -124,7 +126,7 @@
     <div class="container header-inner">
       <a href="#top" class="brand-logo" aria-label="Energy Control — На главную">
         <span class="brand-wordmark"><span>ENERGY</span><span>CONTROL</span></span>
-        <img src="assets/figma/logo-mark.svg" alt="" class="brand-mark" aria-hidden="true" />
+        <img src="assets/figma/logo-mark.svg" alt="" class="brand-mark" aria-hidden="true" decoding="async" />
       </a>
 
       <nav class="top-nav" aria-label="Основное меню">
@@ -224,7 +226,7 @@
   <!-- ==================== 2. HERO (ГЛАВНЫЙ ЭКРАН) ==================== -->
   <main id="top">
     <section class="hero">
-      <img src="assets/figma/bg-deco-2.svg" alt="" class="bg-deco" style="right: -50px; top: 80px; width: 340px;" aria-hidden="true" />
+      <img src="assets/figma/bg-deco-2.svg" alt="" class="bg-deco" style="right: -50px; top: 80px; width: 340px;" aria-hidden="true" decoding="async" loading="lazy" />
       <div class="container">
         <div class="hero-grid">
           <div class="hero-main">
@@ -269,7 +271,7 @@
 
           <aside class="hero-showcase" aria-label="Основной спектр инженерных систем">
             <div class="hero-visual-banner">
-              <img src="assets/figma/hero-control-room.jpg" alt="Инженерный узел управления электропитанием и климатом" fetchpriority="high" />
+              <img src="assets/figma/hero-control-room.jpg" alt="Инженерный узел управления электропитанием и климатом" fetchpriority="high" width="1000" height="558" decoding="async" />
               <div class="hero-visual-overlay">
                 <span class="badge-exp">ENERGY CONTROL · ПОДРЯДЧИК И ПАРТНЕР</span>
               </div>
@@ -368,7 +370,7 @@
 
     <!-- ==================== БЛОК I: ЭЛЕКТРИЧЕСТВО И АВТОМАТИКА ==================== -->
     <div class="department-group" id="electricity-dept">
-      <img src="assets/figma/bg-deco-3.svg" alt="" class="bg-deco" style="right: -40px; top: 180px; width: 310px;" aria-hidden="true" />
+      <img src="assets/figma/bg-deco-3.svg" alt="" class="bg-deco" style="right: -40px; top: 180px; width: 310px;" aria-hidden="true" decoding="async" loading="lazy" />
       <div class="container">
         <div class="department-banner">
           <div class="department-banner-left">
@@ -446,13 +448,13 @@
 
             <div class="kipia-media-mosaic">
               <div class="clean-photo mosaic-main">
-                <img src="assets/figma/kipia-1.jpg" alt="Инженеры настраивают промышленный шкаф управления КИПиА" loading="lazy" />
+                <img src="assets/figma/kipia-1.jpg" alt="Инженеры настраивают промышленный шкаф управления КИПиА" loading="lazy" width="900" height="599" decoding="async" />
               </div>
               <div class="clean-photo mosaic-sub">
-                <img src="assets/figma/kipia-2.jpg" alt="Панель оператора и контроллер линии" loading="lazy" />
+                <img src="assets/figma/kipia-2.jpg" alt="Панель оператора и контроллер линии" loading="lazy" width="780" height="520" decoding="async" />
               </div>
               <div class="clean-photo mosaic-sub">
-                <img src="assets/figma/kipia-3.jpg" alt="Калибровка цифрового манометра и датчиков давления" loading="lazy" />
+                <img src="assets/figma/kipia-3.jpg" alt="Калибровка цифрового манометра и датчиков давления" loading="lazy" width="780" height="520" decoding="async" />
               </div>
             </div>
           </div>
@@ -529,7 +531,7 @@
 
           <div class="electro-grid">
             <div class="electro-card">
-              <div class="electro-card-img"><img src="assets/figma/electro-1.jpg" alt="Проектирование электропитания" loading="lazy" /></div>
+              <div class="electro-card-img"><img src="assets/figma/electro-1.jpg" alt="Проектирование электропитания" loading="lazy" width="780" height="534" decoding="async" /></div>
               <div class="electro-card-body">
                 <h3>Проектирование электропитания</h3>
                 <p>Однолинейные схемы, расчёт пиковых нагрузок и подбор сечений кабеля.</p>
@@ -537,7 +539,7 @@
             </div>
 
             <div class="electro-card">
-              <div class="electro-card-img"><img src="assets/figma/electro-2.jpg" alt="Прокладка кабельных трасс" loading="lazy" /></div>
+              <div class="electro-card-img"><img src="assets/figma/electro-2.jpg" alt="Прокладка кабельных трасс" loading="lazy" width="780" height="585" decoding="async" /></div>
               <div class="electro-card-body">
                 <h3>Прокладка кабельных трасс</h3>
                 <p>Монтаж лотков, кабель-каналов, гофротруб и силовых магистралей.</p>
@@ -545,7 +547,7 @@
             </div>
 
             <div class="electro-card">
-              <div class="electro-card-img"><img src="assets/figma/electro-3.jpg" alt="Установка и сборка щитов" loading="lazy" /></div>
+              <div class="electro-card-img"><img src="assets/figma/electro-3.jpg" alt="Установка и сборка щитов" loading="lazy" width="600" height="338" decoding="async" /></div>
               <div class="electro-card-body">
                 <h3>Установка и сборка щитов</h3>
                 <p>Монтаж силовых, учётных и распределительных электрощитов на объекте.</p>
@@ -553,7 +555,7 @@
             </div>
 
             <div class="electro-card">
-              <div class="electro-card-img"><img src="assets/figma/electro-4.jpg" alt="Электроосвещение и управление" loading="lazy" /></div>
+              <div class="electro-card-img"><img src="assets/figma/electro-4.jpg" alt="Электроосвещение и управление" loading="lazy" width="780" height="439" decoding="async" /></div>
               <div class="electro-card-body">
                 <h3>Электроосвещение и управление</h3>
                 <p>Основное, рабочее и аварийное освещение с датчиками и сценариями.</p>
@@ -561,7 +563,7 @@
             </div>
 
             <div class="electro-card">
-              <div class="electro-card-img"><img src="assets/figma/electro-5.jpg" alt="Монтаж контура заземления" loading="lazy" /></div>
+              <div class="electro-card-img"><img src="assets/figma/electro-5.jpg" alt="Монтаж контура заземления" loading="lazy" width="780" height="435" decoding="async" /></div>
               <div class="electro-card-body">
                 <h3>Монтаж контура заземления</h3>
                 <p>Устройство внешнего контура, ГЗШ и защита персонала и оборудования.</p>
@@ -569,7 +571,7 @@
             </div>
 
             <div class="electro-card">
-              <div class="electro-card-img"><img src="assets/figma/electro-6.jpg" alt="Декоративная подсветка фасадов" loading="lazy" /></div>
+              <div class="electro-card-img"><img src="assets/figma/electro-6.jpg" alt="Декоративная подсветка фасадов" loading="lazy" width="500" height="750" decoding="async" /></div>
               <div class="electro-card-body">
                 <h3>Декоративная подсветка</h3>
                 <p>Архитектурная подсветка фасадов, входных групп и интерьерных зон.</p>
@@ -577,7 +579,7 @@
             </div>
 
             <div class="electro-card">
-              <div class="electro-card-img"><img src="assets/figma/electro-7.jpg" alt="Освещение садов и парковых зон" loading="lazy" /></div>
+              <div class="electro-card-img"><img src="assets/figma/electro-7.jpg" alt="Освещение садов и парковых зон" loading="lazy" width="780" height="420" decoding="async" /></div>
               <div class="electro-card-body">
                 <h3>Освещение садов и парковых зон</h3>
                 <p>Ландшафтные линии, парковые опоры и влагозащищённая автоматика.</p>
@@ -585,7 +587,7 @@
             </div>
 
             <div class="electro-card">
-              <div class="electro-card-img"><img src="assets/figma/electro-8.jpg" alt="Подключение промышленного и кухонного оборудования" loading="lazy" /></div>
+              <div class="electro-card-img"><img src="assets/figma/electro-8.jpg" alt="Подключение промышленного и кухонного оборудования" loading="lazy" width="780" height="552" decoding="async" /></div>
               <div class="electro-card-body">
                 <h3>Подключение оборудования</h3>
                 <p>Ввод в работу кухонных линий, станков, компрессоров и вентиляции.</p>
@@ -593,7 +595,7 @@
             </div>
 
             <div class="electro-card">
-              <div class="electro-card-img"><img src="assets/figma/electro-9.jpg" alt="Установка кабелей подогрева кровли и труб" loading="lazy" /></div>
+              <div class="electro-card-img"><img src="assets/figma/electro-9.jpg" alt="Установка кабелей подогрева кровли и труб" loading="lazy" width="780" height="435" decoding="async" /></div>
               <div class="electro-card-body">
                 <h3>Установка кабелей подогрева</h3>
                 <p>Антиобледенение кровель, водостоков, пандусов и обогрев трубопроводов.</p>
@@ -601,7 +603,7 @@
             </div>
 
             <div class="electro-card">
-              <div class="electro-card-img"><img src="assets/figma/electro-10.jpg" alt="Прокладка СИП кабеля" loading="lazy" /></div>
+              <div class="electro-card-img"><img src="assets/figma/electro-10.jpg" alt="Прокладка СИП кабеля" loading="lazy" width="780" height="439" decoding="async" /></div>
               <div class="electro-card-body">
                 <h3>Прокладка СИП кабеля</h3>
                 <p>Воздушный ввод питания на объект, монтаж арматуры и узлов учёта.</p>
@@ -701,7 +703,7 @@
 
           <div class="switchboard-grid">
             <div class="switchboard-showcase">
-              <img src="assets/figma/switchboard.png" alt="Собранный электрощитовой шкаф с маркировкой и шинами" loading="lazy" />
+              <img src="assets/figma/switchboard.png" alt="Собранный электрощитовой шкаф с маркировкой и шинами" loading="lazy" width="502" height="660" decoding="async" />
               <div class="tech-badges">
                 <span class="tech-badge">ВРУ</span>
                 <span class="tech-badge">ГРЩ</span>
@@ -787,7 +789,7 @@
                   <p>Расшивка патч-панелей, аккуратная укладка СКС, установка ИБП и наведение порядка в существующих серверных.</p>
                 </div>
               </div>
-              <div class="weak-photo"><img src="assets/figma/weak-1.jpg" alt="Коммутация серверных шкафов и патч-панелей" loading="lazy" /></div>
+              <div class="weak-photo"><img src="assets/figma/weak-1.jpg" alt="Коммутация серверных шкафов и патч-панелей" loading="lazy" width="780" height="519" decoding="async" /></div>
             </div>
 
             <div class="weak-row reverse">
@@ -800,7 +802,7 @@
                   <p>Подбор IP-камер без «слепых зон», настройка видеорегистраторов, архива и удалённого доступа со смартфона или поста охраны.</p>
                 </div>
               </div>
-              <div class="weak-photo"><img src="assets/figma/weak-2.jpg" alt="Пост мониторинга и системы видеонаблюдения" loading="lazy" /></div>
+              <div class="weak-photo"><img src="assets/figma/weak-2.jpg" alt="Пост мониторинга и системы видеонаблюдения" loading="lazy" width="780" height="436" decoding="async" /></div>
             </div>
 
             <div class="weak-row">
@@ -813,7 +815,7 @@
                   <p>Монтаж приводов, фотоэлементов безопасности, индукционных петель и систем распознавания или пульт-доступа на парковки и склады.</p>
                 </div>
               </div>
-              <div class="weak-photo"><img src="assets/figma/weak-3.jpg" alt="Автоматический шлагбаум на въезде" loading="lazy" /></div>
+              <div class="weak-photo"><img src="assets/figma/weak-3.jpg" alt="Автоматический шлагбаум на въезде" loading="lazy" width="780" height="439" decoding="async" /></div>
             </div>
 
             <div class="weak-row reverse">
@@ -826,7 +828,7 @@
                   <p>Установка дымовых и тепловых извещателей, приёмно-контрольных приборов и круглосуточного мониторинга периметра.</p>
                 </div>
               </div>
-              <div class="weak-photo"><img src="assets/figma/weak-4.jpg" alt="Пожарный извещатель и панель ОПС" loading="lazy" /></div>
+              <div class="weak-photo"><img src="assets/figma/weak-4.jpg" alt="Пожарный извещатель и панель ОПС" loading="lazy" width="780" height="435" decoding="async" /></div>
             </div>
 
             <div class="weak-row">
@@ -839,7 +841,7 @@
                   <p>Монтаж речевых и звуковых оповещателей, световых указателей «Выход» и зонирование сценариев эвакуации по нормам ПБ.</p>
                 </div>
               </div>
-              <div class="weak-photo"><img src="assets/figma/weak-5.jpg" alt="Световое табло Выход и речевой оповещатель СОУЭ" loading="lazy" /></div>
+              <div class="weak-photo"><img src="assets/figma/weak-5.jpg" alt="Световое табло Выход и речевой оповещатель СОУЭ" loading="lazy" width="780" height="435" decoding="async" /></div>
             </div>
 
             <div class="weak-row reverse">
@@ -852,7 +854,7 @@
                   <p>Настройка автоматического отключения приточно-вытяжной вентиляции, закрытия огнезадерживающих клапанов и разблокировки дверей при сигнале «Пожар».</p>
                 </div>
               </div>
-              <div class="weak-photo"><img src="assets/figma/weak-6.jpg" alt="Шкафы интеграции автоматики и вентиляции" loading="lazy" /></div>
+              <div class="weak-photo"><img src="assets/figma/weak-6.jpg" alt="Шкафы интеграции автоматики и вентиляции" loading="lazy" width="780" height="519" decoding="async" /></div>
             </div>
 
             <div class="weak-row">
@@ -865,7 +867,7 @@
                   <p>Внедрение систем контроля и управления доступом (СКУД) по картам, биометрии и Face ID с учётом рабочего времени.</p>
                 </div>
               </div>
-              <div class="weak-photo"><img src="assets/figma/weak-7.jpg" alt="Турникеты СКУД с биометрическими терминалами" loading="lazy" /></div>
+              <div class="weak-photo"><img src="assets/figma/weak-7.jpg" alt="Турникеты СКУД с биометрическими терминалами" loading="lazy" width="640" height="480" decoding="async" /></div>
             </div>
           </div>
 
@@ -884,7 +886,7 @@
 
     <!-- ==================== БЛОК II: ВЕНТИЛЯЦИЯ И ХОЛОД ==================== -->
     <div class="department-group" id="hvac-dept">
-      <img src="assets/figma/bg-deco-4.svg" alt="" class="bg-deco" style="right: -30px; top: 140px; width: 290px;" aria-hidden="true" />
+      <img src="assets/figma/bg-deco-4.svg" alt="" class="bg-deco" style="right: -30px; top: 140px; width: 290px;" aria-hidden="true" decoding="async" loading="lazy" />
       <div class="container">
         <div class="department-banner">
           <div class="department-banner-left">
@@ -910,7 +912,7 @@
           <div class="illus-rows">
             <div class="illus-row">
               <div class="illus-art">
-                <img src="assets/figma/vent-fan.png" alt="Промышленный радиальный вентилятор-улитка" loading="lazy" />
+                <img src="assets/figma/vent-fan.png" alt="Промышленный радиальный вентилятор-улитка" loading="lazy" width="520" height="520" decoding="async" />
               </div>
               <div class="illus-body">
                 <h3>Проектирование, воздуховоды и тягодутьевые узлы</h3>
@@ -924,7 +926,7 @@
 
             <div class="illus-row img-right">
               <div class="illus-art">
-                <img src="assets/figma/vent-grille.png" alt="Диффузоры, анемостаты и вентиляционные решетки" loading="lazy" />
+                <img src="assets/figma/vent-grille.png" alt="Диффузоры, анемостаты и вентиляционные решетки" loading="lazy" width="520" height="520" decoding="async" />
               </div>
               <div class="illus-body">
                 <h3>Воздухораспределение и балансировка потоков</h3>
@@ -937,7 +939,7 @@
 
             <div class="illus-row">
               <div class="illus-art">
-                <img src="assets/figma/vent-hood.png" alt="Вытяжной зонт из нержавеющей стали с жироуловителями" loading="lazy" />
+                <img src="assets/figma/vent-hood.png" alt="Вытяжной зонт из нержавеющей стали с жироуловителями" loading="lazy" width="560" height="382" decoding="async" />
               </div>
               <div class="illus-body">
                 <h3>Горячие цеха HoReCa и подогрев приточного воздуха</h3>
@@ -974,7 +976,7 @@
           <div class="illus-rows">
             <div class="illus-row img-right">
               <div class="illus-art">
-                <img src="assets/figma/cold-freon.png" alt="Баллоны хладагентов и сервис холодильных систем" loading="lazy" />
+                <img src="assets/figma/cold-freon.png" alt="Баллоны хладагентов и сервис холодильных систем" loading="lazy" width="520" height="520" decoding="async" />
               </div>
               <div class="illus-body">
                 <h3>Профессиональная диагностика и сервис</h3>
@@ -985,7 +987,7 @@
 
             <div class="illus-row img-right">
               <div class="illus-art">
-                <img src="assets/figma/cold-chamber.png" alt="Сборка холодильных и морозильных камер под ключ" loading="lazy" />
+                <img src="assets/figma/cold-chamber.png" alt="Сборка холодильных и морозильных камер под ключ" loading="lazy" width="520" height="520" decoding="async" />
               </div>
               <div class="illus-body">
                 <h3>Холодильные и морозильные камеры под ключ</h3>
@@ -998,7 +1000,7 @@
 
             <div class="illus-row img-right">
               <div class="illus-art">
-                <img src="assets/figma/cold-gauge.png" alt="Медные фреонопроводы в теплоизоляции" loading="lazy" />
+                <img src="assets/figma/cold-gauge.png" alt="Медные фреонопроводы в теплоизоляции" loading="lazy" width="520" height="520" decoding="async" />
               </div>
               <div class="illus-body">
                 <h3>Фреоновые трассы и ремонт агрегатов</h3>
@@ -1012,7 +1014,7 @@
 
           <div class="ac-panorama">
             <div class="ac-panorama-art">
-              <img src="assets/figma/cold-ac-row.png" alt="Линейка кондиционеров: настенные, кассетные, канальные, колонные, VRV/VRF" loading="lazy" />
+              <img src="assets/figma/cold-ac-row.png" alt="Линейка кондиционеров: настенные, кассетные, канальные, колонные, VRV/VRF" loading="lazy" width="840" height="469" decoding="async" />
             </div>
             <div class="ac-panorama-grid">
               <div class="ac-panorama-item">
@@ -1065,7 +1067,7 @@
 
           <div class="water-lead-card">
             <div class="clean-photo">
-              <img src="assets/figma/water-1.jpg" alt="Обвязка котельной, бойлера косвенного нагрева и распределительного коллектора" loading="lazy" />
+              <img src="assets/figma/water-1.jpg" alt="Обвязка котельной, бойлера косвенного нагрева и распределительного коллектора" loading="lazy" width="900" height="675" decoding="async" />
             </div>
 
             <div class="water-lead-items">
@@ -1103,7 +1105,7 @@
 
           <div class="water-cards-grid">
             <div class="water-card">
-              <div class="water-card-photo"><img src="assets/figma/water-2.jpg" alt="Инженерное оснащение и установка хамамов" loading="lazy" /></div>
+              <div class="water-card-photo"><img src="assets/figma/water-2.jpg" alt="Инженерное оснащение и установка хамамов" loading="lazy" width="780" height="520" decoding="async" /></div>
               <div class="water-card-body">
                 <span class="water-badge">Установка хамамов</span>
                 <p>Монтаж парогенераторов, контуров подогрева лежаков и стен, аромадозаторов и влагозащищённого света.</p>
@@ -1111,7 +1113,7 @@
             </div>
 
             <div class="water-card">
-              <div class="water-card-photo"><img src="assets/figma/water-3.jpg" alt="Системы автоматического полива газонов" loading="lazy" /></div>
+              <div class="water-card-photo"><img src="assets/figma/water-3.jpg" alt="Системы автоматического полива газонов" loading="lazy" width="780" height="585" decoding="async" /></div>
               <div class="water-card-body">
                 <span class="water-badge">Системы автополивов</span>
                 <p>Расчёт зон орошения, монтаж роторных и веерных дождевателей, электромагнитных клапанов и контроллеров.</p>
@@ -1119,7 +1121,7 @@
             </div>
 
             <div class="water-card">
-              <div class="water-card-photo"><img src="assets/figma/water-4.jpg" alt="Инженерные системы пешеходных и парковых фонтанов" loading="lazy" /></div>
+              <div class="water-card-photo"><img src="assets/figma/water-4.jpg" alt="Инженерные системы пешеходных и парковых фонтанов" loading="lazy" width="780" height="585" decoding="async" /></div>
               <div class="water-card-body">
                 <span class="water-badge">Фонтаны</span>
                 <p>Насосные станции, форсунки, донный слив, фильтрация, автоматика уровня воды и подводная подсветка.</p>
@@ -1127,7 +1129,7 @@
             </div>
 
             <div class="water-card">
-              <div class="water-card-photo"><img src="assets/figma/water-5.jpg" alt="Колонны водоподготовки и фильтрации воды" loading="lazy" /></div>
+              <div class="water-card-photo"><img src="assets/figma/water-5.jpg" alt="Колонны водоподготовки и фильтрации воды" loading="lazy" width="780" height="493" decoding="async" /></div>
               <div class="water-card-body">
                 <span class="water-badge">Системы фильтрации воды</span>
                 <p>Механическая очистка, умягчение, обезжелезивание и промышленный обратный осмос для общепита и котельных.</p>
@@ -1135,7 +1137,7 @@
             </div>
 
             <div class="water-card span-2">
-              <div class="water-card-photo"><img src="assets/figma/water-6.jpg" alt="Технологическое оборудование и обвязка бассейнов" loading="lazy" /></div>
+              <div class="water-card-photo"><img src="assets/figma/water-6.jpg" alt="Технологическое оборудование и обвязка бассейнов" loading="lazy" width="900" height="675" decoding="async" /></div>
               <div class="water-card-body">
                 <span class="water-badge">Бассейны</span>
                 <p>Полный комплекс водоподготовки чаши: песчаные фильтры, циркуляционные насосы, теплообменники подогрева воды, станции автоматического дозирования реагентов и УФ-обеззараживания.</p>
@@ -1339,7 +1341,7 @@
     <div class="container footer-inner">
       <a href="#top" class="brand-logo" aria-label="Energy Control">
         <span class="brand-wordmark"><span>ENERGY</span><span>CONTROL</span></span>
-        <img src="assets/figma/logo-mark.svg" alt="" class="brand-mark" aria-hidden="true" />
+        <img src="assets/figma/logo-mark.svg" alt="" class="brand-mark" aria-hidden="true" decoding="async" />
       </a>
       <p class="footer-copy">© 2026 Energy Control — Монтаж, наладка и технический сервис инженерных систем для бизнеса.</p>
     </div>
