@@ -1,0 +1,1167 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Energy Control — Инженерные системы и технический сервис для бизнеса</title>
+  <meta name="description" content="Проектирование, монтаж, пусконаладка и обслуживание инженерных систем для бизнеса: КИПиА, электромонтаж, сборка щитовых шкафов, слаботочка, вентиляция, холодильное оборудование и водоснабжение." />
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Energy Control — Технический сервис для бизнеса" />
+  <meta property="og:description" content="Комплексный монтаж, наладка и сопровождение инженерных коммуникаций: КИПиА, электрика, щитовые, слаботочка, вентиляция, холод и котельные." />
+  <link rel="icon" type="image/svg+xml" href="assets/figma/logo-mark.svg" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Manrope:wght@400;500;600;700;800&family=Montserrat:ital,wght@0,700;0,800;1,800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+
+  <!-- ==================== 1. HEADER ==================== -->
+  <header class="site-header" id="siteHeader">
+    <div class="container header-inner">
+      <a href="#top" class="brand-logo" aria-label="Energy Control — На главную">
+        <span class="brand-wordmark"><span>ENERGY</span><span>CONTROL</span></span>
+        <img src="assets/figma/logo-mark.svg" alt="" class="brand-mark" aria-hidden="true" />
+      </a>
+
+      <nav class="top-nav" aria-label="Основное меню">
+        <a href="#top">О компании</a>
+        <a href="#electricity-dept">Направления</a>
+        <a href="#workflow">Порядок работы</a>
+        <a href="#contacts">Контакты</a>
+      </nav>
+
+      <div class="header-cta">
+        <div class="header-phone-group">
+          <a href="tel:+77473027242" class="header-phone-link">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+            +7 747 302 72 42
+          </a>
+          <button type="button" class="header-copy-mini copy-trigger" data-copy="+7 747 302 72 42" title="Скопировать номер" aria-label="Скопировать телефон">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          </button>
+        </div>
+
+        <a href="https://wa.me/77473027242" target="_blank" rel="noopener noreferrer" class="btn-wa-top">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+          <span>Написать в WhatsApp</span>
+        </a>
+
+        <button class="burger-btn" id="burgerBtn" aria-label="Открыть меню" aria-expanded="false">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
+            <line x1="3" y1="6" x2="21" y2="6" />
+            <line x1="3" y1="12" x2="21" y2="12" />
+            <line x1="3" y1="18" x2="21" y2="18" />
+          </svg>
+        </button>
+      </div>
+    </div>
+    <div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+  </header>
+
+  <div class="mobile-drawer" id="mobileDrawer">
+    <a href="#kipia">01 · КИПиА и автоматика</a>
+    <a href="#electro">02 · Сервис и электромонтаж</a>
+    <a href="#switchboards">03 · Сборка щитовых шкафов</a>
+    <a href="#lowcurrent">04 · Слаботочные системы</a>
+    <a href="#ventilation">05 · Приточная и вытяжная вентиляция</a>
+    <a href="#refrigeration">06 · Холодильное оборудование и климат</a>
+    <a href="#water">07 · Водоснабжение и сантехника</a>
+    <a href="#workflow">Порядок работы</a>
+    <a href="#contacts">Контакты и быстрая заявка</a>
+    <div class="drawer-actions">
+      <a href="tel:+77473027242">Позвонить</a>
+      <a href="https://wa.me/77473027242" target="_blank" rel="noopener noreferrer" class="drawer-wa">WhatsApp</a>
+    </div>
+  </div>
+
+  <!-- ==================== 2. HERO (ГЛАВНЫЙ ЭКРАН) ==================== -->
+  <main id="top">
+    <section class="hero">
+      <img src="assets/figma/bg-deco-2.svg" alt="" class="bg-deco" style="right: -50px; top: 80px; width: 340px;" aria-hidden="true" />
+      <div class="container">
+        <div class="hero-grid">
+          <div class="hero-main">
+            <div>
+              <div class="hero-eyebrow">Технический сервис для бизнеса</div>
+              <h1>
+                Монтаж, наладка и сопровождение <span>инженерных систем</span> вашего объекта
+              </h1>
+              <p class="hero-lead">
+                Профессионально запускаем и поддерживаем инженерные коммуникации предприятий —
+                от промышленной автоматики КИПиА и силовых электрощитов до вентиляции, холодильных камер и котельных.
+                Более 3 лет на рынке: работаем по современным технологиям, соблюдаем ГОСТ и выстраиваем график без остановки вашего бизнеса.
+              </p>
+
+              <div class="hero-buttons">
+                <a href="https://wa.me/77473027242" target="_blank" rel="noopener noreferrer" class="btn-hero-wa">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                  Обсудить объект в WhatsApp
+                </a>
+                <a href="#electricity-dept" class="btn-hero-secondary">
+                  Спектр услуг
+                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+                </a>
+              </div>
+            </div>
+
+            <div class="hero-pillars">
+              <div class="pillar-item">
+                <strong>Надежность</strong>
+                <span>Соблюдение ГОСТ, проверка узлов под нагрузкой и гарантия</span>
+              </div>
+              <div class="pillar-item">
+                <strong>Качество</strong>
+                <span>Проверенная автоматика, аккуратная трассировка и сборка</span>
+              </div>
+              <div class="pillar-item">
+                <strong>Эффективность</strong>
+                <span>Снижение простоев и разумная оптимизация сметы объекта</span>
+              </div>
+            </div>
+          </div>
+
+          <aside class="hero-showcase" aria-label="Основной спектр инженерных систем">
+            <div class="hero-visual-banner">
+              <img src="assets/figma/hero-control-room.jpg" alt="Инженерный узел управления электропитанием и климатом" />
+              <div class="hero-visual-overlay">
+                <span class="badge-exp">ENERGY CONTROL · ПОДРЯДЧИК И ПАРТНЕР</span>
+              </div>
+            </div>
+
+            <div class="hero-systems-box">
+              <div class="hero-systems-head">Основной спектр услуг</div>
+              <div class="hero-systems-list">
+                <a href="#kipia" class="hero-sys-link">
+                  <span class="sys-icon">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 12h2.5l2-4 3 8 2-4H19"/></svg>
+                  </span>
+                  <span class="sys-name">КИПиА — контрольно-измерительные приборы и автоматика</span>
+                  <span class="sys-arr">→</span>
+                </a>
+
+                <a href="#electro" class="hero-sys-link">
+                  <span class="sys-icon">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+                  </span>
+                  <span class="sys-name">Сервис и монтаж электрики, сборка щитовых шкафов</span>
+                  <span class="sys-arr">→</span>
+                </a>
+
+                <a href="#lowcurrent" class="hero-sys-link">
+                  <span class="sys-icon">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                  </span>
+                  <span class="sys-name">Слаботочные системы: ОПС, СОУЭ, СКУД, видеонаблюдение</span>
+                  <span class="sys-arr">→</span>
+                </a>
+
+                <a href="#ventilation" class="hero-sys-link">
+                  <span class="sys-icon">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+                  </span>
+                  <span class="sys-name">Приточная и вытяжная вентиляция, изготовление воздуховодов</span>
+                  <span class="sys-arr">→</span>
+                </a>
+
+                <a href="#refrigeration" class="hero-sys-link">
+                  <span class="sys-icon">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>
+                  </span>
+                  <span class="sys-name">Холодильные камеры, чиллеры и кондиционирование VRV/VRF</span>
+                  <span class="sys-arr">→</span>
+                </a>
+
+                <a href="#water" class="hero-sys-link">
+                  <span class="sys-icon">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+                  </span>
+                  <span class="sys-name">Котельные, водоснабжение, системы фильтрации и бассейны</span>
+                  <span class="sys-arr">→</span>
+                </a>
+              </div>
+            </div>
+          </aside>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 3. STICKY НАВИГАЦИЯ ПО 7 СИСТЕМАМ ==================== -->
+    <nav class="systems-subnav" id="systemsSubnav" aria-label="Быстрый переход по инженерным направлениям">
+      <div class="container systems-subnav-track">
+        <a href="#kipia" class="subnav-pill active">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 12h2.5l2-4 3 8 2-4H19"/></svg>
+          КИПиА
+        </a>
+        <a href="#electro" class="subnav-pill">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+          Электромонтаж
+        </a>
+        <a href="#switchboards" class="subnav-pill">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/></svg>
+          Щитовые шкафы
+        </a>
+        <a href="#lowcurrent" class="subnav-pill">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Слаботочка
+        </a>
+        <a href="#ventilation" class="subnav-pill">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+          Вентиляция
+        </a>
+        <a href="#refrigeration" class="subnav-pill">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+          Холод и климат
+        </a>
+        <a href="#water" class="subnav-pill">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+          Водоснабжение
+        </a>
+      </div>
+    </nav>
+
+    <!-- ==================== БЛОК I: ЭЛЕКТРИЧЕСТВО И АВТОМАТИКА ==================== -->
+    <div class="department-group" id="electricity-dept">
+      <img src="assets/figma/bg-deco-3.svg" alt="" class="bg-deco" style="right: -40px; top: 180px; width: 310px;" aria-hidden="true" />
+      <div class="container">
+        <div class="department-banner">
+          <div class="department-banner-left">
+            <span class="department-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+            </span>
+            <h2>Электричество и автоматика</h2>
+          </div>
+          <span class="department-tag">КИПиА · ЭЛЕКТРОСЕТИ · ВРУ/ГРЩ · СЛАБОТОЧНЫЕ СИСТЕМЫ</span>
+        </div>
+
+        <!-- 01. КИПиА -->
+        <section class="service-section" id="kipia">
+          <div class="section-header">
+            <span class="section-index">01 / Промышленная автоматизация</span>
+            <h3 class="section-title">КИПиА — контрольно-измерительные приборы и автоматика</h3>
+            <p class="section-lead">
+              Инженерные решения для точного контроля параметров, бесперебойного питания и защиты технологического оборудования.
+              Внедряем автоматику с нуля и модернизируем действующие узлы на объекте.
+            </p>
+          </div>
+
+          <div class="kipia-grid">
+            <div class="kipia-cards">
+              <div class="info-item-card">
+                <span class="item-icon">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                </span>
+                <div>
+                  <h3>Монтаж и пусконаладка на объекте</h3>
+                  <p>Установка шкафов автоматики, расключение линий связи и ввод контуров управления в рабочий режим.</p>
+                </div>
+              </div>
+
+              <div class="info-item-card">
+                <span class="item-icon">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/><line x1="11" y1="8" x2="11" y2="14"/><line x1="8" y1="11" x2="14" y2="11"/></svg>
+                </span>
+                <div>
+                  <h3>Аудит и модернизация существующих решений</h3>
+                  <p>Диагностика устаревших узлов КИПиА, замена вышедших из строя контроллеров и обновление логики работы.</p>
+                </div>
+              </div>
+
+              <div class="info-item-card">
+                <span class="item-icon">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"/></svg>
+                </span>
+                <div>
+                  <h3>Подбор и поставка оборудования</h3>
+                  <p>Датчики температуры, давления, расхода и уровня, частотные преобразователи, клапаны и исполнительные механизмы.</p>
+                </div>
+              </div>
+
+              <div class="info-item-card">
+                <span class="item-icon">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20v-6M6 20V10M18 20V4"/></svg>
+                </span>
+                <div>
+                  <h3>Поверка, калибровка и сервис приборов</h3>
+                  <p>Настройка точности измерительных каналов, плановая калибровка датчиков и регламентное обслуживание.</p>
+                </div>
+              </div>
+
+              <div class="info-item-card">
+                <span class="item-icon">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+                </span>
+                <div>
+                  <h3>Безаварийная работа технологических линий</h3>
+                  <p>Настройка защитных блокировок и аварийной сигнализации для предотвращения поломок дорогостоящего оборудования.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="kipia-media-mosaic">
+              <div class="clean-photo mosaic-main">
+                <img src="assets/figma/kipia-1.jpg" alt="Инженеры настраивают промышленный шкаф управления КИПиА" loading="lazy" />
+              </div>
+              <div class="clean-photo mosaic-sub">
+                <img src="assets/figma/kipia-2.jpg" alt="Панель оператора и контроллер линии" loading="lazy" />
+              </div>
+              <div class="clean-photo mosaic-sub">
+                <img src="assets/figma/kipia-3.jpg" alt="Калибровка цифрового манометра и датчиков давления" loading="lazy" />
+              </div>
+            </div>
+          </div>
+
+          <div class="audience-panel">
+            <div class="audience-panel-title">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V7l8-4v18M19 21V11l-6-4"/></svg>
+              Кому мы помогаем в направлении КИПиА
+            </div>
+            <div class="audience-cards">
+              <div class="audience-card">
+                <span class="aud-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20h20M5 20V8l5 4V8l5 4V4h4v16"/></svg>
+                </span>
+                <div>
+                  <strong>Промышленным производствам и заводам</strong>
+                  <p>Модернизируем технологические линии, снижаем эксплуатационные издержки и исключаем аварийные простои.</p>
+                </div>
+              </div>
+
+              <div class="audience-card">
+                <span class="aud-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c1 3 4 5 4 9a4 4 0 1 1-8 0c0-2 1-4 2-5 0 2 2 3 2-4z"/><path d="M5 22h14"/></svg>
+                </span>
+                <div>
+                  <strong>Котельным и тепловым пунктам</strong>
+                  <p>Настраиваем автоматику безопасности, погодозависимое регулирование, контроль горения и подачу тепла.</p>
+                </div>
+              </div>
+
+              <div class="audience-card">
+                <span class="aud-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+                </span>
+                <div>
+                  <strong>Насосным станциям (ВНС, КНС)</strong>
+                  <p>Автоматизируем каскадное управление насосами, частотное регулирование, контроль давления и уровня жидкостей.</p>
+                </div>
+              </div>
+
+              <div class="audience-card">
+                <span class="aud-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                </span>
+                <div>
+                  <strong>Складским и логистическим комплексам</strong>
+                  <p>Обеспечиваем точную автоматизацию приточно-вытяжной вентиляции, кондиционирования и поддержания микроклимата.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-footer-bar">
+            <div class="section-footer-text">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+              <span>Все работы проводятся в строгом соответствии с требованиями ГОСТ и нормативной документации. Согласуем специальный график работ (вечерние смены, выходные), если требуется бесперебойная работа производства в рабочее время.</span>
+            </div>
+            <a href="https://wa.me/77473027242?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D1%8E%D1%82%20%D1%83%D1%81%D0%BB%D1%83%D0%B3%D0%B8%20%D0%BF%D0%BE%20%D0%9A%D0%98%D0%9F%D0%B8%D0%90%20%D0%B8%20%D0%B0%D0%B2%D1%82%D0%BE%D0%BC%D0%B0%D1%82%D0%B8%D0%BA%D0%B5." target="_blank" rel="noopener noreferrer" class="section-footer-btn">
+              Обсудить КИПиА →
+            </a>
+          </div>
+        </section>
+
+        <!-- 02. Сервис и электромонтаж -->
+        <section class="service-section" id="electro">
+          <div class="section-header">
+            <span class="section-index">02 / Силовые и осветительные сети</span>
+            <h3 class="section-title">Сервис и электромонтаж</h3>
+            <p class="section-lead">
+              Выполняем полный комплекс электромонтажных работ на коммерческих и производственных объектах —
+              от расчёта нагрузок и прокладки магистральных трасс до чистового подключения технологического оборудования и архитектурного света.
+            </p>
+          </div>
+
+          <div class="electro-grid">
+            <div class="electro-card">
+              <div class="electro-card-img"><img src="assets/figma/electro-1.jpg" alt="Проектирование электропитания" loading="lazy" /></div>
+              <div class="electro-card-body">
+                <h3>Проектирование электропитания</h3>
+                <p>Однолинейные схемы, расчёт пиковых нагрузок и подбор сечений кабеля.</p>
+              </div>
+            </div>
+
+            <div class="electro-card">
+              <div class="electro-card-img"><img src="assets/figma/electro-2.jpg" alt="Прокладка кабельных трасс" loading="lazy" /></div>
+              <div class="electro-card-body">
+                <h3>Прокладка кабельных трасс</h3>
+                <p>Монтаж лотков, кабель-каналов, гофротруб и силовых магистралей.</p>
+              </div>
+            </div>
+
+            <div class="electro-card">
+              <div class="electro-card-img"><img src="assets/figma/electro-3.jpg" alt="Установка и сборка щитов" loading="lazy" /></div>
+              <div class="electro-card-body">
+                <h3>Установка и сборка щитов</h3>
+                <p>Монтаж силовых, учётных и распределительных электрощитов на объекте.</p>
+              </div>
+            </div>
+
+            <div class="electro-card">
+              <div class="electro-card-img"><img src="assets/figma/electro-4.jpg" alt="Электроосвещение и управление" loading="lazy" /></div>
+              <div class="electro-card-body">
+                <h3>Электроосвещение и управление</h3>
+                <p>Основное, рабочее и аварийное освещение с датчиками и сценариями.</p>
+              </div>
+            </div>
+
+            <div class="electro-card">
+              <div class="electro-card-img"><img src="assets/figma/electro-5.jpg" alt="Монтаж контура заземления" loading="lazy" /></div>
+              <div class="electro-card-body">
+                <h3>Монтаж контура заземления</h3>
+                <p>Устройство внешнего контура, ГЗШ и защита персонала и оборудования.</p>
+              </div>
+            </div>
+
+            <div class="electro-card">
+              <div class="electro-card-img"><img src="assets/figma/electro-6.jpg" alt="Декоративная подсветка фасадов" loading="lazy" /></div>
+              <div class="electro-card-body">
+                <h3>Декоративная подсветка</h3>
+                <p>Архитектурная подсветка фасадов, входных групп и интерьерных зон.</p>
+              </div>
+            </div>
+
+            <div class="electro-card">
+              <div class="electro-card-img"><img src="assets/figma/electro-7.jpg" alt="Освещение садов и парковых зон" loading="lazy" /></div>
+              <div class="electro-card-body">
+                <h3>Освещение садов и парковых зон</h3>
+                <p>Ландшафтные линии, парковые опоры и влагозащищённая автоматика.</p>
+              </div>
+            </div>
+
+            <div class="electro-card">
+              <div class="electro-card-img"><img src="assets/figma/electro-8.jpg" alt="Подключение промышленного и кухонного оборудования" loading="lazy" /></div>
+              <div class="electro-card-body">
+                <h3>Подключение оборудования</h3>
+                <p>Ввод в работу кухонных линий, станков, компрессоров и вентиляции.</p>
+              </div>
+            </div>
+
+            <div class="electro-card">
+              <div class="electro-card-img"><img src="assets/figma/electro-9.jpg" alt="Установка кабелей подогрева кровли и труб" loading="lazy" /></div>
+              <div class="electro-card-body">
+                <h3>Установка кабелей подогрева</h3>
+                <p>Антиобледенение кровель, водостоков, пандусов и обогрев трубопроводов.</p>
+              </div>
+            </div>
+
+            <div class="electro-card">
+              <div class="electro-card-img"><img src="assets/figma/electro-10.jpg" alt="Прокладка СИП кабеля" loading="lazy" /></div>
+              <div class="electro-card-body">
+                <h3>Прокладка СИП кабеля</h3>
+                <p>Воздушный ввод питания на объект, монтаж арматуры и узлов учёта.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="audience-panel">
+            <div class="audience-panel-title">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              Решения под специфику вашего бизнеса
+            </div>
+            <div class="audience-cards">
+              <div class="audience-card">
+                <span class="aud-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/><line x1="6" y1="1" x2="6" y2="4"/><line x1="10" y1="1" x2="10" y2="4"/><line x1="14" y1="1" x2="14" y2="4"/></svg>
+                </span>
+                <div>
+                  <strong>Ресторанам и кафе</strong>
+                  <p>Проектируем надёжные силовые линии под мощное тепловое оборудование кухни, настраиваем зал и аварийный свет.</p>
+                </div>
+              </div>
+
+              <div class="audience-card">
+                <span class="aud-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v16"/><path d="M9 7h2M13 7h2M9 11h2M13 11h2M9 15h2M13 15h2"/></svg>
+                </span>
+                <div>
+                  <strong>Гостиницам и отелям</strong>
+                  <p>Обеспечиваем бесперебойное питание номерного фонда, внедряем автоматическое управление светом и микроклиматом.</p>
+                </div>
+              </div>
+
+              <div class="audience-card">
+                <span class="aud-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                </span>
+                <div>
+                  <strong>Офисным и торговым центрам</strong>
+                  <p>Монтируем безопасную проводку рабочих зон, собираем этажные силовые щиты и запитываем климатические системы.</p>
+                </div>
+              </div>
+
+              <div class="audience-card">
+                <span class="aud-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><line x1="9" y1="1" x2="9" y2="4"/><line x1="15" y1="1" x2="15" y2="4"/><line x1="9" y1="20" x2="9" y2="23"/><line x1="15" y1="20" x2="15" y2="23"/></svg>
+                </span>
+                <div>
+                  <strong>Компьютерным клубам</strong>
+                  <p>Рассчитываем и ведём выделенные линии питания и сети под высокие нагрузки, защищаем дорогое железо от скачков напряжения.</p>
+                </div>
+              </div>
+
+              <div class="audience-card">
+                <span class="aud-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M2 20h20M5 20V8l5 4V8l5 4V4h4v16"/></svg>
+                </span>
+                <div>
+                  <strong>Фабрикам и производствам</strong>
+                  <p>Подключаем станки и промышленные установки, монтируем контур заземления и распределительные щиты любой мощности.</p>
+                </div>
+              </div>
+
+              <div class="audience-card">
+                <span class="aud-icon">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+                </span>
+                <div>
+                  <strong>Складским комплексам</strong>
+                  <p>Устанавливаем энергоэффективное освещение больших пролётов, прокладываем греющий кабель и подключаем воздушные линии СИП.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-footer-bar">
+            <div class="section-footer-text">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+              <span>Даём гарантию на все выполненные работы. Грамотно подбираем кабельную продукцию и защитную автоматику, помогаем оптимизировать бюджет без потери безопасности и консультируем по дальнейшему обслуживанию.</span>
+            </div>
+            <a href="https://wa.me/77473027242?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D0%B5%D1%82%20%D1%81%D0%B5%D1%80%D0%B2%D0%B8%D1%81%20%D0%B8%20%D1%8D%D0%BB%D0%B5%D0%BA%D1%82%D1%80%D0%BE%D0%BC%D0%BE%D0%BD%D1%82%D0%B0%D0%B6." target="_blank" rel="noopener noreferrer" class="section-footer-btn">
+              Обсудить электромонтаж →
+            </a>
+          </div>
+        </section>
+
+        <!-- 03. Сборка щитовых шкафов -->
+        <section class="service-section" id="switchboards">
+          <div class="section-header">
+            <span class="section-index">03 / Электрощитовое оборудование</span>
+            <h3 class="section-title">Сборка щитовых шкафов</h3>
+            <p class="section-lead">
+              Профессиональная сборка, реконструкция и расключение электрощитового оборудования любой сложности —
+              от компактных распределительных щитов до вводно-распределительных устройств и шкафов управления.
+            </p>
+          </div>
+
+          <div class="switchboard-grid">
+            <div class="switchboard-showcase">
+              <img src="assets/figma/switchboard.png" alt="Собранный электрощитовой шкаф с маркировкой и шинами" loading="lazy" />
+              <div class="tech-badges">
+                <span class="tech-badge">ВРУ</span>
+                <span class="tech-badge">ГРЩ</span>
+                <span class="tech-badge">ЩР / ЩО</span>
+                <span class="tech-badge">ЩУ / АВР</span>
+                <span class="tech-badge">Щиты автоматики</span>
+              </div>
+            </div>
+
+            <div class="kipia-cards">
+              <div class="info-item-card">
+                <span class="item-icon">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                </span>
+                <div>
+                  <h3>Проектирование щита и расчёт нагрузок</h3>
+                  <p>Разрабатываем схему под реальные пусковые и рабочие токи вашего оборудования либо собираем строго по проекту заказчика.</p>
+                </div>
+              </div>
+
+              <div class="info-item-card">
+                <span class="item-icon">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                </span>
+                <div>
+                  <h3>Профессиональная компоновка и маркировка</h3>
+                  <p>Аккуратная укладка проводников в перфокороба, опрессовка наконечников, ошиновка и наглядная маркировка каждой группы — в щите легко разобраться любому электрику.</p>
+                </div>
+              </div>
+
+              <div class="info-item-card">
+                <span class="item-icon">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="2" width="16" height="20" rx="2"/><line x1="8" y1="6" x2="16" y2="6"/><line x1="8" y1="10" x2="16" y2="10"/><line x1="8" y1="14" x2="12" y2="14"/></svg>
+                </span>
+                <div>
+                  <h3>От квартирных щитов до промышленных ВРУ и ГРЩ</h3>
+                  <p>Собираем щиты учёта, вводно-распределительные устройства (ВРУ, ГРЩ, ЩР), шкафы АВР и щиты управления вентиляцией/насосами.</p>
+                </div>
+              </div>
+
+              <div class="info-item-card">
+                <span class="item-icon">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                </span>
+                <div>
+                  <h3>Проверка автоматики и фазировки под нагрузкой</h3>
+                  <p>Подбираем надёжные комплектующие, тестируем срабатывание защит, равномерность распределения фаз и протяжку контактов перед сдачей.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-footer-bar">
+            <div class="section-footer-text">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+              <span>Возможна сборка как «под ключ» с нашими комплектующими, так и по готовой спецификации заказчика. Точные сроки изготовления и стоимость согласуются заранее до начала сборки.</span>
+            </div>
+            <a href="https://wa.me/77473027242?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D0%B5%D1%82%20%D1%81%D0%B1%D0%BE%D1%80%D0%BA%D0%B0%20%D1%89%D0%B8%D1%82%D0%BE%D0%B2%D0%BE%D0%B3%D0%BE%20%D1%88%D0%BA%D0%B0%D1%84%D0%B0." target="_blank" rel="noopener noreferrer" class="section-footer-btn">
+              Рассчитать щит →
+            </a>
+          </div>
+        </section>
+
+        <!-- 04. Слаботочка -->
+        <section class="service-section" id="lowcurrent">
+          <div class="section-header">
+            <span class="section-index">04 / Безопасность, связь и СКУД</span>
+            <h3 class="section-title">Слаботочные системы</h3>
+            <p class="section-lead">
+              Монтаж, пусконаладка и техническое обслуживание низковольтных систем безопасности, сетевой инфраструктуры
+              и контроля доступа с интеграцией в единый инженерный контур здания.
+            </p>
+          </div>
+
+          <div class="weak-list">
+            <div class="weak-row">
+              <div class="weak-content">
+                <span class="item-icon">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="8" rx="2"/><rect x="2" y="14" width="20" height="8" rx="2"/><line x1="6" y1="6" x2="6.01" y2="6"/><line x1="6" y1="18" x2="6.01" y2="18"/></svg>
+                </span>
+                <div>
+                  <h3>Сборка, коммутация и маркировка серверных шкафов и стоек</h3>
+                  <p>Расшивка патч-панелей, аккуратная укладка СКС, установка ИБП и наведение порядка в существующих серверных.</p>
+                </div>
+              </div>
+              <div class="weak-photo"><img src="assets/figma/weak-1.jpg" alt="Коммутация серверных шкафов и патч-панелей" loading="lazy" /></div>
+            </div>
+
+            <div class="weak-row reverse">
+              <div class="weak-content">
+                <span class="item-icon">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M23 7l-7 5 7 5V7z"/><rect x="1" y="5" width="15" height="14" rx="2"/></svg>
+                </span>
+                <div>
+                  <h3>Проектирование и подключение систем видеонаблюдения</h3>
+                  <p>Подбор IP-камер без «слепых зон», настройка видеорегистраторов, архива и удалённого доступа со смартфона или поста охраны.</p>
+                </div>
+              </div>
+              <div class="weak-photo"><img src="assets/figma/weak-2.jpg" alt="Пост мониторинга и системы видеонаблюдения" loading="lazy" /></div>
+            </div>
+
+            <div class="weak-row">
+              <div class="weak-content">
+                <span class="item-icon">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="10" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </span>
+                <div>
+                  <h3>Установка автоматических ворот и шлагбаумов</h3>
+                  <p>Монтаж приводов, фотоэлементов безопасности, индукционных петель и систем распознавания или пульт-доступа на парковки и склады.</p>
+                </div>
+              </div>
+              <div class="weak-photo"><img src="assets/figma/weak-3.jpg" alt="Автоматический шлагбаум на въезде" loading="lazy" /></div>
+            </div>
+
+            <div class="weak-row reverse">
+              <div class="weak-content">
+                <span class="item-icon">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c1 3 4 5 4 9a4 4 0 1 1-8 0c0-2 1-4 2-5 0 2 2 3 2-4z"/><path d="M12 22a8 8 0 0 0 8-8"/></svg>
+                </span>
+                <div>
+                  <h3>Монтаж систем охранно-пожарной сигнализации (ОПС)</h3>
+                  <p>Установка дымовых и тепловых извещателей, приёмно-контрольных приборов и круглосуточного мониторинга периметра.</p>
+                </div>
+              </div>
+              <div class="weak-photo"><img src="assets/figma/weak-4.jpg" alt="Пожарный извещатель и панель ОПС" loading="lazy" /></div>
+            </div>
+
+            <div class="weak-row">
+              <div class="weak-content">
+                <span class="item-icon">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+                </span>
+                <div>
+                  <h3>Системы оповещения и управления эвакуацией (СОУЭ)</h3>
+                  <p>Монтаж речевых и звуковых оповещателей, световых указателей «Выход» и зонирование сценариев эвакуации по нормам ПБ.</p>
+                </div>
+              </div>
+              <div class="weak-photo"><img src="assets/figma/weak-5.jpg" alt="Световое табло Выход и речевой оповещатель СОУЭ" loading="lazy" /></div>
+            </div>
+
+            <div class="weak-row reverse">
+              <div class="weak-content">
+                <span class="item-icon">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                </span>
+                <div>
+                  <h3>Интеграция с вентиляцией, кондиционированием и КИПиА</h3>
+                  <p>Настройка автоматического отключения приточно-вытяжной вентиляции, закрытия огнезадерживающих клапанов и разблокировки дверей при сигнале «Пожар».</p>
+                </div>
+              </div>
+              <div class="weak-photo"><img src="assets/figma/weak-6.jpg" alt="Шкафы интеграции автоматики и вентиляции" loading="lazy" /></div>
+            </div>
+
+            <div class="weak-row">
+              <div class="weak-content">
+                <span class="item-icon">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M15 8h2M15 12h2M7 16h10"/></svg>
+                </span>
+                <div>
+                  <h3>Электромагнитные, электромеханические замки и турникеты</h3>
+                  <p>Внедрение систем контроля и управления доступом (СКУД) по картам, биометрии и Face ID с учётом рабочего времени.</p>
+                </div>
+              </div>
+              <div class="weak-photo"><img src="assets/figma/weak-7.jpg" alt="Турникеты СКУД с биометрическими терминалами" loading="lazy" /></div>
+            </div>
+          </div>
+
+          <div class="section-footer-bar">
+            <div class="section-footer-text">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+              <span>Гарантируем стабильную работу слаботочных сетей. Самостоятельно подбираем проверенные компоненты, помогаем сэкономить на кабельных трассах без потери качества сигнала и берём объекты на регулярное ТО.</span>
+            </div>
+            <a href="https://wa.me/77473027242?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D1%8E%D1%82%20%D1%81%D0%BB%D0%B0%D0%B1%D0%BE%D1%82%D0%BE%D1%87%D0%BD%D1%8B%D0%B5%20%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D1%8B." target="_blank" rel="noopener noreferrer" class="section-footer-btn">
+              Обсудить слаботочку →
+            </a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ==================== БЛОК II: ВЕНТИЛЯЦИЯ И ХОЛОД ==================== -->
+    <div class="department-group" id="hvac-dept">
+      <img src="assets/figma/bg-deco-4.svg" alt="" class="bg-deco" style="right: -30px; top: 140px; width: 290px;" aria-hidden="true" />
+      <div class="container">
+        <div class="department-banner">
+          <div class="department-banner-left">
+            <span class="department-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="5" y1="5" x2="19" y2="19"/><line x1="19" y1="5" x2="5" y2="19"/></svg>
+            </span>
+            <h2>Вентиляция, кондиционирование и холод</h2>
+          </div>
+          <span class="department-tag">ВОЗДУХООБМЕН · ХОЛОДИЛЬНЫЕ КАМЕРЫ · VRV/VRF · ЧИЛЛЕРЫ</span>
+        </div>
+
+        <!-- 05. Приточка и вытяжка воздуха -->
+        <section class="service-section" id="ventilation">
+          <div class="section-header">
+            <span class="section-index">05 / Промышленный и коммерческий воздухообмен</span>
+            <h3 class="section-title">Приточка и вытяжка воздуха</h3>
+            <p class="section-lead">
+              Реализуем системы вентиляции помещений полного цикла — от инженерного расчёта кратности воздухообмена
+              и изготовления воздуховодов до монтажа вытяжных зонтов, калориферов и автоматики управления.
+            </p>
+          </div>
+
+          <div class="illus-rows">
+            <div class="illus-row">
+              <div class="illus-art">
+                <img src="assets/figma/vent-fan.png" alt="Промышленный радиальный вентилятор-улитка" loading="lazy" />
+              </div>
+              <div class="illus-body">
+                <h3>Проектирование, воздуховоды и тягодутьевые узлы</h3>
+                <ul class="illus-points">
+                  <li>Проектирование приточно-вытяжных систем под площадь, теплопритоки и назначение помещений</li>
+                  <li>Собственное изготовление воздуховодов и фасонных изделий из нержавеющей и оцинкованной стали</li>
+                  <li>Подбор, поставка и монтаж канальных и радиальных вентиляторов, промышленных моторов и дымососов</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="illus-row img-right">
+              <div class="illus-art">
+                <img src="assets/figma/vent-grille.png" alt="Диффузоры, анемостаты и вентиляционные решетки" loading="lazy" />
+              </div>
+              <div class="illus-body">
+                <h3>Воздухораспределение и балансировка потоков</h3>
+                <ul class="illus-points">
+                  <li>Монтаж распределительных и регулирующих устройств: воздушных и обратных клапанов, диффузоров, решёток и анемостатов</li>
+                  <li>Наладка воздушных потоков без сквозняков, лишнего шума и застойных зон в рабочих и гостевых залах</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="illus-row">
+              <div class="illus-art">
+                <img src="assets/figma/vent-hood.png" alt="Вытяжной зонт из нержавеющей стали с жироуловителями" loading="lazy" />
+              </div>
+              <div class="illus-body">
+                <h3>Горячие цеха HoReCa и подогрев приточного воздуха</h3>
+                <ul class="illus-points">
+                  <li>Изготовление и монтаж вытяжных кухонных зонтов с лабиринтными жироуловителями для ресторанов и пищевых производств</li>
+                  <li>Монтаж, обвязка и подключение установок подогрева воздуха — водяных и электрических калориферов с защитой от размораживания</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-footer-bar">
+            <div class="section-footer-text">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+              <span>Проектирование и старт работ производятся только после выезда и детального обследования объекта на месте. Выполняем весь цикл от изготовления до пусконаладки, даём гарантию и заключаем договоры на сервисное обслуживание вентиляции.</span>
+            </div>
+            <a href="https://wa.me/77473027242?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%9D%D1%83%D0%B6%D0%B5%D0%BD%20%D0%B2%D1%8B%D0%B5%D0%B7%D0%B4%20%D0%BF%D0%BE%20%D1%81%D0%B8%D1%81%D1%82%D0%B5%D0%BC%D0%B5%20%D0%B2%D0%B5%D0%BD%D1%82%D0%B8%D0%BB%D1%8F%D1%86%D0%B8%D0%B8." target="_blank" rel="noopener noreferrer" class="section-footer-btn">
+              Вызвать инженера →
+            </a>
+          </div>
+        </section>
+
+        <!-- 06. Холодильное оборудование -->
+        <section class="service-section" id="refrigeration">
+          <div class="section-header">
+            <span class="section-index">06 / Коммерческий холод и климат</span>
+            <h3 class="section-title">Установка и обслуживание холодильного оборудования</h3>
+            <p class="section-lead">
+              Глубокая практическая экспертиза от коммерческих кондиционеров до промышленных холодильных и морозильных складских камер.
+              Точная диагностика, ремонт и регламентный сервис систем любой хладопроизводительности.
+            </p>
+          </div>
+
+          <div class="illus-rows">
+            <div class="illus-row img-right">
+              <div class="illus-art">
+                <img src="assets/figma/cold-freon.png" alt="Баллоны хладагентов и сервис холодильных систем" loading="lazy" />
+              </div>
+              <div class="illus-body">
+                <h3>Профессиональная диагностика и сервис</h3>
+                <p>Обслуживаем климатическое и холодильное оборудование ресторанов, продуктовых ритейл-точек, складов, фарм-хранилищ и цехов.</p>
+                <p>Оперативно выявляем причины потери холода, восстанавливаем герметичность контуров и настраиваем температурные режимы.</p>
+              </div>
+            </div>
+
+            <div class="illus-row img-right">
+              <div class="illus-art">
+                <img src="assets/figma/cold-chamber.png" alt="Сборка холодильных и морозильных камер под ключ" loading="lazy" />
+              </div>
+              <div class="illus-body">
+                <h3>Холодильные и морозильные камеры под ключ</h3>
+                <ul class="illus-points">
+                  <li>Сборка теплоизоляционного контура из ППУ сэндвич-панелей, установка холодильных дверей и ПВХ-завес</li>
+                  <li>Подбор и монтаж сплит-систем, моноблоков, воздухоохладителей и компрессорно-конденсаторных агрегатов</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="illus-row img-right">
+              <div class="illus-art">
+                <img src="assets/figma/cold-gauge.png" alt="Медные фреонопроводы в теплоизоляции" loading="lazy" />
+              </div>
+              <div class="illus-body">
+                <h3>Фреоновые трассы и ремонт агрегатов</h3>
+                <ul class="illus-points">
+                  <li>Пайка медных трасс, вакуумирование контура, опрессовка сухим азотом и заправка хладагентом по весам</li>
+                  <li>Поиск и устранение утечек фреона, дозаправка, промывка контура и замена вышедших из строя компрессоров</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="ac-panorama">
+            <div class="ac-panorama-art">
+              <img src="assets/figma/cold-ac-row.png" alt="Линейка кондиционеров: настенные, кассетные, канальные, колонные, VRV/VRF" loading="lazy" />
+            </div>
+            <div class="ac-panorama-grid">
+              <div class="ac-panorama-item">
+                <strong>Кондиционеры всех типов: сплит, мульти-сплит, VRV/VRF</strong>
+                <span>Настенные, кассетные, канальные, напольно-потолочные и многозональные системы для офисов, ТЦ и ресторанов.</span>
+              </div>
+              <div class="ac-panorama-item">
+                <strong>Чиллеры, гидромодули и выносные конденсаторы</strong>
+                <span>Монтаж, обвязка, пусконаладка и сезонная консервация/расконсервация промышленного холодильного оборудования.</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-footer-bar">
+            <div class="section-footer-text">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+              <span>Предоставляем официальную гарантию на монтаж и ремонт, а также регулярное сервисное сопровождение холодильных и климатических установок.</span>
+            </div>
+            <a href="https://wa.me/77473027242?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D0%B5%D1%82%20%D1%85%D0%BE%D0%BB%D0%BE%D0%B4%D0%B8%D0%BB%D1%8C%D0%BD%D0%BE%D0%B5%20%D0%BE%D0%B1%D0%BE%D1%80%D1%83%D0%B4%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5%20%D0%B8%20%D0%BA%D0%BE%D0%BD%D0%B4%D0%B8%D1%86%D0%B8%D0%BE%D0%BD%D0%B8%D1%80%D0%BE%D0%B2%D0%B0%D0%BD%D0%B8%D0%B5." target="_blank" rel="noopener noreferrer" class="section-footer-btn">
+              Обсудить холод и климат →
+            </a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ==================== БЛОК III: ВОДОСНАБЖЕНИЕ И САНТЕХНИКА ==================== -->
+    <div class="department-group" id="water-dept">
+      <div class="container">
+        <div class="department-banner">
+          <div class="department-banner-left">
+            <span class="department-icon" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+            </span>
+            <h2>Водоснабжение, отопление и водоподготовка</h2>
+          </div>
+          <span class="department-tag">КОТЕЛЬНЫЕ · ФИЛЬТРАЦИЯ · БАССЕЙНЫ · АВТОПОЛИВ</span>
+        </div>
+
+        <!-- 07. Сантехника -->
+        <section class="service-section" id="water">
+          <div class="section-header">
+            <span class="section-index">07 / Теплотехника и гидросистемы</span>
+            <h3 class="section-title">Сантехника и системы фильтрации</h3>
+            <p class="section-lead">
+              Монтаж систем горячего и холодного водоснабжения, сборка котельных узлов, наладка многоступенчатой
+              водоочистки и инженерное оснащение SPA-зон, бассейнов и территорий.
+            </p>
+          </div>
+
+          <div class="water-lead-card">
+            <div class="clean-photo">
+              <img src="assets/figma/water-1.jpg" alt="Обвязка котельной, бойлера косвенного нагрева и распределительного коллектора" loading="lazy" />
+            </div>
+
+            <div class="water-lead-items">
+              <div class="info-item-card">
+                <span class="item-icon">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2c1 3 4 5 4 9a4 4 0 1 1-8 0c0-2 1-4 2-5 0 2 2 3 2-4z"/><path d="M5 22h14"/></svg>
+                </span>
+                <div>
+                  <h3>Монтаж котельных</h3>
+                  <p>Обвязка котлов, насосных групп, гидрострелок, коллекторов и расширительных баков.</p>
+                </div>
+              </div>
+
+              <div class="info-item-card">
+                <span class="item-icon">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 14.76V3.5a2.5 2.5 0 0 0-5 0v11.26a4.5 4.5 0 1 0 5 0z"/></svg>
+                </span>
+                <div>
+                  <h3>Системы отопления</h3>
+                  <p>Радиаторное отопление, водяные тёплые полы, тепловые завесы и балансировка контуров.</p>
+                </div>
+              </div>
+
+              <div class="info-item-card">
+                <span class="item-icon">
+                  <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="6" y="2" width="12" height="20" rx="3"/><line x1="10" y1="18" x2="14" y2="18"/></svg>
+                </span>
+                <div>
+                  <h3>Подключение водонагревателей и бойлеров</h3>
+                  <p>Промышленные и коммерческие бойлеры косвенного и электрического нагрева с рециркуляцией ГВС.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="water-cards-grid">
+            <div class="water-card">
+              <div class="water-card-photo"><img src="assets/figma/water-2.jpg" alt="Инженерное оснащение и установка хамамов" loading="lazy" /></div>
+              <div class="water-card-body">
+                <span class="water-badge">Установка хамамов</span>
+                <p>Монтаж парогенераторов, контуров подогрева лежаков и стен, аромадозаторов и влагозащищённого света.</p>
+              </div>
+            </div>
+
+            <div class="water-card">
+              <div class="water-card-photo"><img src="assets/figma/water-3.jpg" alt="Системы автоматического полива газонов" loading="lazy" /></div>
+              <div class="water-card-body">
+                <span class="water-badge">Системы автополивов</span>
+                <p>Расчёт зон орошения, монтаж роторных и веерных дождевателей, электромагнитных клапанов и контроллеров.</p>
+              </div>
+            </div>
+
+            <div class="water-card">
+              <div class="water-card-photo"><img src="assets/figma/water-4.jpg" alt="Инженерные системы пешеходных и парковых фонтанов" loading="lazy" /></div>
+              <div class="water-card-body">
+                <span class="water-badge">Фонтаны</span>
+                <p>Насосные станции, форсунки, донный слив, фильтрация, автоматика уровня воды и подводная подсветка.</p>
+              </div>
+            </div>
+
+            <div class="water-card">
+              <div class="water-card-photo"><img src="assets/figma/water-5.jpg" alt="Колонны водоподготовки и фильтрации воды" loading="lazy" /></div>
+              <div class="water-card-body">
+                <span class="water-badge">Системы фильтрации воды</span>
+                <p>Механическая очистка, умягчение, обезжелезивание и промышленный обратный осмос для общепита и котельных.</p>
+              </div>
+            </div>
+
+            <div class="water-card span-2">
+              <div class="water-card-photo"><img src="assets/figma/water-6.jpg" alt="Технологическое оборудование и обвязка бассейнов" loading="lazy" /></div>
+              <div class="water-card-body">
+                <span class="water-badge">Бассейны</span>
+                <p>Полный комплекс водоподготовки чаши: песчаные фильтры, циркуляционные насосы, теплообменники подогрева воды, станции автоматического дозирования реагентов и УФ-обеззараживания.</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="section-footer-bar">
+            <div class="section-footer-text">
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+              <span>Подбираем насосное, котельное и фильтрующее оборудование под фактический анализ воды и пиковое водопотребление вашего объекта.</span>
+            </div>
+            <a href="https://wa.me/77473027242?text=%D0%97%D0%B4%D1%80%D0%B0%D0%B2%D1%81%D1%82%D0%B2%D1%83%D0%B9%D1%82%D0%B5!%20%D0%98%D0%BD%D1%82%D0%B5%D1%80%D0%B5%D1%81%D1%83%D1%8E%D1%82%20%D1%83%D1%81%D0%BB%D1%83%D0%B3%D0%B8%20%D0%BF%D0%BE%20%D0%B2%D0%BE%D0%B4%D0%BE%D1%81%D0%BD%D0%B0%D0%B1%D0%B6%D0%B5%D0%BD%D0%B8%D1%8E%20%D0%B8%20%D1%81%D0%B0%D0%BD%D1%82%D0%B5%D1%85%D0%BD%D0%B8%D0%BA%D0%B5." target="_blank" rel="noopener noreferrer" class="section-footer-btn">
+              Обсудить водоснабжение →
+            </a>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- ==================== ПОРЯДОК РАБОТЫ НА ОБЪЕКТЕ ==================== -->
+    <section class="workflow-section" id="workflow">
+      <div class="container">
+        <span class="section-index">Регламент взаимодействия</span>
+        <h2 class="section-title" style="margin-bottom: 6px;">Как строится работа на вашем объекте</h2>
+        <p class="section-lead">Прозрачный процесс без скрытых доплат и простоев вашего предприятия.</p>
+
+        <div class="workflow-grid">
+          <div class="workflow-step">
+            <div class="step-num">
+              <span>ШАГ 01</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+            </div>
+            <h3>Осмотр объекта на месте</h3>
+            <p>Выезжаем на объект, изучаем фактические мощности, трассы и условия эксплуатации перед расчётом и проектированием.</p>
+          </div>
+
+          <div class="workflow-step">
+            <div class="step-num">
+              <span>ШАГ 02</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+            </div>
+            <h3>Подбор решений и смета</h3>
+            <p>Грамотно комплектуем оборудование и материалы, оптимизируем бюджет и заранее фиксируем стоимость и сроки.</p>
+          </div>
+
+          <div class="workflow-step">
+            <div class="step-num">
+              <span>ШАГ 03</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+            </div>
+            <h3>Монтаж в удобный график</h3>
+            <p>Работаем по нормам ГОСТ. При необходимости выходим в ночные смены или выходные, чтобы не останавливать ваш бизнес.</p>
+          </div>
+
+          <div class="workflow-step">
+            <div class="step-num">
+              <span>ШАГ 04</span>
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><polyline points="9 12 11 14 15 10"/></svg>
+            </div>
+            <h3>Пусконаладка и сервис</h3>
+            <p>Тестируем системы под нагрузкой, сдаём работу с гарантией и предлагаем договор на плановое сервисное обслуживание.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== КОНТАКТЫ И БЫСТРАЯ ЗАЯВКА ==================== -->
+    <section class="contacts-section" id="contacts">
+      <div class="container">
+        <div class="contacts-layout">
+          <div>
+            <span class="section-index">Связь с инженером</span>
+            <h2 class="section-title">Контакты</h2>
+            <p class="section-lead">
+              Напишите в мессенджер или позвоните напрямую — обсудим задачу вашего объекта,
+              ответим на технические вопросы и договоримся о выезде специалиста.
+            </p>
+
+            <div class="contact-buttons-grid">
+              <div class="contact-copy-wrap">
+                <a href="tel:+77473027242" class="contact-tile">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                  +7 747 302 72 42
+                </a>
+                <button type="button" class="copy-icon-btn copy-trigger" data-copy="+7 747 302 72 42" title="Скопировать номер" aria-label="Скопировать номер телефона">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+              </div>
+
+              <div class="contact-copy-wrap">
+                <a href="mailto:big.energy.control@gmail.com" class="contact-tile">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                  big.energy.control@gmail.com
+                </a>
+                <button type="button" class="copy-icon-btn copy-trigger" data-copy="big.energy.control@gmail.com" title="Скопировать почту" aria-label="Скопировать электронную почту">
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+                </button>
+              </div>
+
+              <a href="https://t.me/+77473027242" target="_blank" rel="noopener noreferrer" class="contact-tile tg">
+                Написать в Telegram
+              </a>
+
+              <a href="https://wa.me/77473027242" target="_blank" rel="noopener noreferrer" class="contact-tile wa">
+                Написать в WhatsApp
+              </a>
+
+              <a href="https://instagram.com/Energycontrol.kz" target="_blank" rel="noopener noreferrer" class="contact-tile ig">
+                Instagram: @Energycontrol.kz
+              </a>
+            </div>
+          </div>
+
+          <div class="quick-form-box">
+            <h3>Быстрая заявка в WhatsApp</h3>
+            <p class="hint">Выберите направление и кратко опишите задачу — откроется диалог WhatsApp с готовым сообщением.</p>
+            <form class="quick-form" id="requestForm">
+              <div>
+                <label class="field-label" for="clientName">Имя или компания</label>
+                <input type="text" id="clientName" placeholder="Например: ТОО «Вектор» / Руслан" />
+              </div>
+
+              <div>
+                <label class="field-label" for="clientService">Инженерное направление</label>
+                <select id="clientService">
+                  <option value="КИПиА (приборы и автоматика)">КИПиА (приборы и автоматика)</option>
+                  <option value="Сервис и электромонтаж">Сервис и электромонтаж</option>
+                  <option value="Сборка щитовых шкафов">Сборка щитовых шкафов</option>
+                  <option value="Слаботочные системы (ОПС, СОУЭ, СКУД, видео)">Слаботочные системы (ОПС, СОУЭ, СКУД, видео)</option>
+                  <option value="Приточная и вытяжная вентиляция">Приточная и вытяжная вентиляция</option>
+                  <option value="Холодильное оборудование и кондиционирование">Холодильное оборудование и кондиционирование</option>
+                  <option value="Водоснабжение, котельные и фильтрация">Водоснабжение, котельные и фильтрация</option>
+                  <option value="Комплексное обслуживание объекта">Комплексное обслуживание объекта</option>
+                </select>
+              </div>
+
+              <div>
+                <label class="field-label" for="clientComment">Описание объекта или задачи</label>
+                <textarea id="clientComment" placeholder="Тип помещения, какая система требуется или что нужно отремонтировать..."></textarea>
+              </div>
+
+              <button type="submit" class="submit-btn">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+                Перейти в чат WhatsApp
+              </button>
+            </form>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== FOOTER ==================== -->
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <a href="#top" class="brand-logo" aria-label="Energy Control">
+        <span class="brand-wordmark"><span>ENERGY</span><span>CONTROL</span></span>
+        <img src="assets/figma/logo-mark.svg" alt="" class="brand-mark" aria-hidden="true" />
+      </a>
+      <p class="footer-copy">© 2026 Energy Control — Монтаж, наладка и технический сервис инженерных систем для бизнеса.</p>
+    </div>
+  </footer>
+
+  <button class="scroll-top-btn" id="scrollTopBtn" aria-label="Наверх">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+      <polyline points="18 15 12 9 6 15" />
+    </svg>
+  </button>
+
+  <div class="toast" id="copyToast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>
