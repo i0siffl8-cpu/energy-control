@@ -656,7 +656,8 @@ ul {
   gap: 14px;
 }
 
-.department-banner h2 {
+.department-banner h2,
+.department-banner .department-title {
   font-family: 'Montserrat', sans-serif;
   font-size: clamp(1.05rem, 1.8vw, 1.35rem);
   font-weight: 800;
@@ -1374,6 +1375,73 @@ ul {
   font-size: 0.89rem;
   color: var(--text-secondary);
   line-height: 1.52;
+}
+
+/* ==========================================================================
+   5.5. Частые вопросы (FAQ Accordion)
+   ========================================================================== */
+
+.faq-section {
+  padding: 56px 0 24px;
+}
+
+.faq-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  max-width: 900px;
+}
+
+.faq-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.faq-item[open] {
+  border-color: var(--border-strong);
+  background: var(--bg-card-hover);
+}
+
+.faq-item summary {
+  list-style: none;
+  cursor: pointer;
+  padding: 18px 22px;
+  font-size: 1.02rem;
+  font-weight: 700;
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.faq-item summary::-webkit-details-marker {
+  display: none;
+}
+
+.faq-item summary::after {
+  content: '+';
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 1.25rem;
+  font-weight: 600;
+  color: var(--sky-accent);
+  flex-shrink: 0;
+  transition: transform 0.2s ease;
+}
+
+.faq-item[open] summary::after {
+  content: '−';
+}
+
+.faq-answer {
+  padding: 0 22px 20px;
+  font-size: 0.95rem;
+  color: var(--text-primary);
+  line-height: 1.62;
+  border-top: 1px solid rgba(56, 139, 230, 0.14);
+  padding-top: 14px;
 }
 
 /* ==========================================================================
