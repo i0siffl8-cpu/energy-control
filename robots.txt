@@ -2,4 +2,4 @@ User-agent: *
 Allow: /
 Disallow: /business-card/
 
-Sitemap: https://i0siffl8-cpu.github.io/energy-control/sitemap.xml
+Sitemap: https://energycontrol.asia/sitemap.xml
