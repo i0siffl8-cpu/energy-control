@@ -25,7 +25,7 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   if (themeToggle) {
-    applyTheme(localStorage.getItem('ec-theme') === 'light' ? 'light' : 'dark');
+    applyTheme(localStorage.getItem('ec-theme') === 'dark' ? 'dark' : 'light');
     themeToggle.addEventListener('click', () => {
       const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
       localStorage.setItem('ec-theme', next);

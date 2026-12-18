@@ -35,7 +35,7 @@
   --radius-md: 12px;
   --radius-lg: 16px;
 
-  --container: 1180px;
+  --container: 1360px;
   --header-h: 72px;
   --subnav-h: 54px;
 }
@@ -549,35 +549,36 @@ ul {
 }
 
 /* ==========================================================================
-   2. Hero Section (Главный экран)
+   2. Hero Section (Чистый главный экран с тематическим WebGL-фоном)
    ========================================================================== */
 
 .hero {
-  padding: calc(var(--header-h) + 48px) 0 56px;
+  padding: calc(var(--header-h) + 74px) 0 64px;
   position: relative;
   overflow: hidden;
+  border-bottom: 1px solid var(--border-subtle);
 }
 
-.bg-deco {
+.hero-webgl-canvas {
   position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
   pointer-events: none;
-  opacity: 0.065;
-  z-index: 1;
-  user-select: none;
+  z-index: 0;
+  opacity: 0;
+  transition: opacity 0.6s ease;
 }
 
-.hero-grid {
-  display: grid;
-  grid-template-columns: 1.08fr 0.92fr;
-  gap: 36px;
-  align-items: stretch;
-  margin-bottom: 28px;
+.hero-webgl-canvas.ready {
+  opacity: 1;
 }
 
-.hero-main {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+.hero-stage {
+  position: relative;
+  z-index: 2;
+  max-width: 920px;
 }
 
 .hero-eyebrow {
@@ -585,12 +586,12 @@ ul {
   align-items: center;
   gap: 10px;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.8rem;
+  font-size: 0.82rem;
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--sky-accent);
-  margin-bottom: 18px;
+  margin-bottom: 22px;
 }
 
 .hero-eyebrow::before {
@@ -602,12 +603,12 @@ ul {
 
 .hero h1 {
   font-family: 'Manrope', sans-serif;
-  font-size: clamp(2rem, 3.6vw, 3.05rem);
+  font-size: clamp(2.35rem, 4.4vw, 3.85rem);
   font-weight: 800;
-  line-height: 1.14;
-  letter-spacing: -0.02em;
+  line-height: 1.09;
+  letter-spacing: -0.025em;
   color: #ffffff;
-  margin-bottom: 20px;
+  margin-bottom: 22px;
 }
 
 .hero h1 span {
@@ -615,25 +616,25 @@ ul {
 }
 
 .hero-lead {
-  font-size: 1.06rem;
+  font-size: 1.12rem;
   color: var(--text-primary);
-  line-height: 1.68;
-  margin-bottom: 28px;
-  max-width: 600px;
+  line-height: 1.65;
+  margin-bottom: 34px;
+  max-width: 680px;
 }
 
 .hero-buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: 12px;
-  margin-bottom: 32px;
+  gap: 14px;
+  margin-bottom: 52px;
 }
 
 .btn-hero-wa {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 14px 24px;
+  padding: 15px 26px;
   border-radius: var(--radius-sm);
   background: var(--wa-green);
   color: #ffffff;
@@ -651,7 +652,7 @@ ul {
   display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 14px 22px;
+  padding: 15px 24px;
   border-radius: var(--radius-sm);
   background: rgba(24, 130, 230, 0.14);
   border: 1px solid rgba(71, 176, 255, 0.38);
@@ -666,33 +667,227 @@ ul {
   border-color: var(--sky-accent);
 }
 
-/* Фирменная плашка принципов из макета, но с расшифровкой смысла */
-.hero-pillars {
+/* Чистая горизонтальная полоса принципов внизу Hero (без тяжёлых коробок) */
+.hero-pillars-strip {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 14px;
-  padding: 18px 20px;
-  background: linear-gradient(90deg, #0f2c52 0%, #0b203d 100%);
-  border-left: 4px solid var(--blue-vivid);
-  border-radius: var(--radius-sm);
+  gap: 28px;
+  padding-top: 28px;
+  border-top: 1px solid rgba(56, 139, 230, 0.22);
 }
 
-.pillar-item strong {
+.hero-pillar-col strong {
   display: block;
   font-family: 'Montserrat', sans-serif;
-  font-size: 0.86rem;
+  font-size: 0.82rem;
   font-weight: 800;
   letter-spacing: 0.1em;
   text-transform: uppercase;
   color: #ffffff;
-  margin-bottom: 4px;
+  margin-bottom: 5px;
 }
 
-.pillar-item span {
+.hero-pillar-col span {
   display: block;
-  font-size: 0.82rem;
+  font-size: 0.88rem;
   color: var(--text-secondary);
-  line-height: 1.4;
+  line-height: 1.5;
+}
+
+/* ==========================================================================
+   2.2. Секция «Основной спектр услуг» (отдельный чистый блок под Hero)
+   ========================================================================== */
+
+.spectrum-section {
+  padding: 64px 0 56px;
+}
+
+.spectrum-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 18px;
+  margin-bottom: 28px;
+}
+
+.spectrum-eyebrow {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.8rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--sky-accent);
+  margin-bottom: 8px;
+}
+
+.spectrum-head h2 {
+  font-size: clamp(1.55rem, 2.6vw, 2.15rem);
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.spectrum-note {
+  font-size: 0.92rem;
+  color: var(--text-secondary);
+  max-width: 380px;
+  line-height: 1.5;
+}
+
+.spectrum-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  margin-bottom: 20px;
+}
+
+.spectrum-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px 24px;
+  border-radius: var(--radius-md);
+  background: var(--bg-card);
+  border: 1px solid var(--border-subtle);
+  transition: transform 0.22s ease, border-color 0.22s ease, background 0.22s ease, box-shadow 0.22s ease;
+}
+
+.spectrum-card:hover {
+  transform: translateY(-3px);
+  background: var(--bg-card-hover);
+  box-shadow: 0 14px 32px rgba(0, 0, 0, 0.22);
+}
+
+.spectrum-card-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.spectrum-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 10px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(24, 130, 230, 0.14);
+  color: var(--sky-accent);
+  transition: background 0.2s ease, color 0.2s ease, transform 0.2s ease;
+}
+
+.spectrum-card:hover .spectrum-icon {
+  transform: scale(1.05);
+}
+
+.spectrum-arr {
+  font-size: 1.05rem;
+  color: var(--text-muted);
+  transition: transform 0.2s ease, color 0.2s ease;
+}
+
+.spectrum-card:hover .spectrum-arr {
+  transform: translateX(4px);
+  color: var(--sky-accent);
+}
+
+.spectrum-card h3 {
+  font-size: 1.04rem;
+  font-weight: 800;
+  color: #ffffff;
+  line-height: 1.32;
+}
+
+.spectrum-card p {
+  font-size: 0.88rem;
+  color: var(--text-secondary);
+  line-height: 1.5;
+}
+
+/* Фирменные цветовые акценты для каждого направления */
+.spectrum-card.tone-kipia .spectrum-icon   { background: rgba(56, 162, 255, 0.14); color: #38a2ff; }
+.spectrum-card.tone-electro .spectrum-icon { background: rgba(245, 180, 30, 0.15); color: #eab308; }
+.spectrum-card.tone-weak .spectrum-icon    { background: rgba(16, 185, 129, 0.14); color: #10b981; }
+.spectrum-card.tone-vent .spectrum-icon    { background: rgba(20, 184, 166, 0.14); color: #14b8a6; }
+.spectrum-card.tone-cold .spectrum-icon    { background: rgba(14, 165, 233, 0.15); color: #0ea5e9; }
+.spectrum-card.tone-water .spectrum-icon   { background: rgba(59, 130, 246, 0.15); color: #3b82f6; }
+
+.spectrum-card.tone-kipia:hover   { border-color: rgba(56, 162, 255, 0.55); }
+.spectrum-card.tone-electro:hover { border-color: rgba(234, 179, 8, 0.55); }
+.spectrum-card.tone-weak:hover    { border-color: rgba(16, 185, 129, 0.55); }
+.spectrum-card.tone-vent:hover    { border-color: rgba(20, 184, 166, 0.55); }
+.spectrum-card.tone-cold:hover    { border-color: rgba(14, 165, 233, 0.55); }
+.spectrum-card.tone-water:hover   { border-color: rgba(59, 130, 246, 0.55); }
+
+/* Отраслевые решения под сеткой услуг */
+.spectrum-solutions {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 16px;
+}
+
+.solution-strip-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 18px;
+  padding: 18px 24px;
+  border-radius: var(--radius-md);
+  background: rgba(24, 130, 230, 0.08);
+  border: 1px solid rgba(56, 139, 230, 0.24);
+  transition: transform 0.2s ease, border-color 0.2s ease, background 0.2s ease;
+}
+
+.solution-strip-card:hover {
+  transform: translateY(-2px);
+  border-color: var(--sky-accent);
+  background: rgba(24, 130, 230, 0.14);
+}
+
+.solution-strip-meta {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.solution-strip-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sky-accent);
+  margin-bottom: 3px;
+}
+
+.solution-strip-card strong {
+  display: block;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+
+.solution-strip-card span {
+  display: block;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+}
+
+.solution-strip-go {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--sky-accent);
+  white-space: nowrap;
+}
+
+.bg-deco {
+  position: absolute;
+  pointer-events: none;
+  opacity: 0.065;
+  z-index: 1;
+  user-select: none;
 }
 
 /* Правая витрина Hero: атмосферное фото + быстрый каталог 6 систем */
@@ -2227,6 +2422,14 @@ ul {
     grid-template-columns: repeat(2, 1fr);
     gap: 28px;
   }
+
+  .spectrum-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .spectrum-solutions {
+    grid-template-columns: 1fr;
+  }
 }
 
 @media (max-width: 680px) {
@@ -2239,6 +2442,8 @@ ul {
   }
 
   .hero-pillars,
+  .hero-pillars-strip,
+  .spectrum-grid,
   .audience-cards,
   .ac-panorama-grid,
   .water-cards-grid,
@@ -2427,6 +2632,42 @@ ul {
 [data-theme="light"] .btn-hero-secondary:hover {
   background: #edf5ff;
   border-color: #1882e6;
+}
+
+[data-theme="light"] .hero {
+  border-bottom-color: rgba(16, 54, 102, 0.12);
+}
+
+[data-theme="light"] .hero-pillars-strip {
+  border-top-color: rgba(16, 54, 102, 0.14);
+}
+
+[data-theme="light"] .hero-pillar-col strong,
+[data-theme="light"] .spectrum-head h2,
+[data-theme="light"] .spectrum-card h3,
+[data-theme="light"] .solution-strip-card strong {
+  color: #0b172a;
+}
+
+[data-theme="light"] .spectrum-card {
+  background: #ffffff;
+  border-color: rgba(16, 54, 102, 0.12);
+  box-shadow: 0 6px 20px rgba(10, 30, 60, 0.045);
+}
+
+[data-theme="light"] .spectrum-card:hover {
+  background: #ffffff;
+  box-shadow: 0 14px 32px rgba(10, 30, 60, 0.09);
+}
+
+[data-theme="light"] .solution-strip-card {
+  background: #ffffff;
+  border-color: rgba(24, 130, 230, 0.24);
+  box-shadow: 0 6px 20px rgba(10, 30, 60, 0.045);
+}
+
+[data-theme="light"] .solution-strip-card:hover {
+  background: #f4f9ff;
 }
 
 [data-theme="light"] .hero-pillars {

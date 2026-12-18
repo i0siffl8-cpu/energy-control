@@ -33,9 +33,9 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Manrope:wght@400;500;600;700;800&family=Montserrat:ital,wght@0,700;0,800;1,800&display=swap" rel="stylesheet" />
   <link rel="preload" as="image" href="../assets/figma/rest-hero.jpg" fetchpriority="high" />
-  <link rel="stylesheet" href="../styles.css?v=5" />
+  <link rel="stylesheet" href="../styles.css?v=6" />
   <link rel="stylesheet" href="../clubs/clubs.css?v=6" />
-  <script>try{if(localStorage.getItem('ec-theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+  <script>try{if(localStorage.getItem('ec-theme')!=='dark')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 
   <!-- Schema.org JSON-LD -->
   <script type="application/ld+json">
@@ -670,7 +670,7 @@
 
   <div class="toast" id="copyToast" role="status" aria-live="polite"></div>
 
-  <script src="../script.js?v=2"></script>
+  <script src="../script.js?v=3"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       const form = document.getElementById('restRequestForm');

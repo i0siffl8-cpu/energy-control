@@ -36,8 +36,8 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Manrope:wght@400;500;600;700;800&family=Montserrat:ital,wght@0,700;0,800;1,800&display=swap" rel="stylesheet" />
   <link rel="preload" as="image" href="assets/figma/hero-control-room.jpg" fetchpriority="high" />
 
-  <link rel="stylesheet" href="styles.css?v=5" />
-  <script>try{if(localStorage.getItem('ec-theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
+  <link rel="stylesheet" href="styles.css?v=6" />
+  <script>try{if(localStorage.getItem('ec-theme')!=='dark')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 
   <!-- Структурированные данные Schema.org (JSON-LD) -->
   <script type="application/ld+json">
@@ -257,111 +257,156 @@
     </div>
   </div>
 
-  <!-- ==================== 2. HERO (ГЛАВНЫЙ ЭКРАН) ==================== -->
+  <!-- ==================== 2. HERO (ЧИСТЫЙ ГЛАВНЫЙ ЭКРАН + WEBGL) ==================== -->
   <main id="top">
     <section class="hero">
-      <img src="assets/figma/bg-deco-2.svg" alt="" class="bg-deco" style="right: -50px; top: 80px; width: 340px;" aria-hidden="true" decoding="async" loading="lazy" />
+      <canvas id="heroWebgl" class="hero-webgl-canvas" aria-hidden="true"></canvas>
       <div class="container">
-        <div class="hero-grid">
-          <div class="hero-main">
-            <div>
-              <div class="hero-eyebrow">Технический сервис для бизнеса</div>
-              <h1>
-                Электрика, вентиляция, холод и вода — <span>всё под ключ</span>
-              </h1>
-              <p class="hero-lead">
-                Берём на себя монтаж, наладку и обслуживание всех технических систем: от проводки, сборки щитов и автоматики КИПиА до вентиляции, холодильных камер, слаботочки и котельных. Более 3 лет на рынке — работаем аккуратно, по ГОСТ и подстраиваем график так, чтобы не мешать вашей работе.
-              </p>
+        <div class="hero-stage">
+          <div class="hero-eyebrow">Технический сервис для бизнеса</div>
+          <h1>
+            Электрика, вентиляция, холод и вода — <span>всё под ключ</span>
+          </h1>
+          <p class="hero-lead">
+            Берём на себя монтаж, наладку и обслуживание инженерных систем коммерческих и промышленных объектов. Работаем аккуратно, по ГОСТ и подстраиваем график так, чтобы не мешать вашему бизнесу.
+          </p>
 
-              <div class="hero-buttons">
-                <a href="https://wa.me/77473027242" target="_blank" rel="noopener noreferrer" class="btn-hero-wa">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-                  Обсудить объект в WhatsApp
-                </a>
-                <a href="#electricity-dept" class="btn-hero-secondary">
-                  Спектр услуг
-                  <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
-                </a>
-              </div>
-            </div>
-
-            <div class="hero-pillars">
-              <div class="pillar-item">
-                <strong>Надежность</strong>
-                <span>Соблюдение ГОСТ, проверка узлов под нагрузкой и гарантия</span>
-              </div>
-              <div class="pillar-item">
-                <strong>Качество</strong>
-                <span>Проверенная автоматика, аккуратная трассировка и сборка</span>
-              </div>
-              <div class="pillar-item">
-                <strong>Эффективность</strong>
-                <span>Снижение простоев и разумная оптимизация сметы объекта</span>
-              </div>
-            </div>
+          <div class="hero-buttons">
+            <a href="https://wa.me/77473027242" target="_blank" rel="noopener noreferrer" class="btn-hero-wa">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
+              Обсудить объект в WhatsApp
+            </a>
+            <a href="#spectrum" class="btn-hero-secondary">
+              Спектр услуг
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><line x1="12" y1="5" x2="12" y2="19"/><polyline points="19 12 12 19 5 12"/></svg>
+            </a>
           </div>
+        </div>
 
-          <aside class="hero-showcase" aria-label="Основной спектр инженерных систем">
-            <div class="hero-visual-banner">
-              <img src="assets/figma/hero-control-room.jpg" alt="Инженерный узел управления электропитанием и климатом" fetchpriority="high" width="1000" height="558" decoding="async" />
-              <div class="hero-visual-overlay">
-                <span class="badge-exp">ENERGY CONTROL · ПОДРЯДЧИК И ПАРТНЕР</span>
+        <div class="hero-pillars-strip">
+          <div class="hero-pillar-col">
+            <strong>Надежность</strong>
+            <span>Соблюдение ГОСТ, проверка узлов под нагрузкой и гарантия на работы</span>
+          </div>
+          <div class="hero-pillar-col">
+            <strong>Качество</strong>
+            <span>Проверенная автоматика, аккуратная трассировка и сборка щитов</span>
+          </div>
+          <div class="hero-pillar-col">
+            <strong>Эффективность</strong>
+            <span>Снижение простоев и разумная оптимизация сметы объекта</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== 2.2. ОСНОВНОЙ СПЕКТР УСЛУГ ==================== -->
+    <section class="spectrum-section" id="spectrum" aria-label="Основной спектр инженерных систем">
+      <div class="container">
+        <div class="spectrum-head">
+          <div>
+            <div class="spectrum-eyebrow">Основной спектр услуг</div>
+            <h2>Шесть инженерных направлений под одной крышей</h2>
+          </div>
+          <p class="spectrum-note">Один подрядчик на весь объект — от силовых щитов и автоматики до вентиляции, холода и котельных.</p>
+        </div>
+
+        <div class="spectrum-grid">
+          <a href="#kipia" class="spectrum-card tone-kipia">
+            <div class="spectrum-card-top">
+              <span class="spectrum-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 12h2.5l2-4 3 8 2-4H19"/></svg>
+              </span>
+              <span class="spectrum-arr">→</span>
+            </div>
+            <h3>КИПиА и автоматика</h3>
+            <p>Контрольно-измерительные приборы, датчики, шкафы управления и пусконаладка</p>
+          </a>
+
+          <a href="#electro" class="spectrum-card tone-electro">
+            <div class="spectrum-card-top">
+              <span class="spectrum-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+              </span>
+              <span class="spectrum-arr">→</span>
+            </div>
+            <h3>Электрика и сборка щитов</h3>
+            <p>Силовая проводка, ВРУ, ГРЩ, заземление, освещение и сервис действующих линий</p>
+          </a>
+
+          <a href="#lowcurrent" class="spectrum-card tone-weak">
+            <div class="spectrum-card-top">
+              <span class="spectrum-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+              </span>
+              <span class="spectrum-arr">→</span>
+            </div>
+            <h3>Слаботочные системы</h3>
+            <p>Пожарная сигнализация ОПС, СОУЭ, СКУД, видеонаблюдение и локальные сети</p>
+          </a>
+
+          <a href="#ventilation" class="spectrum-card tone-vent">
+            <div class="spectrum-card-top">
+              <span class="spectrum-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+              </span>
+              <span class="spectrum-arr">→</span>
+            </div>
+            <h3>Приточная и вытяжная вентиляция</h3>
+            <p>Проектирование, воздуховоды из нержавейки и оцинковки, кухонные зонты и калориферы</p>
+          </a>
+
+          <a href="#refrigeration" class="spectrum-card tone-cold">
+            <div class="spectrum-card-top">
+              <span class="spectrum-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>
+              </span>
+              <span class="spectrum-arr">→</span>
+            </div>
+            <h3>Холодильное оборудование и климат</h3>
+            <p>Холодильные и морозильные камеры, чиллеры, VRV/VRF и промышленные кондиционеры</p>
+          </a>
+
+          <a href="#water" class="spectrum-card tone-water">
+            <div class="spectrum-card-top">
+              <span class="spectrum-icon">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
+              </span>
+              <span class="spectrum-arr">→</span>
+            </div>
+            <h3>Водоснабжение и котельные</h3>
+            <p>Монтаж котельных, водоподготовка, системы фильтрации, насосные узлы и бассейны</p>
+          </a>
+        </div>
+
+        <div class="spectrum-solutions">
+          <a href="clubs/" class="solution-strip-card">
+            <div class="solution-strip-meta">
+              <span class="spectrum-icon" style="background: rgba(24, 130, 230, 0.14); color: var(--sky-accent);">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>
+              </span>
+              <div>
+                <div class="solution-strip-tag">Готовое решение</div>
+                <strong>Компьютерным клубам и кибер-аренам</strong>
+                <span>Силовые щиты под ПК, охлаждение зала, серверная и сервис 24/7</span>
               </div>
             </div>
+            <span class="solution-strip-go">Подробнее →</span>
+          </a>
 
-            <div class="hero-systems-box">
-              <div class="hero-systems-head">Основной спектр услуг</div>
-              <div class="hero-systems-list">
-                <a href="#kipia" class="hero-sys-link">
-                  <span class="sys-icon">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 12h2.5l2-4 3 8 2-4H19"/></svg>
-                  </span>
-                  <span class="sys-name">КИПиА — контрольно-измерительные приборы и автоматика</span>
-                  <span class="sys-arr">→</span>
-                </a>
-
-                <a href="#electro" class="hero-sys-link">
-                  <span class="sys-icon">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-                  </span>
-                  <span class="sys-name">Сервис и монтаж электрики, сборка щитовых шкафов</span>
-                  <span class="sys-arr">→</span>
-                </a>
-
-                <a href="#lowcurrent" class="hero-sys-link">
-                  <span class="sys-icon">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                  </span>
-                  <span class="sys-name">Слаботочные системы: ОПС, СОУЭ, СКУД, видеонаблюдение</span>
-                  <span class="sys-arr">→</span>
-                </a>
-
-                <a href="#ventilation" class="hero-sys-link">
-                  <span class="sys-icon">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
-                  </span>
-                  <span class="sys-name">Приточная и вытяжная вентиляция, изготовление воздуховодов</span>
-                  <span class="sys-arr">→</span>
-                </a>
-
-                <a href="#refrigeration" class="hero-sys-link">
-                  <span class="sys-icon">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="12" y1="2" x2="12" y2="22"/><line x1="2" y1="12" x2="22" y2="12"/><line x1="4.93" y1="4.93" x2="19.07" y2="19.07"/><line x1="19.07" y1="4.93" x2="4.93" y2="19.07"/></svg>
-                  </span>
-                  <span class="sys-name">Холодильные камеры, чиллеры и кондиционирование VRV/VRF</span>
-                  <span class="sys-arr">→</span>
-                </a>
-
-                <a href="#water" class="hero-sys-link">
-                  <span class="sys-icon">
-                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2.69l5.66 5.66a8 8 0 1 1-11.31 0z"/></svg>
-                  </span>
-                  <span class="sys-name">Котельные, водоснабжение, системы фильтрации и бассейны</span>
-                  <span class="sys-arr">→</span>
-                </a>
+          <a href="restaurants/" class="solution-strip-card">
+            <div class="solution-strip-meta">
+              <span class="spectrum-icon" style="background: rgba(20, 184, 166, 0.14); color: #14b8a6;">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg>
+              </span>
+              <div>
+                <div class="solution-strip-tag">Готовое решение</div>
+                <strong>Ресторанам, кафе и кухням HoReCa</strong>
+                <span>Вытяжные зонты, мощная кухня, холодильные камеры и водоподготовка</span>
               </div>
             </div>
-          </aside>
+            <span class="solution-strip-go">Подробнее →</span>
+          </a>
         </div>
       </div>
     </section>
@@ -1429,6 +1474,7 @@
 
   <div class="toast" id="copyToast" role="status" aria-live="polite"></div>
 
-  <script src="script.js?v=2"></script>
+  <script src="hero-webgl.js?v=1" defer></script>
+  <script src="script.js?v=3"></script>
 </body>
 </html>
