@@ -1,6 +1,6 @@
-// Интерактивная инженерная схема электропитания для Hero Energy Control
-// Чистая строгая стилистика сайта + реалистичный щит ГРЩ с 5 кликабельными автоматами (ON/OFF),
-// живым пересчётом нагрузки (кВт) и линией LED-освещения.
+// Интерактивная инженерная сцена электропитания для Hero Energy Control
+// Фирменная техническая иллюстрация щита (assets/figma/hero-panel.png) + живая телеметрия 380V / кВт,
+// 5 кликабельных линий QF1–QF5 (ON/OFF), импульсы тока и управляемое LED-освещение.
 
 (() => {
   const canvas = document.getElementById('heroWebgl');
@@ -12,6 +12,12 @@
   const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   const heroSection = canvas.closest('.hero') || canvas.parentElement;
 
+  // Загружаем фирменную иллюстрацию щита с прозрачным фоном
+  const panelImg = new Image();
+  let panelReady = false;
+  panelImg.onload = () => { panelReady = true; };
+  panelImg.src = 'assets/figma/hero-panel.png';
+
   let width = 0;
   let height = 0;
   let dpr = 1;
@@ -21,12 +27,10 @@
   let hoveredMaster = false;
   let ledBrightness = 1.0;
 
-  // 5 линий от щита автоматики (включая LED-освещение)
   const TARGETS = [
     {
       id: 'pc',
       qf: 'QF1',
-      rating: 'C16',
       kw: 8.5,
       label: 'ПК И СЕРВЕР',
       sub: 'L1 · ИБП 220V',
@@ -37,7 +41,6 @@
     {
       id: 'oven',
       qf: 'QF2',
-      rating: 'C32',
       kw: 18.0,
       label: 'ПЕЧЬ И КУХНЯ',
       sub: 'L2 · 380V 18 кВт',
@@ -48,7 +51,6 @@
     {
       id: 'cold',
       qf: 'QF3',
-      rating: 'C25',
       kw: 11.4,
       label: 'ХОЛОД И КЛИМАТ',
       sub: 'L3 · Чиллер / Камера',
@@ -59,7 +61,6 @@
     {
       id: 'cnc',
       qf: 'QF4',
-      rating: 'C40',
       kw: 14.2,
       label: 'СТАНОК / КИПиА',
       sub: '3Ф · Автоматика',
@@ -70,7 +71,6 @@
     {
       id: 'led',
       qf: 'QF5',
-      rating: 'C10',
       kw: 2.4,
       label: 'LED ОСВЕЩЕНИЕ',
       sub: '24V · Свет зала',
@@ -80,10 +80,8 @@
     }
   ];
 
-  // Плавное отображение суммарной мощности на дисплее щита
   let displayedKw = TARGETS.reduce((acc, t) => acc + (t.on ? t.kw : 0), 0);
 
-  // Бегущие импульсы тока по каждой ветке
   const pulses = [];
   TARGETS.forEach((_, idx) => {
     pulses.push({ branch: idx, t: idx * 0.2, speed: 0.22 + idx * 0.012, boost: false });
@@ -105,44 +103,49 @@
 
   const buildGeometry = () => {
     const compact = width < 1040;
-    const panelW = compact ? 132 : 168;
-    const panelH = compact ? 228 : 272;
-    const panelX = compact ? width * 0.50 : Math.max(width * 0.555, width - 600);
-    const panelY = height * 0.49 - panelH * 0.5;
+    const panelH = compact ? Math.min(280, height * 0.56) : Math.min(340, height * 0.64);
+    const panelW = panelH * (426 / 560);
+    const panelX = compact ? width * 0.48 : Math.max(width * 0.525, width - 640);
+    const panelY = height * 0.50 - panelH * 0.5 + 8;
 
+    // Вводная магистраль сверху прямо к верхнему борту щита
     const feederPts = [
-      { x: panelX + panelW * 0.5, y: 0 },
-      { x: panelX + panelW * 0.5, y: panelY }
+      { x: panelX + panelW * 0.52, y: 0 },
+      { x: panelX + panelW * 0.52, y: panelY + panelH * 0.08 }
     ];
 
-    // Зона главного вводного автомата (в шапке щита — клик включает/выключает всё)
-    const masterRect = { x: panelX + 12, y: panelY + 14, w: panelW - 24, h: 32 };
+    // Верхняя кликабельная плашка телеметрии (главный рубильник)
+    const masterRect = {
+      x: panelX + panelW * 0.5 - 78,
+      y: Math.max(14, panelY - 38),
+      w: 156,
+      h: 28
+    };
 
-    const topOffset = 66;
-    const bottomPad = 32;
-    const stepY = (panelH - topOffset - bottomPad) / (TARGETS.length - 1);
+    // Точки выхода 5 линий по правому борту щита (соответствуют рядам автоматов на иллюстрации)
+    const portYRatios = [0.24, 0.38, 0.52, 0.66, 0.79];
+    const portX = panelX + panelW * 0.90;
 
     const branches = TARGETS.map((target, i) => {
-      const startX = panelX + panelW;
-      const startY = panelY + topOffset + i * stepY;
+      const startX = portX;
+      const startY = panelY + panelH * portYRatios[i];
 
-      // Кнопка-автомат внутри щита
-      const breakerRect = {
-        x: panelX + 14,
-        y: startY - 14,
-        w: panelW - 28,
-        h: 28
+      // Компактная кликабельная клемма-переключатель QF1..QF5 на выходе из щита
+      const chipRect = {
+        x: startX - 6,
+        y: startY - 11,
+        w: 44,
+        h: 22
       };
 
-      const endX = compact ? width - 44 : Math.min(width - 172, panelX + panelW + 245 + (i % 2 === 1 ? 22 : 0));
+      const endX = compact ? width - 44 : Math.min(width - 172, portX + 212 + (i % 2 === 1 ? 18 : 0));
       const endY = height * (0.14 + i * 0.178);
 
-      // Аккуратно разнесённые ортогональные колена, чтобы 5 кабелей не слипались
-      const elbowOffsets = [32, 54, 74, 48, 28];
+      const elbowOffsets = [62, 84, 102, 78, 58];
       const elbowX = startX + elbowOffsets[i];
 
       const pts = [
-        { x: startX, y: startY },
+        { x: chipRect.x + chipRect.w, y: startY },
         { x: elbowX, y: startY },
         { x: elbowX, y: endY },
         { x: endX - 21, y: endY }
@@ -158,7 +161,7 @@
         totalLen += len;
       }
 
-      return { target, pts, segs, totalLen, startX, startY, endX, endY, breakerRect };
+      return { target, pts, segs, totalLen, startX, startY, endX, endY, chipRect };
     });
 
     return { compact, panelX, panelY, panelW, panelH, feederPts, masterRect, branches };
@@ -167,7 +170,6 @@
   const hitTest = (x, y, geo) => {
     if (geo.compact) return { branch: -1, master: false };
 
-    // Клик/ховер по вводному дисплею щита (вкл/выкл все линии)
     const mr = geo.masterRect;
     if (x >= mr.x && x <= mr.x + mr.w && y >= mr.y && y <= mr.y + mr.h) {
       return { branch: -1, master: true };
@@ -175,16 +177,29 @@
 
     for (let i = 0; i < geo.branches.length; i++) {
       const br = geo.branches[i];
-      const r = br.breakerRect;
-      // Попадание по автомату внутри щита
-      if (x >= r.x - 4 && x <= r.x + r.w + 4 && y >= r.y - 2 && y <= r.y + r.h + 2) {
+      const c = br.chipRect;
+      // Клик/наведение на клемму QF1..QF5
+      if (x >= c.x - 4 && x <= c.x + c.w + 4 && y >= c.y - 3 && y <= c.y + c.h + 3) {
         return { branch: i, master: false };
       }
-      // Попадание по узлу потребителя или его подписи справа
-      if (x >= br.endX - 28 && x <= br.endX + 155 && Math.abs(y - br.endY) <= 26) {
+      // Клик/наведение на узел потребителя справа
+      if (x >= br.endX - 26 && x <= br.endX + 155 && Math.abs(y - br.endY) <= 25) {
         return { branch: i, master: false };
       }
     }
+
+    // Клик по самой зоне рядов автоматов внутри щита тоже переключает ближайшую линию
+    if (x >= geo.panelX + geo.panelW * 0.22 && x <= geo.panelX + geo.panelW * 0.88 &&
+        y >= geo.panelY + geo.panelH * 0.18 && y <= geo.panelY + geo.panelH * 0.84) {
+      let best = 0;
+      let bestDist = Infinity;
+      geo.branches.forEach((br, idx) => {
+        const d = Math.abs(y - br.startY);
+        if (d < bestDist) { bestDist = d; best = idx; }
+      });
+      return { branch: best, master: false };
+    }
+
     return { branch: -1, master: false };
   };
 
@@ -204,7 +219,6 @@
       hoveredBranch = hit.branch;
       hoveredMaster = hit.master;
 
-      // Показываем pointer только когда курсор реально над интерактивным элементом схемы
       const overInteractive = hit.branch !== -1 || hit.master;
       if (e.target === heroSection || e.target === canvas || e.target.classList.contains('container')) {
         heroSection.style.cursor = overInteractive ? 'pointer' : '';
@@ -221,7 +235,6 @@
     }, { passive: true });
 
     heroSection.addEventListener('click', (e) => {
-      // Не перехватываем клики по кнопкам и ссылкам Hero
       if (e.target.closest('a, button')) return;
       const rect = heroSection.getBoundingClientRect();
       const cx = e.clientX - rect.left;
@@ -287,7 +300,7 @@
     ctx.stroke();
   };
 
-  // Чистые минималистичные векторные иконки в едином стиле сайта
+  // Чистые минималистичные векторные иконки узлов
   const drawTargetIcon = (type, cx, cy, color) => {
     ctx.save();
     ctx.strokeStyle = color;
@@ -344,7 +357,6 @@
         ctx.stroke();
       }
     } else if (type === 'led') {
-      // Лаконичная иконка LED-лампы / светильника с лучами
       ctx.beginPath();
       ctx.arc(cx, cy - 1.5, 4.8, 0, Math.PI * 2);
       ctx.stroke();
@@ -365,164 +377,6 @@
     ctx.restore();
   };
 
-  // Реалистичный, но строгий и аккуратный металлический шкаф ГРЩ с кликабельными автоматами
-  const drawSwitchboard = (geo, isLight, tSec) => {
-    const { panelX: x, panelY: y, panelW: w, panelH: h, masterRect } = geo;
-    const anyOn = TARGETS.some((t) => t.on);
-
-    ctx.save();
-
-    // Мягкая архитектурная тень корпуса щита
-    ctx.shadowColor = isLight ? 'rgba(14, 42, 82, 0.14)' : 'rgba(0, 0, 0, 0.5)';
-    ctx.shadowBlur = 24;
-    ctx.shadowOffsetX = 4;
-    ctx.shadowOffsetY = 10;
-
-    // Корпус шкафа (строгий металлический градиент)
-    const bodyGrad = ctx.createLinearGradient(x, y, x + w, y + h);
-    if (isLight) {
-      bodyGrad.addColorStop(0, '#ffffff');
-      bodyGrad.addColorStop(0.55, '#f2f6fb');
-      bodyGrad.addColorStop(1, '#e3ecf6');
-    } else {
-      bodyGrad.addColorStop(0, '#162d4b');
-      bodyGrad.addColorStop(0.6, '#0f213a');
-      bodyGrad.addColorStop(1, '#0a1628');
-    }
-    roundRect(x, y, w, h, 11);
-    ctx.fillStyle = bodyGrad;
-    ctx.fill();
-
-    ctx.shadowColor = 'transparent';
-    ctx.lineWidth = 1.4;
-    ctx.strokeStyle = isLight ? 'rgba(24, 102, 184, 0.28)' : 'rgba(92, 192, 255, 0.36)';
-    ctx.stroke();
-
-    // Внутренняя тонкая рамка дверцы + 4 винта по углам
-    roundRect(x + 5, y + 5, w - 10, h - 10, 7);
-    ctx.strokeStyle = isLight ? 'rgba(255, 255, 255, 0.9)' : 'rgba(130, 195, 255, 0.1)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    [[x + 10, y + 10], [x + w - 10, y + 10], [x + 10, y + h - 10], [x + w - 10, y + h - 10]].forEach(([sx, sy]) => {
-      ctx.beginPath();
-      ctx.arc(sx, sy, 1.8, 0, Math.PI * 2);
-      ctx.fillStyle = isLight ? '#9eb3ca' : '#35547a';
-      ctx.fill();
-    });
-
-    // Верхний цифровой дисплей анализатора сети (кликабелен: вкл/выкл все автоматы)
-    roundRect(masterRect.x, masterRect.y, masterRect.w, masterRect.h, 6);
-    ctx.fillStyle = '#091525';
-    ctx.fill();
-    ctx.strokeStyle = hoveredMaster
-      ? '#38bdf8'
-      : (isLight ? 'rgba(16, 54, 102, 0.24)' : 'rgba(92, 192, 255, 0.3)');
-    ctx.lineWidth = hoveredMaster ? 1.5 : 1;
-    ctx.stroke();
-
-    // Напряжение и живая суммарная мощность в кВт
-    ctx.fillStyle = anyOn ? '#4ade80' : '#64748b';
-    ctx.font = '700 10.5px "JetBrains Mono", monospace';
-    ctx.fillText(anyOn ? '380V' : 'OFF', masterRect.x + 10, masterRect.y + 20);
-
-    ctx.fillStyle = anyOn ? '#60c5ff' : '#64748b';
-    ctx.font = '700 10.5px "JetBrains Mono", monospace';
-    ctx.fillText(`${displayedKw.toFixed(1)} кВт`, masterRect.x + 48, masterRect.y + 20);
-
-    // Светодиод состояния щита
-    const ledX = masterRect.x + masterRect.w - 13;
-    const ledY = masterRect.y + 16;
-    if (anyOn) {
-      const pulse = 0.65 + 0.35 * Math.sin(tSec * 2.8);
-      const glow = ctx.createRadialGradient(ledX, ledY, 0, ledX, ledY, 8);
-      glow.addColorStop(0, `rgba(34, 211, 102, ${pulse})`);
-      glow.addColorStop(1, 'rgba(34, 211, 102, 0)');
-      ctx.fillStyle = glow;
-      ctx.beginPath();
-      ctx.arc(ledX, ledY, 8, 0, Math.PI * 2);
-      ctx.fill();
-    }
-    ctx.fillStyle = anyOn ? '#4ade80' : '#ef4444';
-    ctx.beginPath();
-    ctx.arc(ledX, ledY, 2.7, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Утопленная DIN-ниша для 5 автоматов
-    roundRect(x + 10, y + 51, w - 20, h - 76, 6);
-    ctx.fillStyle = isLight ? 'rgba(210, 224, 240, 0.55)' : 'rgba(5, 12, 22, 0.68)';
-    ctx.fill();
-
-    // 5 реалистичных кликабельных DIN-автоматов (QF1..QF5)
-    geo.branches.forEach((br, i) => {
-      const r = br.breakerRect;
-      const t = br.target;
-      const isHot = hoveredBranch === i;
-      const accent = isLight ? t.colorLight : t.colorDark;
-
-      const modGrad = ctx.createLinearGradient(r.x, r.y, r.x, r.y + r.h);
-      if (isLight) {
-        modGrad.addColorStop(0, '#ffffff');
-        modGrad.addColorStop(1, t.on ? '#edf3fa' : '#e2e8f0');
-      } else {
-        modGrad.addColorStop(0, t.on ? '#1c3759' : '#111e30');
-        modGrad.addColorStop(1, t.on ? '#132640' : '#0b1422');
-      }
-
-      roundRect(r.x, r.y, r.w, r.h, 5);
-      ctx.fillStyle = modGrad;
-      ctx.fill();
-      ctx.strokeStyle = isHot
-        ? accent
-        : (t.on
-          ? (isLight ? 'rgba(16, 54, 102, 0.2)' : 'rgba(92, 192, 255, 0.26)')
-          : (isLight ? 'rgba(100, 116, 139, 0.22)' : 'rgba(100, 116, 139, 0.2)'));
-      ctx.lineWidth = isHot ? 1.5 : 1;
-      ctx.stroke();
-
-      // Интерактивный тумблер-переключатель (сдвигается влево при OFF, вправо при ON)
-      const swX = r.x + 7;
-      const swY = r.y + 6;
-      const swW = 28;
-      const swH = 16;
-      roundRect(swX, swY, swW, swH, 3.5);
-      ctx.fillStyle = isLight ? '#d8e3ef' : '#0a1626';
-      ctx.fill();
-
-      const knobX = t.on ? swX + 13 : swX + 2;
-      roundRect(knobX, swY + 2, 13, 12, 2.5);
-      ctx.fillStyle = t.on ? accent : (isLight ? '#94a3b8' : '#475569');
-      ctx.fill();
-
-      // Лёгкий блик на рычаге автомата
-      roundRect(knobX + 2, swY + 3.2, 9, 3, 1);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-      ctx.fill();
-
-      // Маркировка QF + номинал + статус ON/OFF
-      ctx.fillStyle = t.on ? (isLight ? '#0f172a' : '#f1f5f9') : (isLight ? '#94a3b8' : '#64748b');
-      ctx.font = '700 9.5px "JetBrains Mono", monospace';
-      ctx.fillText(`${t.qf} · ${t.rating}`, r.x + 41, r.y + 17);
-
-      ctx.fillStyle = t.on ? (isLight ? '#15803d' : '#4ade80') : (isLight ? '#94a3b8' : '#64748b');
-      ctx.font = '700 8.5px "JetBrains Mono", monospace';
-      ctx.fillText(t.on ? 'ON' : 'OFF', r.x + r.w - 24, r.y + 17);
-
-      // Клемма выхода кабеля справа на корпусе щита
-      ctx.fillStyle = t.on ? accent : (isLight ? '#94a3b8' : '#475569');
-      ctx.beginPath();
-      ctx.arc(x + w, br.startY, 3.2, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
-    // Подсказка внизу корпуса щита
-    ctx.fillStyle = isLight ? '#5c7490' : '#7d98b8';
-    ctx.font = '600 8.5px "JetBrains Mono", monospace';
-    ctx.fillText(geo.compact ? 'ГРЩ · 380V' : 'КЛИКНИТЕ АВТОМАТ QF1–QF5', x + 16, y + h - 9);
-
-    ctx.restore();
-  };
-
   canvas.classList.add('ready');
   let lastNow = performance.now();
 
@@ -537,7 +391,6 @@
     lastNow = now;
     const tSec = now * 0.001;
 
-    // Плавный пересчёт кВт и яркости LED-освещения
     const targetKw = TARGETS.reduce((acc, t) => acc + (t.on ? t.kw : 0), 0);
     displayedKw += (targetKw - displayedKw) * Math.min(1, dt * 8);
 
@@ -546,6 +399,7 @@
 
     const isLight = document.documentElement.getAttribute('data-theme') === 'light';
     const geo = buildGeometry();
+    const anyOn = TARGETS.some((t) => t.on);
 
     // 1. Фон Hero + чертёжная сетка
     ctx.clearRect(0, 0, width, height);
@@ -562,21 +416,15 @@
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 
-    // Мягкое архитектурное LED-освещение в зоне схемы (реально включается и гаснет от QF5!)
+    // Мягкое LED-свечение от линии QF5
     if (ledBrightness > 0.01) {
       const ledNode = geo.branches[4];
       const lx = ledNode ? ledNode.endX - 40 : width * 0.8;
-      const ly = height * 0.48;
+      const ly = height * 0.5;
       const ledGlow = ctx.createRadialGradient(lx, ly, 20, lx, ly, Math.max(width * 0.36, 360));
-      if (isLight) {
-        ledGlow.addColorStop(0, `rgba(250, 204, 21, ${0.14 * ledBrightness})`);
-        ledGlow.addColorStop(0.45, `rgba(56, 189, 248, ${0.07 * ledBrightness})`);
-        ledGlow.addColorStop(1, 'rgba(250, 204, 21, 0)');
-      } else {
-        ledGlow.addColorStop(0, `rgba(250, 204, 21, ${0.16 * ledBrightness})`);
-        ledGlow.addColorStop(0.45, `rgba(56, 189, 248, ${0.10 * ledBrightness})`);
-        ledGlow.addColorStop(1, 'rgba(250, 204, 21, 0)');
-      }
+      ledGlow.addColorStop(0, `rgba(250, 204, 21, ${(isLight ? 0.14 : 0.16) * ledBrightness})`);
+      ledGlow.addColorStop(0.45, `rgba(56, 189, 248, ${(isLight ? 0.06 : 0.10) * ledBrightness})`);
+      ledGlow.addColorStop(1, 'rgba(250, 204, 21, 0)');
       ctx.fillStyle = ledGlow;
       ctx.fillRect(0, 0, width, height);
     }
@@ -601,7 +449,6 @@
     }
 
     // 2. Вводная силовая линия сверху в щит
-    const anyOn = TARGETS.some((t) => t.on);
     ctx.strokeStyle = isLight ? 'rgba(15, 111, 209, 0.28)' : 'rgba(92, 192, 255, 0.3)';
     ctx.lineWidth = 2.4;
     ctx.beginPath();
@@ -624,7 +471,7 @@
       ctx.stroke();
     }
 
-    // 3. Чёткие кабельные трассы от щита до 5 узлов
+    // 3. Кабельные трассы от щита до 5 узлов
     geo.branches.forEach((br, idx) => {
       const isHot = hoveredBranch === idx;
       const isOn = br.target.on;
@@ -645,7 +492,7 @@
       ctx.restore();
     });
 
-    // 4. Бегущие импульсы тока (только по включённым линиям!)
+    // 4. Бегущие импульсы тока (только по включённым линиям)
     if (!prefersReduced) {
       for (let i = pulses.length - 1; i >= 0; i--) {
         const p = pulses[i];
@@ -702,10 +549,90 @@
       }
     }
 
-    // 5. Реалистичный интерактивный щит ГРЩ
-    drawSwitchboard(geo, isLight, tSec);
+    // 5. Фирменная техническая иллюстрация щита (hero-panel.png)
+    if (panelReady) {
+      ctx.save();
+      ctx.shadowColor = isLight ? 'rgba(14, 42, 82, 0.18)' : 'rgba(56, 162, 255, 0.22)';
+      ctx.shadowBlur = isLight ? 26 : 32;
+      ctx.shadowOffsetX = isLight ? 6 : 0;
+      ctx.shadowOffsetY = isLight ? 14 : 8;
+      ctx.drawImage(panelImg, geo.panelX, geo.panelY, geo.panelW, geo.panelH);
+      ctx.restore();
 
-    // 6. 5 чистых круглых узлов потребителей (в строгом стиле сайта)
+      // Живое красное свечение на 3 вольтметрах внизу иллюстрации щита, когда питание включено
+      if (anyOn) {
+        const vx = geo.panelX + geo.panelW * 0.445;
+        const vy = geo.panelY + geo.panelH * 0.722;
+        const vPulse = 0.55 + 0.35 * Math.sin(tSec * 3.1);
+        const vGlow = ctx.createRadialGradient(vx, vy, 2, vx, vy, 22);
+        vGlow.addColorStop(0, `rgba(239, 68, 68, ${vPulse * 0.5})`);
+        vGlow.addColorStop(1, 'rgba(239, 68, 68, 0)');
+        ctx.fillStyle = vGlow;
+        ctx.beginPath();
+        ctx.arc(vx, vy, 22, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    }
+
+    // Верхняя кликабельная плашка телеметрии щита (380V · кВт · Главный рубильник)
+    if (!geo.compact) {
+      const mr = geo.masterRect;
+      ctx.save();
+      roundRect(mr.x, mr.y, mr.w, mr.h, 8);
+      ctx.fillStyle = isLight ? 'rgba(255, 255, 255, 0.94)' : 'rgba(10, 24, 44, 0.94)';
+      ctx.fill();
+      ctx.lineWidth = hoveredMaster ? 1.6 : 1.2;
+      ctx.strokeStyle = hoveredMaster
+        ? '#1882e6'
+        : (isLight ? 'rgba(24, 130, 230, 0.28)' : 'rgba(92, 192, 255, 0.34)');
+      ctx.stroke();
+
+      // Светодиод статуса
+      ctx.fillStyle = anyOn ? '#22c55e' : '#ef4444';
+      ctx.beginPath();
+      ctx.arc(mr.x + 14, mr.y + mr.h / 2, 3.6, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = isLight ? '#0b172a' : '#f1f5f9';
+      ctx.font = '700 10.5px "JetBrains Mono", monospace';
+      ctx.fillText(anyOn ? `380V · ${displayedKw.toFixed(1)} кВт` : 'ЩИТ ОБЕСТОЧЕН', mr.x + 25, mr.y + 18);
+      ctx.restore();
+    }
+
+    // 5 кликабельных клемм-переключателей QF1–QF5 на выходе из щита
+    geo.branches.forEach((br, idx) => {
+      const c = br.chipRect;
+      const t = br.target;
+      const isHot = hoveredBranch === idx;
+      const accent = isLight ? t.colorLight : t.colorDark;
+
+      ctx.save();
+      roundRect(c.x, c.y, c.w, c.h, 6);
+      ctx.fillStyle = isLight
+        ? (t.on ? '#ffffff' : '#eef2f6')
+        : (t.on ? '#0f2542' : '#0b1524');
+      ctx.fill();
+      ctx.lineWidth = isHot ? 1.6 : 1.1;
+      ctx.strokeStyle = isHot
+        ? accent
+        : (t.on
+          ? (isLight ? 'rgba(24, 130, 230, 0.34)' : 'rgba(92, 192, 255, 0.38)')
+          : (isLight ? 'rgba(100, 116, 139, 0.3)' : 'rgba(100, 116, 139, 0.25)'));
+      ctx.stroke();
+
+      // Индикатор ON/OFF слева на клемме
+      ctx.fillStyle = t.on ? accent : (isLight ? '#94a3b8' : '#475569');
+      ctx.beginPath();
+      ctx.arc(c.x + 10, c.y + c.h / 2, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = t.on ? (isLight ? '#0b172a' : '#f1f5f9') : (isLight ? '#94a3b8' : '#64748b');
+      ctx.font = '700 9.5px "JetBrains Mono", monospace';
+      ctx.fillText(t.qf, c.x + 18, c.y + 14.5);
+      ctx.restore();
+    });
+
+    // 6. 5 чистых круглых узлов потребителей
     geo.branches.forEach((br, idx) => {
       const isHot = hoveredBranch === idx;
       const isOn = br.target.on;
@@ -716,7 +643,6 @@
 
       ctx.save();
 
-      // Для LED-узла мягкое свечение вокруг, когда включён
       if (br.target.id === 'led' && ledBrightness > 0.05) {
         const lGlow = ctx.createRadialGradient(br.endX, br.endY, 6, br.endX, br.endY, 34);
         lGlow.addColorStop(0, `rgba(250, 204, 21, ${0.34 * ledBrightness})`);
