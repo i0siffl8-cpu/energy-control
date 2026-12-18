@@ -263,8 +263,48 @@
   order: -1;
 }
 
+.club-section {
+  padding: 52px 0 18px;
+}
+
+.club-module-media {
+  overflow: hidden;
+  border-radius: var(--radius-md);
+}
+
+.club-module-media > img {
+  width: 100%;
+  aspect-ratio: 16 / 10;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+  display: block;
+}
+
 .club-module-media .clean-photo {
   aspect-ratio: 16 / 10;
+}
+
+.club-bullet-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.club-bullet-list li {
+  font-size: 0.96rem;
+  color: var(--text-primary);
+  padding-left: 22px;
+  position: relative;
+  line-height: 1.54;
+}
+
+.club-bullet-list li::before {
+  content: '—';
+  position: absolute;
+  left: 0;
+  color: var(--sky-accent);
+  font-weight: 700;
 }
 
 .club-module-media.cutout-mode {
