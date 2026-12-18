@@ -1,6 +1,6 @@
-// Живая инженерная схема распределения электроэнергии для Hero Energy Control (улучшенный 2-й вариант)
-// Чистые ортогональные трассы с импульсами тока + современный, эстетичный щит с живой синусоидой 50Hz,
-// шинами PE/N, кликабельными линиями L1/L2/L3 и 5 чистыми узлами потребителей.
+// Живая инженерная схема распределения электроэнергии для Hero Energy Control
+// Логичный порядок линий по возрастанию (C10 Свет/LED → C16 ПК → C25 Холод → C32 Печь → C40 Станок),
+// идеально плавный поток энергии по скруглённым дугам трасс и адаптация под все экраны.
 
 (() => {
   const canvas = document.getElementById('heroWebgl');
@@ -21,66 +21,201 @@
   let hoveredMaster = false;
   let ledBrightness = 1.0;
 
+  // 5 линий строго по возрастанию номинала автомата и мощности нагрузки
   const TARGETS = [
     {
-      id: 'pc',
+      id: 'led',
+      rating: 'C10',
       phase: 'L1',
-      kw: 6.5,
+      kw: 2.4,
+      label: 'СВЕТ И LED',
+      sub: 'L1 · Свет 220V / 24V',
+      colorLight: '#ca8a04',
+      colorDark: '#facc15',
+      on: true
+    },
+    {
+      id: 'pc',
+      rating: 'C16',
+      phase: 'L2',
+      kw: 4.8,
       label: 'ПК И СЕРВЕР',
-      sub: 'L1 · ИБП 220V',
+      sub: 'L2 · ИБП и сеть',
       colorLight: '#1882e6',
       colorDark: '#38bdf8',
       on: true
     },
     {
-      id: 'oven',
-      phase: 'L2',
-      kw: 14.0,
-      label: 'ПЕЧЬ И КУХНЯ',
-      sub: 'L2 · 380V Силовая',
-      colorLight: '#d97706',
-      colorDark: '#f59e0b',
-      on: true
-    },
-    {
       id: 'cold',
+      rating: 'C25',
       phase: 'L3',
-      kw: 9.8,
+      kw: 8.5,
       label: 'ХОЛОД И КЛИМАТ',
-      sub: 'L3 · Чиллер / Камера',
+      sub: 'L3 · Камеры / Чиллер',
       colorLight: '#0284c7',
       colorDark: '#22d3ee',
       on: true
     },
     {
-      id: 'cnc',
+      id: 'oven',
+      rating: 'C32',
       phase: '3Ф',
-      kw: 12.4,
-      label: 'СТАНОК / КИПиА',
-      sub: '3Ф · Автоматика',
-      colorLight: '#0d9488',
-      colorDark: '#2dd4bf',
+      kw: 14.0,
+      label: 'ПЕЧЬ И КУХНЯ',
+      sub: '3Ф · Тепловая линия',
+      colorLight: '#d97706',
+      colorDark: '#f59e0b',
       on: true
     },
     {
-      id: 'led',
-      phase: 'L1',
-      kw: 2.4,
-      label: 'LED ОСВЕЩЕНИЕ',
-      sub: '24V · Свет зала',
-      colorLight: '#ca8a04',
-      colorDark: '#facc15',
+      id: 'cnc',
+      rating: 'C40',
+      phase: '3Ф',
+      kw: 18.5,
+      label: 'СТАНОК / КИПиА',
+      sub: '3Ф · Силовой привод',
+      colorLight: '#0d9488',
+      colorDark: '#2dd4bf',
       on: true
     }
   ];
 
   let displayedKw = TARGETS.reduce((acc, t) => acc + (t.on ? t.kw : 0), 0);
 
+  // По 2 спокойных, плавных потока энергии на каждую линию
   const pulses = [];
   TARGETS.forEach((_, idx) => {
-    pulses.push({ branch: idx, t: idx * 0.2, speed: 0.22 + idx * 0.012, boost: false });
-    pulses.push({ branch: idx, t: (idx * 0.2 + 0.5) % 1, speed: 0.22 + idx * 0.012, boost: false });
+    pulses.push({ branch: idx, t: idx * 0.19, speed: 0.145, boost: false });
+    pulses.push({ branch: idx, t: (idx * 0.19 + 0.5) % 1, speed: 0.145, boost: false });
   });
+
+  // Сглаживание углов 90° в реальную дугу из микроточек — поток энергии идёт идеально плавно без рывков
+  const sampleRoundedPolyline = (pts, radius) => {
+    const out = [pts[0]];
+    for (let i = 1; i < pts.length - 1; i++) {
+      const prev = pts[i - 1];
+      const curr = pts[i];
+      const next = pts[i + 1];
+
+      const v1x = prev.x - curr.x, v1y = prev.y - curr.y;
+      const v2x = next.x - curr.x, v2y = next.y - curr.y;
+      const len1 = Math.hypot(v1x, v1y);
+      const len2 = Math.hypot(v2x, v2y);
+      const r = Math.min(radius, len1 * 0.45, len2 * 0.45);
+
+      if (r < 0.5) {
+        out.push(curr);
+        continue;
+      }
+
+      const p1 = { x: curr.x + (v1x / len1) * r, y: curr.y + (v1y / len1) * r };
+      const p2 = { x: curr.x + (v2x / len2) * r, y: curr.y + (v2y / len2) * r };
+
+      // Квадратичная кривая Безье (p1 -> curr -> p2) — 10 плавных шагов на поворот
+      const steps = 10;
+      for (let s = 0; s <= steps; s++) {
+        const u = s / steps;
+        const inv = 1 - u;
+        out.push({
+          x: inv * inv * p1.x + 2 * inv * u * curr.x + u * u * p2.x,
+          y: inv * inv * p1.y + 2 * inv * u * curr.y + u * u * p2.y
+        });
+      }
+    }
+    out.push(pts[pts.length - 1]);
+
+    // Предвычисляем накопленные длины для равномерного движения с постоянной скоростью
+    let totalLen = 0;
+    const segs = [];
+    for (let i = 0; i < out.length - 1; i++) {
+      const dx = out[i + 1].x - out[i].x;
+      const dy = out[i + 1].y - out[i].y;
+      const len = Math.hypot(dx, dy);
+      if (len > 0.001) {
+        segs.push({ x1: out[i].x, y1: out[i].y, x2: out[i + 1].x, y2: out[i + 1].y, len, acc: totalLen });
+        totalLen += len;
+      }
+    }
+    return { smoothPts: out, segs, totalLen };
+  };
+
+  let cachedGeo = null;
+
+  const buildGeometry = () => {
+    const compact = width < 1060;
+    const laptop = width >= 1060 && width < 1340;
+
+    const panelW = compact ? 148 : (laptop ? 174 : 194);
+    const panelH = compact ? 242 : (laptop ? 276 : 296);
+
+    // Адаптивное размещение щита и узлов, чтобы на ноутбуках 1280px текст и схема никогда не пересекались
+    const panelX = compact
+      ? width * 0.50
+      : laptop
+        ? Math.max(width * 0.495, 575)
+        : Math.max(width * 0.535, width - 630);
+    const panelY = height * 0.49 - panelH * 0.5;
+
+    const feederX = panelX + panelW * 0.5;
+    const feederPts = [
+      { x: feederX, y: 0 },
+      { x: feederX, y: panelY }
+    ];
+
+    const masterRect = { x: panelX + 13, y: panelY + 13, w: panelW - 26, h: 48 };
+
+    const firstRowY = panelY + 84;
+    const lastRowY = panelY + panelH - 42;
+    const stepY = (lastRowY - firstRowY) / (TARGETS.length - 1);
+
+    const rightMargin = compact ? 42 : (laptop ? 148 : 176);
+    const maxEndX = width - rightMargin;
+
+    const branches = TARGETS.map((target, i) => {
+      const startX = panelX + panelW;
+      const startY = firstRowY + i * stepY;
+
+      const rowRect = {
+        x: panelX + 13,
+        y: startY - 14,
+        w: panelW - 26,
+        h: 28
+      };
+
+      const targetSpan = laptop ? 168 : 230;
+      const stagger = (i % 2 === 1 ? (laptop ? 12 : 18) : 0);
+      const endX = Math.min(maxEndX, startX + targetSpan + stagger);
+      const endY = height * (0.14 + i * 0.178);
+
+      const avail = Math.max(40, endX - 24 - startX);
+      const ratios = [0.22, 0.36, 0.48, 0.34, 0.20];
+      const elbowX = startX + avail * ratios[i];
+
+      const rawPts = [
+        { x: startX, y: startY },
+        { x: elbowX, y: startY },
+        { x: elbowX, y: endY },
+        { x: endX - 21, y: endY }
+      ];
+
+      const sampled = sampleRoundedPolyline(rawPts, 14);
+
+      return {
+        target,
+        rawPts,
+        smoothPts: sampled.smoothPts,
+        segs: sampled.segs,
+        totalLen: sampled.totalLen,
+        startX,
+        startY,
+        endX,
+        endY,
+        rowRect
+      };
+    });
+
+    return { compact, laptop, panelX, panelY, panelW, panelH, feederPts, masterRect, branches };
+  };
 
   const resize = () => {
     dpr = Math.min(window.devicePixelRatio || 1, 2);
@@ -90,71 +225,11 @@
     canvas.width = Math.floor(width * dpr);
     canvas.height = Math.floor(height * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    cachedGeo = buildGeometry();
   };
 
   window.addEventListener('resize', resize, { passive: true });
   resize();
-
-  const buildGeometry = () => {
-    const compact = width < 1040;
-    const panelW = compact ? 138 : 178;
-    const panelH = compact ? 236 : 292;
-    const panelX = compact ? width * 0.50 : Math.max(width * 0.545, width - 610);
-    const panelY = height * 0.49 - panelH * 0.5;
-
-    // 3 тонкие фазные жилы ввода сверху в щит
-    const feederX = panelX + panelW * 0.5;
-    const feederPts = [
-      { x: feederX, y: 0 },
-      { x: feederX, y: panelY }
-    ];
-
-    // Верхняя OLED-панель (кликабельна: вкл/выкл все линии)
-    const masterRect = { x: panelX + 14, y: panelY + 14, w: panelW - 28, h: 48 };
-
-    const firstRowY = panelY + 84;
-    const lastRowY = panelY + panelH - 42;
-    const stepY = (lastRowY - firstRowY) / (TARGETS.length - 1);
-
-    const branches = TARGETS.map((target, i) => {
-      const startX = panelX + panelW;
-      const startY = firstRowY + i * stepY;
-
-      const rowRect = {
-        x: panelX + 14,
-        y: startY - 14,
-        w: panelW - 28,
-        h: 28
-      };
-
-      const endX = compact ? width - 42 : Math.min(width - 172, panelX + panelW + 238 + (i % 2 === 1 ? 20 : 0));
-      const endY = height * (0.14 + i * 0.178);
-
-      const elbowOffsets = [32, 54, 72, 48, 28];
-      const elbowX = startX + elbowOffsets[i];
-
-      const pts = [
-        { x: startX, y: startY },
-        { x: elbowX, y: startY },
-        { x: elbowX, y: endY },
-        { x: endX - 21, y: endY }
-      ];
-
-      let totalLen = 0;
-      const segs = [];
-      for (let s = 0; s < pts.length - 1; s++) {
-        const dx = pts[s + 1].x - pts[s].x;
-        const dy = pts[s + 1].y - pts[s].y;
-        const len = Math.hypot(dx, dy);
-        segs.push({ x1: pts[s].x, y1: pts[s].y, x2: pts[s + 1].x, y2: pts[s + 1].y, len, acc: totalLen });
-        totalLen += len;
-      }
-
-      return { target, pts, segs, totalLen, startX, startY, endX, endY, rowRect };
-    });
-
-    return { compact, panelX, panelY, panelW, panelH, feederPts, masterRect, branches };
-  };
 
   const hitTest = (x, y, geo) => {
     if (geo.compact) return { branch: -1, master: false };
@@ -170,7 +245,7 @@
       if (x >= r.x - 4 && x <= r.x + r.w + 4 && y >= r.y - 2 && y <= r.y + r.h + 2) {
         return { branch: i, master: false };
       }
-      if (x >= br.endX - 26 && x <= br.endX + 155 && Math.abs(y - br.endY) <= 24) {
+      if (x >= br.endX - 24 && x <= br.endX + 148 && Math.abs(y - br.endY) <= 24) {
         return { branch: i, master: false };
       }
     }
@@ -184,11 +259,11 @@
       mouse.y = e.clientY - rect.top;
       mouse.active = true;
 
-      const geo = buildGeometry();
+      const geo = cachedGeo || buildGeometry();
       const hit = hitTest(mouse.x, mouse.y, geo);
 
       if (hit.branch !== -1 && hit.branch !== hoveredBranch && TARGETS[hit.branch].on) {
-        pulses.push({ branch: hit.branch, t: 0, speed: 0.56, boost: true });
+        pulses.push({ branch: hit.branch, t: 0, speed: 0.34, boost: true });
       }
       hoveredBranch = hit.branch;
       hoveredMaster = hit.master;
@@ -213,20 +288,20 @@
       const rect = heroSection.getBoundingClientRect();
       const cx = e.clientX - rect.left;
       const cy = e.clientY - rect.top;
-      const geo = buildGeometry();
+      const geo = cachedGeo || buildGeometry();
       const hit = hitTest(cx, cy, geo);
 
       if (hit.master) {
         const anyOn = TARGETS.some((t) => t.on);
         TARGETS.forEach((t, idx) => {
           t.on = !anyOn;
-          if (t.on) pulses.push({ branch: idx, t: 0, speed: 0.52, boost: true });
+          if (t.on) pulses.push({ branch: idx, t: 0, speed: 0.32, boost: true });
         });
       } else if (hit.branch !== -1) {
         const t = TARGETS[hit.branch];
         t.on = !t.on;
         if (t.on) {
-          pulses.push({ branch: hit.branch, t: 0, speed: 0.58, boost: true });
+          pulses.push({ branch: hit.branch, t: 0, speed: 0.34, boost: true });
         }
       }
     });
@@ -241,9 +316,10 @@
 
   const pointOnBranch = (branch, t) => {
     const dist = Math.max(0, Math.min(1, t)) * branch.totalLen;
-    for (let i = 0; i < branch.segs.length; i++) {
-      const seg = branch.segs[i];
-      if (dist <= seg.acc + seg.len || i === branch.segs.length - 1) {
+    const segs = branch.segs;
+    for (let i = 0; i < segs.length; i++) {
+      const seg = segs[i];
+      if (dist <= seg.acc + seg.len || i === segs.length - 1) {
         const local = seg.len > 0 ? (dist - seg.acc) / seg.len : 0;
         return {
           x: seg.x1 + (seg.x2 - seg.x1) * local,
@@ -251,7 +327,12 @@
         };
       }
     }
-    return branch.pts[0];
+    return branch.smoothPts[0];
+  };
+
+  const smoothstep = (e0, e1, x) => {
+    const t = Math.max(0, Math.min(1, (x - e0) / (e1 - e0)));
+    return t * t * (3 - 2 * t);
   };
 
   const roundRect = (x, y, w, h, r) => {
@@ -264,17 +345,16 @@
     ctx.closePath();
   };
 
-  const strokeRoundedPath = (pts, radius) => {
+  const strokeSmoothPath = (pts) => {
     ctx.beginPath();
     ctx.moveTo(pts[0].x, pts[0].y);
-    for (let i = 1; i < pts.length - 1; i++) {
-      ctx.arcTo(pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y, radius);
+    for (let i = 1; i < pts.length; i++) {
+      ctx.lineTo(pts[i].x, pts[i].y);
     }
-    ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
     ctx.stroke();
   };
 
-  // Чистые минималистичные иконки узлов (2-й вариант)
+  // Чистые минималистичные векторные иконки узлов
   const drawTargetIcon = (type, cx, cy, color) => {
     ctx.save();
     ctx.strokeStyle = color;
@@ -283,54 +363,7 @@
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    if (type === 'pc') {
-      roundRect(cx - 9.5, cy - 7.5, 19, 12.5, 2);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(cx - 4, cy + 8.5);
-      ctx.lineTo(cx + 4, cy + 8.5);
-      ctx.moveTo(cx, cy + 5);
-      ctx.lineTo(cx, cy + 8.5);
-      ctx.stroke();
-    } else if (type === 'oven') {
-      roundRect(cx - 8.5, cy - 8.5, 17, 17, 2.5);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.moveTo(cx - 8.5, cy - 2.5);
-      ctx.lineTo(cx + 8.5, cy - 2.5);
-      ctx.stroke();
-      roundRect(cx - 5, cy + 1, 10, 5, 1);
-      ctx.stroke();
-      ctx.beginPath();
-      ctx.arc(cx - 4, cy - 5.5, 1, 0, Math.PI * 2);
-      ctx.arc(cx, cy - 5.5, 1, 0, Math.PI * 2);
-      ctx.arc(cx + 4, cy - 5.5, 1, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (type === 'cold') {
-      for (let a = 0; a < 3; a++) {
-        const ang = (a * Math.PI) / 3;
-        const dx = Math.cos(ang) * 8.5;
-        const dy = Math.sin(ang) * 8.5;
-        ctx.beginPath();
-        ctx.moveTo(cx - dx, cy - dy);
-        ctx.lineTo(cx + dx, cy + dy);
-        ctx.stroke();
-      }
-      ctx.beginPath();
-      ctx.arc(cx, cy, 2.3, 0, Math.PI * 2);
-      ctx.fill();
-    } else if (type === 'cnc') {
-      ctx.beginPath();
-      ctx.arc(cx, cy, 4, 0, Math.PI * 2);
-      ctx.stroke();
-      for (let a = 0; a < 8; a++) {
-        const ang = (a * Math.PI) / 4;
-        ctx.beginPath();
-        ctx.moveTo(cx + Math.cos(ang) * 6, cy + Math.sin(ang) * 6);
-        ctx.lineTo(cx + Math.cos(ang) * 8.8, cy + Math.sin(ang) * 8.8);
-        ctx.stroke();
-      }
-    } else if (type === 'led') {
+    if (type === 'led') {
       ctx.beginPath();
       ctx.arc(cx, cy - 1.5, 4.8, 0, Math.PI * 2);
       ctx.stroke();
@@ -347,24 +380,69 @@
         ctx.lineTo(cx + Math.cos(ang) * 9.6, cy - 1.5 + Math.sin(ang) * 9.6);
         ctx.stroke();
       }
+    } else if (type === 'pc') {
+      roundRect(cx - 9.5, cy - 7.5, 19, 12.5, 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - 4, cy + 8.5);
+      ctx.lineTo(cx + 4, cy + 8.5);
+      ctx.moveTo(cx, cy + 5);
+      ctx.lineTo(cx, cy + 8.5);
+      ctx.stroke();
+    } else if (type === 'cold') {
+      for (let a = 0; a < 3; a++) {
+        const ang = (a * Math.PI) / 3;
+        const dx = Math.cos(ang) * 8.5;
+        const dy = Math.sin(ang) * 8.5;
+        ctx.beginPath();
+        ctx.moveTo(cx - dx, cy - dy);
+        ctx.lineTo(cx + dx, cy + dy);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.arc(cx, cy, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (type === 'oven') {
+      roundRect(cx - 8.5, cy - 8.5, 17, 17, 2.5);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - 8.5, cy - 2.5);
+      ctx.lineTo(cx + 8.5, cy - 2.5);
+      ctx.stroke();
+      roundRect(cx - 5, cy + 1, 10, 5, 1);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx - 4, cy - 5.5, 1, 0, Math.PI * 2);
+      ctx.arc(cx, cy - 5.5, 1, 0, Math.PI * 2);
+      ctx.arc(cx + 4, cy - 5.5, 1, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (type === 'cnc') {
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let a = 0; a < 8; a++) {
+        const ang = (a * Math.PI) / 4;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ang) * 6, cy + Math.sin(ang) * 6);
+        ctx.lineTo(cx + Math.cos(ang) * 8.8, cy + Math.sin(ang) * 8.8);
+        ctx.stroke();
+      }
     }
     ctx.restore();
   };
 
-  // Симпатичный, чистый, современный щит (в единой премиальной эстетике сайта)
+  // Современный щит с OLED-синусоидой, номиналами C10..C40 и фазами L1..3Ф
   const drawModernSwitchboard = (geo, isLight, tSec) => {
     const { panelX: x, panelY: y, panelW: w, panelH: h, masterRect } = geo;
     const anyOn = TARGETS.some((t) => t.on);
 
     ctx.save();
 
-    // Воздушная мягкая тень корпуса
     ctx.shadowColor = isLight ? 'rgba(16, 54, 102, 0.13)' : 'rgba(0, 0, 0, 0.48)';
     ctx.shadowBlur = 32;
     ctx.shadowOffsetX = 0;
     ctx.shadowOffsetY = 14;
 
-    // Основной гладкий корпус со скруглением 16px
     const bodyGrad = ctx.createLinearGradient(x, y, x, y + h);
     if (isLight) {
       bodyGrad.addColorStop(0, '#ffffff');
@@ -382,21 +460,20 @@
     ctx.strokeStyle = isLight ? 'rgba(24, 110, 200, 0.22)' : 'rgba(92, 192, 255, 0.32)';
     ctx.stroke();
 
-    // Тонкая верхняя акцентная полоска (подсвечивается от LED-линии)
     if (ledBrightness > 0.05) {
       ctx.save();
       ctx.globalAlpha = ledBrightness * 0.85;
       const barGrad = ctx.createLinearGradient(x + 22, y, x + w - 22, y);
-      barGrad.addColorStop(0, 'rgba(24, 130, 230, 0)');
-      barGrad.addColorStop(0.5, isLight ? '#1882e6' : '#5cc0ff');
-      barGrad.addColorStop(1, 'rgba(24, 130, 230, 0)');
+      barGrad.addColorStop(0, 'rgba(250, 204, 21, 0)');
+      barGrad.addColorStop(0.5, isLight ? '#eab308' : '#fde047');
+      barGrad.addColorStop(1, 'rgba(250, 204, 21, 0)');
       ctx.fillStyle = barGrad;
       roundRect(x + 22, y, w - 44, 3, 2);
       ctx.fill();
       ctx.restore();
     }
 
-    // Верхний OLED-дисплей телеметрии (380V + кВт + живая синусоида 50Hz)
+    // Верхний OLED-дисплей
     const mr = masterRect;
     const oledGrad = ctx.createLinearGradient(mr.x, mr.y, mr.x, mr.y + mr.h);
     oledGrad.addColorStop(0, '#0a182b');
@@ -408,19 +485,18 @@
     ctx.strokeStyle = hoveredMaster ? '#38bdf8' : 'rgba(92, 192, 255, 0.24)';
     ctx.stroke();
 
-    // Строка 1 на OLED: 380V и кВт + зелёный диод
     ctx.fillStyle = anyOn ? '#f1f5f9' : '#64748b';
     ctx.font = '700 10.5px "JetBrains Mono", monospace';
     ctx.fillText(anyOn ? '380V' : 'OFF', mr.x + 11, mr.y + 18);
 
     ctx.fillStyle = anyOn ? '#5cc0ff' : '#64748b';
     ctx.font = '700 10.5px "JetBrains Mono", monospace';
-    ctx.fillText(`${displayedKw.toFixed(1)} кВт`, mr.x + 50, mr.y + 18);
+    ctx.fillText(`${displayedKw.toFixed(1)} кВт`, mr.x + 48, mr.y + 18);
 
     const ledX = mr.x + mr.w - 13;
     const ledY = mr.y + 14;
     if (anyOn) {
-      const p = 0.65 + 0.35 * Math.sin(tSec * 2.6);
+      const p = 0.65 + 0.35 * Math.sin(tSec * 2.4);
       const g = ctx.createRadialGradient(ledX, ledY, 0, ledX, ledY, 7);
       g.addColorStop(0, `rgba(34, 211, 102, ${p})`);
       g.addColorStop(1, 'rgba(34, 211, 102, 0)');
@@ -434,7 +510,7 @@
     ctx.arc(ledX, ledY, 2.5, 0, Math.PI * 2);
     ctx.fill();
 
-    // Строка 2 на OLED: плавная живая синусоида 50 Hz
+    // Плавная синусоида 50 Hz
     ctx.save();
     ctx.beginPath();
     const waveX0 = mr.x + 11;
@@ -442,8 +518,8 @@
     const waveY = mr.y + 34;
     for (let px = 0; px <= waveW; px += 2) {
       const norm = px / waveW;
-      const amp = anyOn ? 5.2 * Math.sin(norm * Math.PI) : 0.4;
-      const sy = waveY + Math.sin(norm * Math.PI * 4 - tSec * 4.5) * amp;
+      const amp = anyOn ? 5.0 * Math.sin(norm * Math.PI) : 0.4;
+      const sy = waveY + Math.sin(norm * Math.PI * 4 - tSec * 3.8) * amp;
       if (px === 0) ctx.moveTo(waveX0 + px, sy);
       else ctx.lineTo(waveX0 + px, sy);
     }
@@ -452,7 +528,7 @@
     ctx.stroke();
     ctx.restore();
 
-    // 5 аккуратных современных модулей-линий (кликабельные переключатели L1 / L2 / L3)
+    // 5 строк автоматов: тумблер + номинал (C10..C40) + фаза (L1..3Ф) + мощность
     geo.branches.forEach((br, i) => {
       const r = br.rowRect;
       const t = br.target;
@@ -470,10 +546,10 @@
         : (isLight ? 'rgba(16, 54, 102, 0.12)' : 'rgba(92, 192, 255, 0.16)');
       ctx.stroke();
 
-      // Современный плавный iOS/hardware тумблер слева
-      const swX = r.x + 8;
+      // Плавный тумблер
+      const swX = r.x + 7;
       const swY = r.y + 6;
-      const swW = 28;
+      const swW = 26;
       const swH = 16;
       roundRect(swX, swY, swW, swH, 8);
       ctx.fillStyle = t.on ? accent : (isLight ? '#cbd5e1' : '#334155');
@@ -485,24 +561,29 @@
       ctx.fillStyle = '#ffffff';
       ctx.fill();
 
-      // Подпись фазы (L1 / L2 / L3 / 3Ф) и мощность
+      // Номинал автомата (C10, C16, C25, C32, C40) + фаза
       ctx.fillStyle = t.on ? (isLight ? '#0b172a' : '#f1f5f9') : (isLight ? '#94a3b8' : '#64748b');
-      ctx.font = '700 10px "JetBrains Mono", monospace';
-      ctx.fillText(t.phase, r.x + 44, r.y + 17.5);
+      ctx.font = '700 9.5px "JetBrains Mono", monospace';
+      ctx.fillText(t.rating, r.x + 39, r.y + 17.5);
 
+      ctx.fillStyle = t.on ? accent : (isLight ? '#94a3b8' : '#64748b');
+      ctx.font = '700 9px "JetBrains Mono", monospace';
+      ctx.fillText(t.phase, r.x + 67, r.y + 17.5);
+
+      // Мощность справа
       ctx.fillStyle = t.on ? (isLight ? '#5c728c' : '#8aa5c4') : (isLight ? '#94a3b8' : '#64748b');
-      ctx.font = '600 9.5px "JetBrains Mono", monospace';
+      ctx.font = '600 9px "JetBrains Mono", monospace';
       const rightTxt = t.on ? `${t.kw.toFixed(1)} кВт` : 'OFF';
-      ctx.fillText(rightTxt, r.x + r.w - (t.on ? 48 : 26), r.y + 17.5);
+      ctx.fillText(rightTxt, r.x + r.w - (t.on ? 46 : 24), r.y + 17.5);
 
-      // Клемма выхода кабеля справа на корпусе щита
+      // Клемма выхода кабеля
       ctx.fillStyle = t.on ? accent : (isLight ? '#cbd5e1' : '#475569');
       ctx.beginPath();
       ctx.arc(x + w, br.startY, 3.2, 0, Math.PI * 2);
       ctx.fill();
     });
 
-    // Нижняя аккуратная полоска шин PE (зелёная) и N (синяя)
+    // Нижняя строка шин PE / N
     const footY = y + h - 14;
     ctx.fillStyle = '#22c55e';
     ctx.beginPath();
@@ -514,10 +595,10 @@
 
     ctx.fillStyle = '#3b82f6';
     ctx.beginPath();
-    ctx.arc(x + 52, footY - 3, 3, 0, Math.PI * 2);
+    ctx.arc(x + 50, footY - 3, 3, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = isLight ? '#5c728c' : '#8aa5c4';
-    ctx.fillText('N', x + 59, footY);
+    ctx.fillText('N', x + 57, footY);
 
     ctx.fillStyle = isLight ? '#7a90a8' : '#647d9c';
     ctx.font = '600 8.5px "JetBrains Mono", monospace';
@@ -543,11 +624,12 @@
     const targetKw = TARGETS.reduce((acc, t) => acc + (t.on ? t.kw : 0), 0);
     displayedKw += (targetKw - displayedKw) * Math.min(1, dt * 8);
 
-    const ledOn = TARGETS[4].on;
-    ledBrightness += ((ledOn ? 1.0 : 0.0) - ledBrightness) * Math.min(1, dt * 5.5);
+    // 1-я линия (индекс 0) — Свет и LED
+    const ledOn = TARGETS[0].on;
+    ledBrightness += ((ledOn ? 1.0 : 0.0) - ledBrightness) * Math.min(1, dt * 5.0);
 
     const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-    const geo = buildGeometry();
+    const geo = cachedGeo || buildGeometry();
     const anyOn = TARGETS.some((t) => t.on);
 
     // 1. Фон Hero + чертёжная сетка
@@ -565,14 +647,13 @@
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 
-    // Деликатное LED-свечение от 5-й линии
     if (ledBrightness > 0.01) {
-      const ledNode = geo.branches[4];
+      const ledNode = geo.branches[0];
       const lx = ledNode ? ledNode.endX - 40 : width * 0.8;
-      const ly = height * 0.5;
+      const ly = height * 0.25;
       const ledGlow = ctx.createRadialGradient(lx, ly, 20, lx, ly, Math.max(width * 0.34, 340));
       ledGlow.addColorStop(0, `rgba(250, 204, 21, ${(isLight ? 0.13 : 0.15) * ledBrightness})`);
-      ledGlow.addColorStop(0.45, `rgba(56, 189, 248, ${(isLight ? 0.06 : 0.09) * ledBrightness})`);
+      ledGlow.addColorStop(0.45, `rgba(56, 189, 248, ${(isLight ? 0.05 : 0.09) * ledBrightness})`);
       ledGlow.addColorStop(1, 'rgba(250, 204, 21, 0)');
       ctx.fillStyle = ledGlow;
       ctx.fillRect(0, 0, width, height);
@@ -594,33 +675,33 @@
 
     ctx.save();
     if (geo.compact) {
-      ctx.globalAlpha = isLight ? 0.22 : 0.26;
+      ctx.globalAlpha = isLight ? 0.14 : 0.18;
     }
 
     // 2. Вводная силовая линия сверху в щит
-    ctx.strokeStyle = isLight ? 'rgba(15, 111, 209, 0.26)' : 'rgba(92, 192, 255, 0.28)';
-    ctx.lineWidth = 2.4;
+    ctx.strokeStyle = isLight ? 'rgba(15, 111, 209, 0.24)' : 'rgba(92, 192, 255, 0.26)';
+    ctx.lineWidth = 2.2;
     ctx.beginPath();
     ctx.moveTo(geo.feederPts[0].x, geo.feederPts[0].y);
     ctx.lineTo(geo.feederPts[1].x, geo.feederPts[1].y);
     ctx.stroke();
 
     if (!prefersReduced && anyOn) {
-      const ft = (tSec * 0.44) % 1;
+      const ft = (tSec * 0.32) % 1;
       const fy = geo.feederPts[0].y + (geo.feederPts[1].y - geo.feederPts[0].y) * ft;
       const fx = geo.feederPts[0].x;
-      const fGrad = ctx.createLinearGradient(fx, fy - 28, fx, fy + 4);
+      const fGrad = ctx.createLinearGradient(fx, fy - 36, fx, fy + 4);
       fGrad.addColorStop(0, 'rgba(24, 130, 230, 0)');
       fGrad.addColorStop(1, isLight ? '#1882e6' : '#5cc0ff');
       ctx.strokeStyle = fGrad;
-      ctx.lineWidth = 3;
+      ctx.lineWidth = 2.6;
       ctx.beginPath();
-      ctx.moveTo(fx, Math.max(0, fy - 28));
+      ctx.moveTo(fx, Math.max(0, fy - 36));
       ctx.lineTo(fx, fy);
       ctx.stroke();
     }
 
-    // 3. Чистые ортогональные кабельные трассы
+    // 3. Сглаженные ортогональные кабельные трассы
     geo.branches.forEach((br, idx) => {
       const isHot = hoveredBranch === idx;
       const isOn = br.target.on;
@@ -634,14 +715,14 @@
       } else {
         ctx.strokeStyle = isHot
           ? accent
-          : (isLight ? 'rgba(22, 68, 122, 0.20)' : 'rgba(92, 192, 255, 0.24)');
-        ctx.lineWidth = isHot ? 2.4 : 1.75;
+          : (isLight ? 'rgba(22, 68, 122, 0.19)' : 'rgba(92, 192, 255, 0.22)');
+        ctx.lineWidth = isHot ? 2.3 : 1.7;
       }
-      strokeRoundedPath(br.pts, 12);
+      strokeSmoothPath(br.smoothPts);
       ctx.restore();
     });
 
-    // 4. Бегущие импульсы тока
+    // 4. Идеально плавный поток энергии (24-точечный шлейф строго по дугам + мягкий вход/выход)
     if (!prefersReduced) {
       for (let i = pulses.length - 1; i >= 0; i--) {
         const p = pulses[i];
@@ -661,18 +742,28 @@
         }
 
         const accent = isLight ? br.target.colorLight : br.target.colorDark;
-        const tailLen = p.boost ? 0.14 : 0.095;
+        const tailLen = p.boost ? 0.18 : 0.14;
+        const edgeFade = smoothstep(0.0, 0.08, p.t) * (1.0 - smoothstep(0.90, 1.0, p.t));
+        const baseAlpha = (geo.compact ? 0.22 : (p.boost ? 0.92 : 0.72)) * edgeFade;
+
+        if (baseAlpha <= 0.01) continue;
 
         ctx.save();
         ctx.lineCap = 'round';
-        for (let s = 0; s < 8; s++) {
-          const tA = Math.max(0, p.t - tailLen * (s / 8));
-          const tB = Math.max(0, p.t - tailLen * ((s + 1) / 8));
+        ctx.lineJoin = 'round';
+        const steps = 20;
+        for (let s = 0; s < steps; s++) {
+          const u1 = s / steps;
+          const u2 = (s + 1) / steps;
+          const tA = Math.max(0, p.t - tailLen * u1);
+          const tB = Math.max(0, p.t - tailLen * u2);
+          if (tA <= 0.0001) break;
           const ptA = pointOnBranch(br, tA);
           const ptB = pointOnBranch(br, tB);
+          const falloff = Math.pow(1 - u1, 1.7);
           ctx.strokeStyle = accent;
-          ctx.globalAlpha = (1 - s / 8) * (geo.compact ? 0.26 : (p.boost ? 0.96 : 0.8));
-          ctx.lineWidth = p.boost ? 3.4 : 2.5;
+          ctx.globalAlpha = falloff * baseAlpha;
+          ctx.lineWidth = (p.boost ? 3.2 : 2.5) * (0.55 + 0.45 * (1 - u1));
           ctx.beginPath();
           ctx.moveTo(ptA.x, ptA.y);
           ctx.lineTo(ptB.x, ptB.y);
@@ -680,25 +771,26 @@
         }
 
         const head = pointOnBranch(br, p.t);
-        const glow = ctx.createRadialGradient(head.x, head.y, 0, head.x, head.y, p.boost ? 14 : 10);
+        const glowR = p.boost ? 13 : 9;
+        const glow = ctx.createRadialGradient(head.x, head.y, 0, head.x, head.y, glowR);
         glow.addColorStop(0, accent);
         glow.addColorStop(1, 'rgba(24, 130, 230, 0)');
-        ctx.globalAlpha = geo.compact ? 0.24 : 0.8;
+        ctx.globalAlpha = baseAlpha * 0.85;
         ctx.fillStyle = glow;
         ctx.beginPath();
-        ctx.arc(head.x, head.y, p.boost ? 14 : 10, 0, Math.PI * 2);
+        ctx.arc(head.x, head.y, glowR, 0, Math.PI * 2);
         ctx.fill();
 
-        ctx.globalAlpha = geo.compact ? 0.35 : 1;
+        ctx.globalAlpha = baseAlpha;
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.arc(head.x, head.y, 2.2, 0, Math.PI * 2);
+        ctx.arc(head.x, head.y, 2.0, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
     }
 
-    // 5. Современный симпатичный щит
+    // 5. Современный щит
     drawModernSwitchboard(geo, isLight, tSec);
 
     // 6. 5 чистых круглых узлов потребителей
@@ -714,7 +806,7 @@
 
       if (br.target.id === 'led' && ledBrightness > 0.05) {
         const lGlow = ctx.createRadialGradient(br.endX, br.endY, 6, br.endX, br.endY, 34);
-        lGlow.addColorStop(0, `rgba(250, 204, 21, ${0.34 * ledBrightness})`);
+        lGlow.addColorStop(0, `rgba(250, 204, 21, ${0.32 * ledBrightness})`);
         lGlow.addColorStop(1, 'rgba(250, 204, 21, 0)');
         ctx.fillStyle = lGlow;
         ctx.beginPath();
@@ -724,7 +816,7 @@
 
       if (isHot) {
         ctx.strokeStyle = accent;
-        ctx.globalAlpha = 0.26;
+        ctx.globalAlpha = 0.25;
         ctx.lineWidth = 6;
         ctx.beginPath();
         ctx.arc(br.endX, br.endY, r + 4, 0, Math.PI * 2);
@@ -750,12 +842,12 @@
 
       if (!geo.compact) {
         ctx.fillStyle = isOn ? (isLight ? '#0b172a' : '#f1f5f9') : (isLight ? '#94a3b8' : '#64748b');
-        ctx.font = '700 10.5px "Manrope", sans-serif';
-        ctx.fillText(br.target.label, br.endX + r + 11, br.endY - 2);
+        ctx.font = `700 ${geo.laptop ? '10px' : '10.5px'} "Manrope", sans-serif`;
+        ctx.fillText(br.target.label, br.endX + r + 10, br.endY - 2);
 
         ctx.fillStyle = isOn ? (isLight ? '#5c728c' : '#8aa5c4') : (isLight ? '#94a3b8' : '#64748b');
-        ctx.font = '600 9.5px "JetBrains Mono", monospace';
-        ctx.fillText(isOn ? br.target.sub : 'ЛИНИЯ ОБЕСТОЧЕНА', br.endX + r + 11, br.endY + 12);
+        ctx.font = `600 ${geo.laptop ? '9px' : '9.5px'} "JetBrains Mono", monospace`;
+        ctx.fillText(isOn ? br.target.sub : 'ЛИНИЯ ОБЕСТОЧЕНА', br.endX + r + 10, br.endY + 12);
       }
 
       ctx.restore();

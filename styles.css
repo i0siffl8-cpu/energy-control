@@ -3042,8 +3042,18 @@ ul {
 }
 
 /* ==========================================================================
-   Responsive
+   Responsive (Ноутбуки, планшеты, смартфоны)
    ========================================================================== */
+
+@media (max-width: 1340px) {
+  .hero-stage {
+    max-width: 550px;
+  }
+
+  .hero h1 {
+    font-size: clamp(2.15rem, 3.6vw, 3.25rem);
+  }
+}
 
 @media (max-width: 1120px) {
   .top-nav,
@@ -3061,6 +3071,16 @@ ul {
 
   .workflow-grid {
     grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (max-width: 1060px) {
+  .hero {
+    padding: calc(var(--header-h) + 46px) 0 44px;
+  }
+
+  .hero-stage {
+    max-width: 100%;
   }
 }
 
@@ -3123,8 +3143,69 @@ ul {
     padding: 0 16px;
   }
 
+  .header-inner {
+    gap: 10px;
+  }
+
+  .brand-wordmark {
+    font-size: 1.02rem;
+  }
+
+  .brand-mark {
+    height: 30px;
+  }
+
+  .btn-wa-top {
+    padding: 9px 11px;
+  }
+
   .btn-wa-top span {
     display: none;
+  }
+
+  .hero {
+    padding: calc(var(--header-h) + 34px) 0 38px;
+  }
+
+  .hero h1 {
+    font-size: clamp(1.85rem, 7.2vw, 2.35rem);
+    margin-bottom: 16px;
+  }
+
+  .hero-lead {
+    font-size: 0.98rem;
+    margin-bottom: 24px;
+  }
+
+  .hero-buttons {
+    flex-direction: column;
+    margin-bottom: 34px;
+  }
+
+  .btn-hero-wa,
+  .btn-hero-secondary {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .hero-pillars-strip {
+    gap: 16px;
+    padding-top: 20px;
+  }
+
+  .spectrum-section {
+    padding: 44px 0 38px;
+  }
+
+  .solution-strip-card {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 16px 18px;
+    gap: 10px;
+  }
+
+  .solution-strip-go {
+    align-self: flex-end;
   }
 
   .hero-pillars,

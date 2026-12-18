@@ -517,3 +517,29 @@
 [data-theme="light"] .format-cta.secondary:hover {
   background: #d5e8fc;
 }
+
+@media (max-width: 680px) {
+  [data-theme="light"] .club-hero-bg::after {
+    background:
+      linear-gradient(180deg, rgba(244, 247, 251, 0.78) 0%, rgba(244, 247, 251, 0.92) 56%, rgba(244, 247, 251, 0.99) 100%);
+  }
+
+  .club-hero-actions {
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .club-hero-actions .btn-hero-wa {
+    width: 100%;
+    justify-content: center;
+  }
+
+  .club-ghost-link {
+    align-self: flex-start;
+  }
+
+  .club-hero-proof {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
