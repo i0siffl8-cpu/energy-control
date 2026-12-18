@@ -36,7 +36,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Manrope:wght@400;500;600;700;800&family=Montserrat:ital,wght@0,700;0,800;1,800&display=swap" rel="stylesheet" />
   <link rel="preload" as="image" href="assets/figma/hero-control-room.jpg" fetchpriority="high" />
 
-  <link rel="stylesheet" href="styles.css?v=9" />
+  <link rel="stylesheet" href="styles.css?v=10" />
   <script>try{if(localStorage.getItem('ec-theme')!=='dark')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 
   <!-- Структурированные данные Schema.org (JSON-LD) -->
@@ -283,126 +283,200 @@
             </div>
           </div>
 
-          <!-- Фронтальный интерактивный электрощит на 6 групп + вводной рубильник -->
+          <!-- Компактный фронтальный мини-щит (3 фазы L1/L2/L3, шины PE и N, автоматы в стиле Schneider, линии тока) -->
           <div class="ec-panel-wrap" id="ecPanelWrap" data-led="on">
-            <div class="ec-panel" id="ecPanel" role="region" aria-label="Интерактивный распределительный щит Energy Control">
+            <div class="ec-panel" id="ecPanel" role="region" aria-label="Интерактивный мини-щит распределения 380V">
               <div class="ec-panel-led-bar" aria-hidden="true"></div>
 
-              <!-- Верхняя панель: вводной рубильник + цифровой анализатор сети -->
-              <div class="ec-panel-top">
-                <button type="button" class="ec-master-btn is-on" id="ecMasterBtn" aria-pressed="true" title="Вводной автомат QF0 — включить или обесточить весь щит">
-                  <span class="ec-master-switch" aria-hidden="true">
-                    <span class="ec-master-lever"></span>
+              <!-- Верхняя зона щита: шина заземления PE (зелёная), ввод 3 фаз, нулевая шина N (синяя) + нагрузка -->
+              <div class="ec-busbar-top">
+                <div class="ec-bus ec-bus-pe" title="Шина заземления PE">
+                  <span class="ec-bus-tag">PE</span>
+                  <span class="ec-bus-screws" aria-hidden="true">
+                    <i></i><i></i><i></i><i></i><i></i>
                   </span>
-                  <span class="ec-master-meta">
-                    <strong>QF0 · 63A</strong>
-                    <small id="ecMasterState">ВВОД ВКЛ</small>
-                  </span>
-                </button>
+                </div>
 
-                <div class="ec-meter" aria-live="polite">
-                  <div class="ec-meter-row">
-                    <span class="ec-meter-cell"><small>L1</small><strong id="ecVolt1">229V</strong></span>
-                    <span class="ec-meter-cell"><small>L2</small><strong id="ecVolt2">231V</strong></span>
-                    <span class="ec-meter-cell"><small>L3</small><strong id="ecVolt3">228V</strong></span>
-                    <span class="ec-meter-cell is-kw"><small>НАГРУЗКА</small><strong id="ecTotalKw">57.5 кВт</strong></span>
+                <div class="ec-bus-center">
+                  <span class="ec-phase-pill p-l1">L1</span>
+                  <span class="ec-phase-pill p-l2">L2</span>
+                  <span class="ec-phase-pill p-l3">L3</span>
+                  <span class="ec-kw-pill" id="ecTotalKw">49.1 кВт</span>
+                </div>
+
+                <div class="ec-bus ec-bus-n" title="Нулевая шина N">
+                  <span class="ec-bus-screws" aria-hidden="true">
+                    <i></i><i></i><i></i><i></i><i></i>
+                  </span>
+                  <span class="ec-bus-tag">N</span>
+                </div>
+              </div>
+
+              <!-- SVG-разводка проводов: ввод 3 фаз сверху -> в 3P вводной автомат -> распределение L1/L2/L3 -->
+              <svg class="ec-wires-top" viewBox="0 0 540 34" preserveAspectRatio="none" aria-hidden="true">
+                <!-- Ввод 3 фаз сверху в 3-полюсный вводной автомат -->
+                <path class="wire-l1" d="M 218 0 L 218 11 L 34 11 L 34 34" />
+                <path class="wire-l2" d="M 244 0 L 244 17 L 68 17 L 68 34" />
+                <path class="wire-l3" d="M 270 0 L 270 23 L 102 23 L 102 34" />
+                <!-- Отвод PE и N -->
+                <path class="wire-pe" d="M 62 0 L 62 6" />
+                <path class="wire-n" d="M 478 0 L 478 6" />
+              </svg>
+
+              <!-- DIN-рейка: слева 3-полюсный вводной автомат (L1 L2 L3), справа 6 автоматов по фазам -->
+              <div class="ec-din-bay">
+                <div class="ec-din-rail" aria-hidden="true"></div>
+                <div class="ec-din-grid">
+                  <!-- 3-полюсный вводной автомат (вид прямо, стиль Schneider с единым широким рычагом) -->
+                  <button type="button" class="ec-mcb-3p is-on" id="ecMasterBtn" aria-pressed="true" title="Вводной 3-полюсный автомат L1 L2 L3 — отключить или включить весь щит">
+                    <span class="ec-3p-poles">
+                      <span class="ec-pole">
+                        <span class="ec-screw"></span>
+                        <span class="ec-sch-bar"></span>
+                        <span class="ec-pole-phase p-l1">L1</span>
+                        <span class="ec-pole-rating">C63</span>
+                        <span class="ec-visi">I</span>
+                      </span>
+                      <span class="ec-pole">
+                        <span class="ec-screw"></span>
+                        <span class="ec-sch-bar"></span>
+                        <span class="ec-pole-phase p-l2">L2</span>
+                        <span class="ec-pole-rating">380V</span>
+                        <span class="ec-visi">I</span>
+                      </span>
+                      <span class="ec-pole">
+                        <span class="ec-screw"></span>
+                        <span class="ec-sch-bar"></span>
+                        <span class="ec-pole-phase p-l3">L3</span>
+                        <span class="ec-pole-rating">3P</span>
+                        <span class="ec-visi">I</span>
+                      </span>
+                    </span>
+                    <span class="ec-3p-slot" aria-hidden="true">
+                      <span class="ec-3p-handle"></span>
+                    </span>
+                    <span class="ec-3p-bottom-screws" aria-hidden="true">
+                      <span class="ec-screw"></span>
+                      <span class="ec-screw"></span>
+                      <span class="ec-screw"></span>
+                    </span>
+                  </button>
+
+                  <!-- 6 отходящих однополюсных автоматов на DIN-рейке (распределены по L1, L2, L3) -->
+                  <div class="ec-breakers-row" id="ecBreakersRow">
+                    <button type="button" class="ec-mcb is-on phase-l1" data-id="led" data-phase="l1" data-kw="2.4" aria-pressed="true">
+                      <span class="ec-screw" aria-hidden="true"></span>
+                      <span class="ec-sch-bar" aria-hidden="true"></span>
+                      <span class="ec-mcb-phase">L1</span>
+                      <span class="ec-mcb-rating">C10</span>
+                      <span class="ec-visi" aria-hidden="true">I</span>
+                      <span class="ec-mcb-slot" aria-hidden="true"><span class="ec-mcb-handle"></span></span>
+                      <span class="ec-screw" aria-hidden="true"></span>
+                    </button>
+
+                    <button type="button" class="ec-mcb is-on phase-l2" data-id="pc" data-phase="l2" data-kw="6.5" aria-pressed="true">
+                      <span class="ec-screw" aria-hidden="true"></span>
+                      <span class="ec-sch-bar" aria-hidden="true"></span>
+                      <span class="ec-mcb-phase">L2</span>
+                      <span class="ec-mcb-rating">C16</span>
+                      <span class="ec-visi" aria-hidden="true">I</span>
+                      <span class="ec-mcb-slot" aria-hidden="true"><span class="ec-mcb-handle"></span></span>
+                      <span class="ec-screw" aria-hidden="true"></span>
+                    </button>
+
+                    <button type="button" class="ec-mcb is-on phase-l3" data-id="cold" data-phase="l3" data-kw="9.4" aria-pressed="true">
+                      <span class="ec-screw" aria-hidden="true"></span>
+                      <span class="ec-sch-bar" aria-hidden="true"></span>
+                      <span class="ec-mcb-phase">L3</span>
+                      <span class="ec-mcb-rating">C25</span>
+                      <span class="ec-visi" aria-hidden="true">I</span>
+                      <span class="ec-mcb-slot" aria-hidden="true"><span class="ec-mcb-handle"></span></span>
+                      <span class="ec-screw" aria-hidden="true"></span>
+                    </button>
+
+                    <button type="button" class="ec-mcb is-on phase-l1" data-id="vent" data-phase="l1" data-kw="4.8" aria-pressed="true">
+                      <span class="ec-screw" aria-hidden="true"></span>
+                      <span class="ec-sch-bar" aria-hidden="true"></span>
+                      <span class="ec-mcb-phase">L1</span>
+                      <span class="ec-mcb-rating">C16</span>
+                      <span class="ec-visi" aria-hidden="true">I</span>
+                      <span class="ec-mcb-slot" aria-hidden="true"><span class="ec-mcb-handle"></span></span>
+                      <span class="ec-screw" aria-hidden="true"></span>
+                    </button>
+
+                    <button type="button" class="ec-mcb is-on phase-l2" data-id="oven" data-phase="l2" data-kw="12.0" aria-pressed="true">
+                      <span class="ec-screw" aria-hidden="true"></span>
+                      <span class="ec-sch-bar" aria-hidden="true"></span>
+                      <span class="ec-mcb-phase">L2</span>
+                      <span class="ec-mcb-rating">C32</span>
+                      <span class="ec-visi" aria-hidden="true">I</span>
+                      <span class="ec-mcb-slot" aria-hidden="true"><span class="ec-mcb-handle"></span></span>
+                      <span class="ec-screw" aria-hidden="true"></span>
+                    </button>
+
+                    <button type="button" class="ec-mcb is-on phase-l3" data-id="cnc" data-phase="l3" data-kw="14.0" aria-pressed="true">
+                      <span class="ec-screw" aria-hidden="true"></span>
+                      <span class="ec-sch-bar" aria-hidden="true"></span>
+                      <span class="ec-mcb-phase">L3</span>
+                      <span class="ec-mcb-rating">C32</span>
+                      <span class="ec-visi" aria-hidden="true">I</span>
+                      <span class="ec-mcb-slot" aria-hidden="true"><span class="ec-mcb-handle"></span></span>
+                      <span class="ec-screw" aria-hidden="true"></span>
+                    </button>
                   </div>
                 </div>
               </div>
 
-              <!-- DIN-рейка с 6 реальными кликабельными автоматами -->
-              <div class="ec-din-bay">
-                <div class="ec-din-rail" aria-hidden="true"></div>
-                <div class="ec-breakers-row" id="ecBreakersRow">
-                  <button type="button" class="ec-breaker is-on tone-led" data-id="led" data-kw="2.4" aria-pressed="true">
-                    <span class="ec-b-screw" aria-hidden="true"></span>
-                    <span class="ec-b-strip" aria-hidden="true"></span>
-                    <span class="ec-b-code">QF1</span>
-                    <span class="ec-b-rating">C10</span>
-                    <span class="ec-b-flag" aria-hidden="true">I</span>
-                    <span class="ec-b-slot" aria-hidden="true"><span class="ec-b-lever"></span></span>
-                    <span class="ec-b-screw" aria-hidden="true"></span>
-                  </button>
-
-                  <button type="button" class="ec-breaker is-on tone-pc" data-id="pc" data-kw="6.5" aria-pressed="true">
-                    <span class="ec-b-screw" aria-hidden="true"></span>
-                    <span class="ec-b-strip" aria-hidden="true"></span>
-                    <span class="ec-b-code">QF2</span>
-                    <span class="ec-b-rating">C16</span>
-                    <span class="ec-b-flag" aria-hidden="true">I</span>
-                    <span class="ec-b-slot" aria-hidden="true"><span class="ec-b-lever"></span></span>
-                    <span class="ec-b-screw" aria-hidden="true"></span>
-                  </button>
-
-                  <button type="button" class="ec-breaker is-on tone-oven" data-id="oven" data-kw="18.0" aria-pressed="true">
-                    <span class="ec-b-screw" aria-hidden="true"></span>
-                    <span class="ec-b-strip" aria-hidden="true"></span>
-                    <span class="ec-b-code">QF3</span>
-                    <span class="ec-b-rating">C32</span>
-                    <span class="ec-b-flag" aria-hidden="true">I</span>
-                    <span class="ec-b-slot" aria-hidden="true"><span class="ec-b-lever"></span></span>
-                    <span class="ec-b-screw" aria-hidden="true"></span>
-                  </button>
-
-                  <button type="button" class="ec-breaker is-on tone-vent" data-id="vent" data-kw="5.2" aria-pressed="true">
-                    <span class="ec-b-screw" aria-hidden="true"></span>
-                    <span class="ec-b-strip" aria-hidden="true"></span>
-                    <span class="ec-b-code">QF4</span>
-                    <span class="ec-b-rating">C20</span>
-                    <span class="ec-b-flag" aria-hidden="true">I</span>
-                    <span class="ec-b-slot" aria-hidden="true"><span class="ec-b-lever"></span></span>
-                    <span class="ec-b-screw" aria-hidden="true"></span>
-                  </button>
-
-                  <button type="button" class="ec-breaker is-on tone-cold" data-id="cold" data-kw="11.4" aria-pressed="true">
-                    <span class="ec-b-screw" aria-hidden="true"></span>
-                    <span class="ec-b-strip" aria-hidden="true"></span>
-                    <span class="ec-b-code">QF5</span>
-                    <span class="ec-b-rating">C25</span>
-                    <span class="ec-b-flag" aria-hidden="true">I</span>
-                    <span class="ec-b-slot" aria-hidden="true"><span class="ec-b-lever"></span></span>
-                    <span class="ec-b-screw" aria-hidden="true"></span>
-                  </button>
-
-                  <button type="button" class="ec-breaker is-on tone-cnc" data-id="cnc" data-kw="14.0" aria-pressed="true">
-                    <span class="ec-b-screw" aria-hidden="true"></span>
-                    <span class="ec-b-strip" aria-hidden="true"></span>
-                    <span class="ec-b-code">QF6</span>
-                    <span class="ec-b-rating">C40</span>
-                    <span class="ec-b-flag" aria-hidden="true">I</span>
-                    <span class="ec-b-slot" aria-hidden="true"><span class="ec-b-lever"></span></span>
-                    <span class="ec-b-screw" aria-hidden="true"></span>
-                  </button>
+              <!-- Живые отходящие линии тока от каждого автомата к 6 потребителям -->
+              <div class="ec-out-lines" id="ecOutLines" aria-hidden="true">
+                <div class="ec-out-feed">
+                  <span class="ec-feed-bus l1"></span>
+                  <span class="ec-feed-bus l2"></span>
+                  <span class="ec-feed-bus l3"></span>
                 </div>
+                <div class="ec-out-tracks">
+                  <div class="ec-track is-on phase-l1" data-track="led"><span class="ec-current-flow"></span></div>
+                  <div class="ec-track is-on phase-l2" data-track="pc"><span class="ec-current-flow"></span></div>
+                  <div class="ec-track is-on phase-l3" data-track="cold"><span class="ec-current-flow"></span></div>
+                  <div class="ec-track is-on phase-l1" data-track="vent"><span class="ec-current-flow"></span></div>
+                  <div class="ec-track is-on phase-l2" data-track="oven"><span class="ec-current-flow"></span></div>
+                  <div class="ec-track is-on phase-l3" data-track="cnc"><span class="ec-current-flow"></span></div>
+                </div>
+              </div>
 
-                <!-- Аккуратная маркировочная лента групп под автоматами (как в реальном ГОСТ-щите) -->
-                <div class="ec-labels-row" id="ecLabelsRow">
-                  <button type="button" class="ec-label-item is-on tone-led" data-for="led">
+              <!-- Подписи 6 групп-потребителей под линиями тока -->
+              <div class="ec-loads-grid" id="ecLabelsRow">
+                <div class="ec-master-caption">
+                  <strong>Ввод 3Ф</strong>
+                  <small id="ecMasterState">L1·L2·L3</small>
+                </div>
+                <div class="ec-labels-row">
+                  <button type="button" class="ec-label-item is-on phase-l1" data-for="led">
                     <span class="ec-label-dot"></span>
                     <strong>Свет / LED</strong>
                     <small>2.4 кВт</small>
                   </button>
-                  <button type="button" class="ec-label-item is-on tone-pc" data-for="pc">
+                  <button type="button" class="ec-label-item is-on phase-l2" data-for="pc">
                     <span class="ec-label-dot"></span>
-                    <strong>ПК и сеть</strong>
+                    <strong>ПК / Сеть</strong>
                     <small>6.5 кВт</small>
                   </button>
-                  <button type="button" class="ec-label-item is-on tone-oven" data-for="oven">
-                    <span class="ec-label-dot"></span>
-                    <strong>Печь 380V</strong>
-                    <small>18.0 кВт</small>
-                  </button>
-                  <button type="button" class="ec-label-item is-on tone-vent" data-for="vent">
-                    <span class="ec-label-dot"></span>
-                    <strong>Вытяжка</strong>
-                    <small>5.2 кВт</small>
-                  </button>
-                  <button type="button" class="ec-label-item is-on tone-cold" data-for="cold">
+                  <button type="button" class="ec-label-item is-on phase-l3" data-for="cold">
                     <span class="ec-label-dot"></span>
                     <strong>Холод</strong>
-                    <small>11.4 кВт</small>
+                    <small>9.4 кВт</small>
                   </button>
-                  <button type="button" class="ec-label-item is-on tone-cnc" data-for="cnc">
+                  <button type="button" class="ec-label-item is-on phase-l1" data-for="vent">
+                    <span class="ec-label-dot"></span>
+                    <strong>Вытяжка</strong>
+                    <small>4.8 кВт</small>
+                  </button>
+                  <button type="button" class="ec-label-item is-on phase-l2" data-for="oven">
+                    <span class="ec-label-dot"></span>
+                    <strong>Кухня</strong>
+                    <small>12.0 кВт</small>
+                  </button>
+                  <button type="button" class="ec-label-item is-on phase-l3" data-for="cnc">
                     <span class="ec-label-dot"></span>
                     <strong>Станок</strong>
                     <small>14.0 кВт</small>
@@ -410,11 +484,11 @@
                 </div>
               </div>
 
-              <!-- Нижняя шильда щита со статусом и подсказкой -->
+              <!-- Нижняя строка статуса щита -->
               <div class="ec-panel-foot">
                 <span class="ec-panel-status" id="ecPanelStatus">
                   <span class="ec-status-dot"></span>
-                  Все 6 групп под нагрузкой · нажмите на любой автомат
+                  3 фазы распределены равномерно · щёлкайте автоматы
                 </span>
                 <button type="button" class="ec-reset-btn" id="ecResetBtn" hidden>Включить все</button>
               </div>
@@ -1613,7 +1687,7 @@
 
   <div class="toast" id="copyToast" role="status" aria-live="polite"></div>
 
-  <script src="hero-webgl.js?v=6" defer></script>
+  <script src="hero-webgl.js?v=7" defer></script>
   <script src="script.js?v=3"></script>
 </body>
 </html>

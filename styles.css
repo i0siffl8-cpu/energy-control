@@ -574,7 +574,7 @@ ul {
 }
 
 /* ==========================================================================
-   2.1. Фронтальный интерактивный электрощит (вид прямо, 6 групп + ввод)
+   2.1. Компактный фронтальный мини-щит (3 фазы L1/L2/L3, шины PE/N, стиль Schneider)
    ========================================================================== */
 
 .ec-panel-wrap {
@@ -585,9 +585,9 @@ ul {
 .ec-panel-wrap::before {
   content: '';
   position: absolute;
-  inset: -18px;
-  border-radius: 28px;
-  background: radial-gradient(circle at 50% 0%, rgba(250, 204, 21, 0.22) 0%, rgba(24, 130, 230, 0.12) 48%, transparent 74%);
+  inset: -16px;
+  border-radius: 26px;
+  background: radial-gradient(circle at 50% 0%, rgba(250, 204, 21, 0.20) 0%, rgba(24, 130, 230, 0.11) 48%, transparent 74%);
   opacity: 0;
   pointer-events: none;
   transition: opacity 0.45s ease;
@@ -603,7 +603,7 @@ ul {
   border-radius: 16px;
   background: linear-gradient(180deg, #132846 0%, #0d1d35 100%);
   border: 1px solid rgba(92, 192, 255, 0.28);
-  padding: 18px 18px 14px;
+  padding: 14px 16px 12px;
   box-shadow:
     0 22px 48px rgba(0, 0, 0, 0.42),
     inset 0 1px 0 rgba(255, 255, 255, 0.08);
@@ -613,215 +613,293 @@ ul {
 .ec-panel-led-bar {
   position: absolute;
   top: 0;
-  left: 20px;
-  right: 20px;
+  left: 24px;
+  right: 24px;
   height: 3px;
   border-radius: 0 0 4px 4px;
-  background: linear-gradient(90deg, rgba(250, 204, 21, 0.15) 0%, #fde047 50%, rgba(250, 204, 21, 0.15) 100%);
-  box-shadow: 0 2px 18px rgba(250, 204, 21, 0.7);
+  background: linear-gradient(90deg, rgba(250, 204, 21, 0.12) 0%, #fde047 50%, rgba(250, 204, 21, 0.12) 100%);
+  box-shadow: 0 2px 16px rgba(250, 204, 21, 0.65);
   opacity: 0.08;
-  transition: opacity 0.35s ease, box-shadow 0.35s ease;
+  transition: opacity 0.35s ease;
 }
 
 .ec-panel-wrap[data-led="on"] .ec-panel-led-bar {
   opacity: 1;
 }
 
-/* Верхняя панель: вводной автомат QF0 + цифровой анализатор */
-.ec-panel-top {
-  display: grid;
-  grid-template-columns: auto 1fr;
-  gap: 12px;
-  align-items: stretch;
-  margin-bottom: 14px;
+/* Верхние шины: заземление PE (зелёная), ввод L1/L2/L3 + кВт, ноль N (синяя) */
+.ec-busbar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
 }
 
-.ec-master-btn {
+.ec-bus {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 8px 12px;
-  border-radius: 10px;
-  background: rgba(8, 19, 36, 0.85);
-  border: 1px solid rgba(92, 192, 255, 0.24);
-  cursor: pointer;
-  text-align: left;
-  transition: border-color 0.2s ease, background 0.2s ease;
+  gap: 6px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid transparent;
 }
 
-.ec-master-btn:hover {
-  border-color: var(--sky-accent);
+.ec-bus-pe {
+  background: rgba(22, 163, 74, 0.18);
+  border-color: rgba(22, 163, 74, 0.48);
 }
 
-.ec-master-switch {
-  width: 24px;
-  height: 36px;
+.ec-bus-n {
+  background: rgba(37, 99, 235, 0.18);
+  border-color: rgba(37, 99, 235, 0.48);
+}
+
+.ec-bus-tag {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 800;
+  letter-spacing: 0.04em;
+  color: #ffffff;
+}
+
+.ec-bus-pe .ec-bus-tag { color: #4ade80; }
+.ec-bus-n .ec-bus-tag  { color: #60a5fa; }
+
+.ec-bus-screws {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2px 5px;
+  border-radius: 4px;
+  background: rgba(0, 0, 0, 0.25);
+}
+
+.ec-bus-screws i {
+  display: block;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #fde68a 0%, #b45309 100%);
+  box-shadow: inset 0 0 0 0.8px rgba(0, 0, 0, 0.35);
+}
+
+.ec-bus-center {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.ec-phase-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.65rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #ffffff;
+}
+
+.ec-phase-pill.p-l1 { background: #c27803; }
+.ec-phase-pill.p-l2 { background: #475569; }
+.ec-phase-pill.p-l3 { background: #dc2626; }
+
+.ec-kw-pill {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #5cc0ff;
+  background: rgba(7, 18, 33, 0.86);
+  border: 1px solid rgba(56, 152, 245, 0.3);
+  padding: 3px 8px;
   border-radius: 5px;
-  background: #060e19;
-  border: 1px solid rgba(148, 163, 184, 0.28);
+  margin-left: 4px;
+}
+
+/* SVG-разводка 3 фаз сверху в 3P вводной автомат */
+.ec-wires-top {
+  width: 100%;
+  height: 26px;
+  display: block;
+  overflow: visible;
+}
+
+.ec-wires-top path {
+  fill: none;
+  stroke-width: 2.6;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ec-wires-top .wire-l1 { stroke: #d97706; }
+.ec-wires-top .wire-l2 { stroke: #64748b; }
+.ec-wires-top .wire-l3 { stroke: #ef4444; }
+.ec-wires-top .wire-pe { stroke: #22c55e; stroke-dasharray: 4 3; }
+.ec-wires-top .wire-n  { stroke: #3b82f6; }
+
+/* DIN-рейка и модульные автоматы в стиле Schneider Electric (без бренда) */
+.ec-din-bay {
+  position: relative;
+  background: rgba(6, 14, 26, 0.62);
+  border: 1px solid rgba(56, 139, 230, 0.18);
+  border-radius: 10px;
+  padding: 10px 8px;
+}
+
+.ec-din-rail {
+  position: absolute;
+  left: 4px;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 16px;
+  background: linear-gradient(180deg, #475569 0%, #94a3b8 50%, #334155 100%);
+  opacity: 0.45;
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.ec-din-grid {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 2.85fr 6fr;
+  gap: 8px;
+  align-items: stretch;
+}
+
+/* 3-полюсный вводной автомат (единый корпус + широкий общий рычаг на 3 полюса L1 L2 L3) */
+.ec-mcb-3p {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 6px 4px 6px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #ffffff 0%, #edf2f7 100%);
+  border: 1px solid #cbd5e1;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.24), inset 0 1px 0 #ffffff;
+  cursor: pointer;
+  transition: transform 0.14s ease, border-color 0.18s ease, box-shadow 0.18s ease;
+  user-select: none;
+}
+
+.ec-mcb-3p:hover {
+  transform: translateY(-2px);
+  border-color: #00a651;
+  box-shadow: 0 8px 16px rgba(0, 166, 81, 0.22);
+}
+
+.ec-3p-poles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2px;
+  width: 100%;
+}
+
+.ec-pole {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-right: 1px solid rgba(148, 163, 184, 0.35);
+  padding: 0 2px;
+}
+
+.ec-pole:last-child {
+  border-right: none;
+}
+
+.ec-pole-phase {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  font-weight: 800;
+  line-height: 1.1;
+}
+
+.ec-pole-phase.p-l1 { color: #b45309; }
+.ec-pole-phase.p-l2 { color: #334155; }
+.ec-pole-phase.p-l3 { color: #dc2626; }
+
+.ec-pole-rating {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.56rem;
+  font-weight: 700;
+  color: #64748b;
+  margin-bottom: 4px;
+}
+
+/* Общий широкий 3-полюсный рычаг (как на фото) */
+.ec-3p-slot {
+  width: calc(100% - 8px);
+  height: 34px;
+  margin: 4px auto 6px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #94a3b8 0%, #cbd5e1 52%, #94a3b8 100%);
+  box-shadow: inset 0 2px 5px rgba(15, 23, 42, 0.42);
   padding: 3px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
 }
 
-.ec-master-btn.is-on .ec-master-switch {
+.ec-mcb-3p.is-on .ec-3p-slot {
   justify-content: flex-start;
 }
 
-.ec-master-lever {
+.ec-3p-handle {
   width: 100%;
-  height: 15px;
-  border-radius: 3px;
-  background: #64748b;
-  transition: background 0.18s ease, box-shadow 0.18s ease;
-}
-
-.ec-master-btn.is-on .ec-master-lever {
-  background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
-  box-shadow: 0 2px 6px rgba(239, 68, 68, 0.45);
-}
-
-.ec-master-meta strong {
-  display: block;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: #ffffff;
-  line-height: 1.2;
-}
-
-.ec-master-meta small {
-  display: block;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.68rem;
-  font-weight: 600;
-  color: #94a3b8;
-  margin-top: 2px;
-}
-
-.ec-master-btn.is-on .ec-master-meta small {
-  color: #4ade80;
-}
-
-.ec-meter {
-  background: #071221;
-  border: 1px solid rgba(56, 152, 245, 0.28);
-  border-radius: 10px;
-  padding: 8px 12px;
-  display: flex;
-  align-items: center;
-}
-
-.ec-meter-row {
-  width: 100%;
-  display: grid;
-  grid-template-columns: repeat(3, 1fr) 1.35fr;
-  gap: 8px;
-  align-items: center;
-}
-
-.ec-meter-cell small {
-  display: block;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.62rem;
-  font-weight: 600;
-  letter-spacing: 0.06em;
-  color: #64748b;
-  line-height: 1.1;
-  margin-bottom: 2px;
-}
-
-.ec-meter-cell strong {
-  display: block;
-  font-family: 'JetBrains Mono', monospace;
-  font-size: 0.88rem;
-  font-weight: 700;
-  color: #4ade80;
-  line-height: 1.15;
-}
-
-.ec-meter-cell.is-kw {
-  padding-left: 10px;
-  border-left: 1px solid rgba(56, 152, 245, 0.22);
-  text-align: right;
-}
-
-.ec-meter-cell.is-kw strong {
-  color: #5cc0ff;
-  font-size: 0.94rem;
-}
-
-.ec-panel.is-off .ec-meter-cell strong {
-  color: #475569;
-}
-
-/* DIN-ниша с 6 реальными модульными автоматами в ряд */
-.ec-din-bay {
-  position: relative;
-  background: rgba(6, 14, 26, 0.68);
-  border: 1px solid rgba(56, 139, 230, 0.18);
-  border-radius: 12px;
-  padding: 14px 10px 10px;
-}
-
-.ec-din-rail {
-  position: absolute;
-  left: 8px;
-  right: 8px;
-  top: 76px;
   height: 14px;
-  background: linear-gradient(180deg, #475569 0%, #94a3b8 48%, #334155 100%);
-  opacity: 0.45;
-  border-radius: 2px;
-  pointer-events: none;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #475569 0%, #1e293b 100%);
+  box-shadow: 0 3px 5px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.32);
 }
 
+.ec-mcb-3p.is-on .ec-3p-handle {
+  background: linear-gradient(180deg, #00b85c 0%, #008a43 100%);
+}
+
+.ec-3p-bottom-screws {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  justify-items: center;
+  width: 100%;
+}
+
+/* 6 однополюсных автоматов на DIN-рейке (стиль Schneider Acti9 / Easy9 без бренда) */
 .ec-breakers-row {
-  position: relative;
-  z-index: 2;
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 6px;
+  gap: 4px;
 }
 
-/* Один реальный модульный автомат (вид прямо) */
-.ec-breaker {
+.ec-mcb {
   position: relative;
   display: flex;
   flex-direction: column;
   align-items: center;
-  padding: 7px 4px 8px;
-  border-radius: 7px;
-  background: linear-gradient(180deg, #f8fafc 0%, #e7eef6 100%);
+  padding: 6px 2px 6px;
+  border-radius: 6px;
+  background: linear-gradient(180deg, #ffffff 0%, #edf2f7 100%);
   border: 1px solid #cbd5e1;
-  box-shadow:
-    0 4px 10px rgba(0, 0, 0, 0.25),
-    inset 0 1px 0 #ffffff;
+  box-shadow: 0 4px 9px rgba(0, 0, 0, 0.22), inset 0 1px 0 #ffffff;
   cursor: pointer;
-  transition: transform 0.14s ease, box-shadow 0.18s ease, border-color 0.18s ease, filter 0.18s ease;
+  transition: transform 0.14s ease, border-color 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease;
   user-select: none;
 }
 
-.ec-breaker:hover,
-.ec-breaker.is-hovered {
+.ec-mcb:hover,
+.ec-mcb.is-hovered {
   transform: translateY(-2px);
-  border-color: #1882e6;
-  box-shadow: 0 8px 18px rgba(24, 130, 230, 0.24), inset 0 1px 0 #ffffff;
+  border-color: #00a651;
+  box-shadow: 0 8px 16px rgba(0, 166, 81, 0.22);
 }
 
-.ec-breaker:active {
-  transform: translateY(0);
+.ec-mcb:not(.is-on) {
+  background: linear-gradient(180deg, #e5ebf2 0%, #d5dee8 100%);
+  filter: saturate(0.7);
 }
 
-.ec-breaker:not(.is-on) {
-  background: linear-gradient(180deg, #e5ebf2 0%, #d4dde8 100%);
-  filter: saturate(0.65);
-}
-
-.ec-b-screw {
-  width: 11px;
-  height: 11px;
+.ec-screw {
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
   background: radial-gradient(circle at 35% 35%, #cbd5e1 0%, #64748b 100%);
   border: 1px solid #475569;
@@ -829,114 +907,222 @@ ul {
   flex-shrink: 0;
 }
 
-.ec-b-screw::after {
+.ec-screw::after {
   content: '';
   position: absolute;
-  left: 2px;
-  right: 2px;
-  top: 4px;
-  height: 1.5px;
+  left: 1.5px;
+  right: 1.5px;
+  top: 3px;
+  height: 1.2px;
   background: #334155;
   transform: rotate(-28deg);
 }
 
-.ec-b-strip {
-  width: calc(100% - 8px);
-  height: 4px;
-  border-radius: 2px;
-  margin: 6px 0 5px;
-  background: var(--b-accent, #1882e6);
+/* Фирменная тонкая зелёная полоска в стиле Schneider */
+.ec-sch-bar {
+  width: calc(100% - 6px);
+  height: 3.5px;
+  border-radius: 1.5px;
+  background: #00a651;
+  margin: 5px 0 4px;
 }
 
-.ec-b-code {
+.ec-mcb-phase {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.72rem;
+  font-size: 0.68rem;
   font-weight: 800;
-  color: #0f172a;
   line-height: 1.1;
 }
 
-.ec-b-rating {
+.ec-mcb.phase-l1 .ec-mcb-phase { color: #b45309; }
+.ec-mcb.phase-l2 .ec-mcb-phase { color: #334155; }
+.ec-mcb.phase-l3 .ec-mcb-phase { color: #dc2626; }
+
+.ec-mcb-rating {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.62rem;
-  font-weight: 600;
+  font-size: 0.58rem;
+  font-weight: 700;
   color: #64748b;
-  margin-bottom: 6px;
+  margin-bottom: 4px;
 }
 
-/* Окошко состояния контактов I (красный = замкнуто) / O (зелёный = разомкнуто) как у ABB/Schneider */
-.ec-b-flag {
-  width: 24px;
-  height: 12px;
-  border-radius: 2.5px;
+/* Окошко VisiTrip (I красный = ON, O зелёный = OFF) */
+.ec-visi {
+  width: 18px;
+  height: 10px;
+  border-radius: 2px;
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.62rem;
+  font-size: 0.56rem;
   font-weight: 800;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  margin-bottom: 6px;
+  margin-bottom: 5px;
   background: #16a34a;
   color: #ffffff;
-  transition: background 0.16s ease;
 }
 
-.ec-breaker.is-on .ec-b-flag {
+.ec-mcb.is-on .ec-visi,
+.ec-mcb-3p.is-on .ec-visi {
   background: #dc2626;
 }
 
-/* Прорезь и физический рычаг-тумблер (вверх = ON, вниз = OFF) */
-.ec-b-slot {
-  width: 30px;
-  height: 40px;
+/* Барабанный тумблер 1P автомата */
+.ec-mcb-slot {
+  width: calc(100% - 10px);
+  max-width: 30px;
+  height: 34px;
   border-radius: 4px;
-  background: linear-gradient(180deg, #94a3b8 0%, #cbd5e1 50%, #94a3b8 100%);
+  background: linear-gradient(180deg, #94a3b8 0%, #cbd5e1 52%, #94a3b8 100%);
   box-shadow: inset 0 2px 5px rgba(15, 23, 42, 0.42);
-  padding: 3px;
+  padding: 2.5px;
   display: flex;
   flex-direction: column;
   justify-content: flex-end;
-  margin-bottom: 7px;
-  position: relative;
+  margin-bottom: 6px;
 }
 
-.ec-breaker.is-on .ec-b-slot {
+.ec-mcb.is-on .ec-mcb-slot {
   justify-content: flex-start;
 }
 
-.ec-b-lever {
+.ec-mcb-handle {
   width: 100%;
-  height: 17px;
-  border-radius: 3px;
-  background: linear-gradient(180deg, #334155 0%, #0f172a 100%);
-  box-shadow:
-    0 3px 5px rgba(0, 0, 0, 0.35),
-    inset 0 1px 0 rgba(255, 255, 255, 0.25);
-  transition: background 0.16s ease, box-shadow 0.16s ease;
+  height: 14px;
+  border-radius: 2.5px;
+  background: linear-gradient(180deg, #475569 0%, #1e293b 100%);
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.28);
 }
 
-.ec-breaker.is-on .ec-b-lever {
-  background: linear-gradient(180deg, #1e293b 0%, #0f172a 65%, var(--b-accent, #1882e6) 100%);
-  box-shadow:
-    0 -1px 4px rgba(0, 0, 0, 0.22),
-    0 4px 7px rgba(0, 0, 0, 0.32),
-    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+.ec-mcb.is-on .ec-mcb-handle {
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 100%);
 }
 
-/* Фирменные цвета 6 групп */
-.tone-led  { --b-accent: #eab308; }
-.tone-pc   { --b-accent: #1882e6; }
-.tone-oven { --b-accent: #ea580c; }
-.tone-vent { --b-accent: #14b8a6; }
-.tone-cold { --b-accent: #0ea5e9; }
-.tone-cnc  { --b-accent: #10b981; }
+/* Живые отходящие линии тока от каждого автомата вниз */
+.ec-out-lines {
+  display: grid;
+  grid-template-columns: 2.85fr 6fr;
+  gap: 8px;
+  padding: 0 8px;
+  height: 34px;
+  align-items: stretch;
+}
 
-/* Маркировочная лента групп под автоматами */
+.ec-out-feed {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 4px;
+  padding: 0 6px;
+}
+
+.ec-feed-bus {
+  display: block;
+  height: 2.5px;
+  border-radius: 2px;
+  opacity: 0.78;
+}
+
+.ec-feed-bus.l1 { background: #d97706; }
+.ec-feed-bus.l2 { background: #64748b; }
+.ec-feed-bus.l3 { background: #ef4444; }
+
+.ec-panel.is-off .ec-feed-bus {
+  opacity: 0.2;
+}
+
+.ec-out-tracks {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 4px;
+}
+
+.ec-track {
+  position: relative;
+  width: 3px;
+  height: 100%;
+  margin: 0 auto;
+  border-radius: 2px;
+  background: rgba(148, 163, 184, 0.26);
+  overflow: hidden;
+}
+
+.ec-track.is-on.phase-l1 { background: rgba(217, 119, 6, 0.35); --flow-col: #f59e0b; }
+.ec-track.is-on.phase-l2 { background: rgba(56, 189, 248, 0.32); --flow-col: #38bdf8; }
+.ec-track.is-on.phase-l3 { background: rgba(239, 68, 68, 0.35); --flow-col: #f87171; }
+
+.ec-current-flow {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -14px;
+  height: 14px;
+  border-radius: 2px;
+  background: linear-gradient(180deg, transparent 0%, var(--flow-col, #38bdf8) 100%);
+  box-shadow: 0 0 8px var(--flow-col, #38bdf8);
+  opacity: 0;
+}
+
+.ec-track.is-on .ec-current-flow {
+  opacity: 1;
+  animation: ecCurrentDown 1.25s linear infinite;
+}
+
+.ec-track:nth-child(2) .ec-current-flow { animation-delay: 0.22s; }
+.ec-track:nth-child(3) .ec-current-flow { animation-delay: 0.48s; }
+.ec-track:nth-child(4) .ec-current-flow { animation-delay: 0.14s; }
+.ec-track:nth-child(5) .ec-current-flow { animation-delay: 0.62s; }
+.ec-track:nth-child(6) .ec-current-flow { animation-delay: 0.36s; }
+
+@keyframes ecCurrentDown {
+  0%   { transform: translateY(0); }
+  100% { transform: translateY(48px); }
+}
+
+/* Подписи 6 потребителей и вводного блока под линиями тока */
+.ec-loads-grid {
+  display: grid;
+  grid-template-columns: 2.85fr 6fr;
+  gap: 8px;
+  padding: 0 8px;
+}
+
+.ec-master-caption {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 5px 6px;
+  border-radius: 6px;
+  background: rgba(15, 34, 62, 0.65);
+  border: 1px solid rgba(56, 139, 230, 0.18);
+  text-align: center;
+}
+
+.ec-master-caption strong {
+  font-size: 0.7rem;
+  font-weight: 800;
+  color: #f1f5f9;
+  line-height: 1.15;
+}
+
+.ec-master-caption small {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  font-weight: 700;
+  color: #4ade80;
+  margin-top: 2px;
+}
+
+.ec-panel.is-off .ec-master-caption small {
+  color: #f87171;
+}
+
 .ec-labels-row {
   display: grid;
   grid-template-columns: repeat(6, 1fr);
-  gap: 6px;
-  margin-top: 8px;
+  gap: 4px;
 }
 
 .ec-label-item {
@@ -944,14 +1130,18 @@ ul {
   flex-direction: column;
   align-items: center;
   gap: 2px;
-  padding: 6px 3px;
+  padding: 5px 2px;
   border-radius: 6px;
   background: rgba(15, 34, 62, 0.85);
   border: 1px solid rgba(56, 139, 230, 0.2);
   cursor: pointer;
   text-align: center;
-  transition: border-color 0.18s ease, background 0.18s ease, opacity 0.18s ease;
+  transition: border-color 0.18s ease, opacity 0.18s ease;
 }
+
+.ec-label-item.phase-l1 { --b-accent: #f59e0b; }
+.ec-label-item.phase-l2 { --b-accent: #38bdf8; }
+.ec-label-item.phase-l3 { --b-accent: #f87171; }
 
 .ec-label-item:hover,
 .ec-label-item.is-hovered {
@@ -959,16 +1149,16 @@ ul {
 }
 
 .ec-label-item:not(.is-on) {
-  opacity: 0.48;
+  opacity: 0.45;
 }
 
 .ec-label-dot {
-  width: 6px;
-  height: 6px;
+  width: 5px;
+  height: 5px;
   border-radius: 50%;
   background: var(--b-accent, #1882e6);
-  box-shadow: 0 0 8px var(--b-accent, #1882e6);
-  margin-bottom: 2px;
+  box-shadow: 0 0 6px var(--b-accent, #1882e6);
+  margin-bottom: 1px;
 }
 
 .ec-label-item:not(.is-on) .ec-label-dot {
@@ -977,7 +1167,7 @@ ul {
 }
 
 .ec-label-item strong {
-  font-size: 0.68rem;
+  font-size: 0.64rem;
   font-weight: 800;
   color: #f1f5f9;
   line-height: 1.15;
@@ -986,20 +1176,20 @@ ul {
 
 .ec-label-item small {
   font-family: 'JetBrains Mono', monospace;
-  font-size: 0.6rem;
+  font-size: 0.58rem;
   font-weight: 600;
   color: #94a3b8;
   line-height: 1.1;
 }
 
-/* Нижняя шильда щита */
+/* Нижняя строка статуса щита */
 .ec-panel-foot {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  margin-top: 12px;
-  padding-top: 10px;
+  margin-top: 10px;
+  padding-top: 9px;
   border-top: 1px solid rgba(56, 139, 230, 0.16);
 }
 
@@ -1007,7 +1197,7 @@ ul {
   display: inline-flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
   color: var(--text-secondary);
 }
@@ -1032,7 +1222,7 @@ ul {
   background: rgba(24, 130, 230, 0.18);
   border: 1px solid rgba(92, 192, 255, 0.36);
   color: #ffffff;
-  font-size: 0.75rem;
+  font-size: 0.74rem;
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
@@ -2982,18 +3172,27 @@ ul {
     padding-right: 0;
   }
 
-  .ec-panel-top {
+  .ec-busbar-top {
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .ec-wires-top,
+  .ec-out-lines,
+  .ec-din-rail {
+    display: none;
+  }
+
+  .ec-din-grid,
+  .ec-loads-grid {
     grid-template-columns: 1fr;
+    gap: 10px;
   }
 
   .ec-breakers-row,
   .ec-labels-row {
     grid-template-columns: repeat(3, 1fr);
-    gap: 8px;
-  }
-
-  .ec-din-rail {
-    display: none;
+    gap: 6px;
   }
 }
 
@@ -3148,17 +3347,31 @@ ul {
     inset 0 1px 0 #ffffff;
 }
 
-[data-theme="light"] .ec-master-btn {
-  background: #f5f8fc;
-  border-color: rgba(16, 54, 102, 0.18);
+[data-theme="light"] .ec-bus-pe {
+  background: #e9f9ef;
+  border-color: rgba(22, 163, 74, 0.38);
 }
 
-[data-theme="light"] .ec-master-meta strong {
-  color: #0b172a;
-}
-
-[data-theme="light"] .ec-master-btn.is-on .ec-master-meta small {
+[data-theme="light"] .ec-bus-pe .ec-bus-tag {
   color: #15803d;
+}
+
+[data-theme="light"] .ec-bus-n {
+  background: #eaf2ff;
+  border-color: rgba(37, 99, 235, 0.38);
+}
+
+[data-theme="light"] .ec-bus-n .ec-bus-tag {
+  color: #1d4ed8;
+}
+
+[data-theme="light"] .ec-bus-screws {
+  background: rgba(16, 54, 102, 0.08);
+}
+
+[data-theme="light"] .ec-kw-pill {
+  background: #0b172a;
+  color: #5cc0ff;
 }
 
 [data-theme="light"] .ec-din-bay {
@@ -3166,13 +3379,19 @@ ul {
   border-color: rgba(16, 54, 102, 0.14);
 }
 
+[data-theme="light"] .ec-master-caption,
 [data-theme="light"] .ec-label-item {
   background: #ffffff;
   border-color: rgba(16, 54, 102, 0.14);
 }
 
+[data-theme="light"] .ec-master-caption strong,
 [data-theme="light"] .ec-label-item strong {
   color: #0b172a;
+}
+
+[data-theme="light"] .ec-master-caption small {
+  color: #15803d;
 }
 
 [data-theme="light"] .ec-label-item small {
