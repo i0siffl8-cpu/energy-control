@@ -806,20 +806,45 @@ ul {
   line-height: 1.5;
 }
 
-/* Фирменные цветовые акценты для каждого направления */
-.spectrum-card.tone-kipia .spectrum-icon   { background: rgba(56, 162, 255, 0.14); color: #38a2ff; }
-.spectrum-card.tone-electro .spectrum-icon { background: rgba(245, 180, 30, 0.15); color: #eab308; }
-.spectrum-card.tone-weak .spectrum-icon    { background: rgba(16, 185, 129, 0.14); color: #10b981; }
-.spectrum-card.tone-vent .spectrum-icon    { background: rgba(20, 184, 166, 0.14); color: #14b8a6; }
-.spectrum-card.tone-cold .spectrum-icon    { background: rgba(14, 165, 233, 0.15); color: #0ea5e9; }
-.spectrum-card.tone-water .spectrum-icon   { background: rgba(59, 130, 246, 0.15); color: #3b82f6; }
+/* Фирменные цветовые заливки для каждого направления (по умолчанию мягко заполнены, при ховере усиливаются) */
+.spectrum-card.tone-kipia {
+  background: linear-gradient(145deg, rgba(56, 162, 255, 0.14) 0%, rgba(13, 30, 54, 0.88) 100%);
+  border-color: rgba(56, 162, 255, 0.30);
+}
+.spectrum-card.tone-electro {
+  background: linear-gradient(145deg, rgba(245, 180, 30, 0.14) 0%, rgba(13, 30, 54, 0.88) 100%);
+  border-color: rgba(245, 180, 30, 0.30);
+}
+.spectrum-card.tone-weak {
+  background: linear-gradient(145deg, rgba(16, 185, 129, 0.14) 0%, rgba(13, 30, 54, 0.88) 100%);
+  border-color: rgba(16, 185, 129, 0.30);
+}
+.spectrum-card.tone-vent {
+  background: linear-gradient(145deg, rgba(20, 184, 166, 0.14) 0%, rgba(13, 30, 54, 0.88) 100%);
+  border-color: rgba(20, 184, 166, 0.30);
+}
+.spectrum-card.tone-cold {
+  background: linear-gradient(145deg, rgba(14, 165, 233, 0.15) 0%, rgba(13, 30, 54, 0.88) 100%);
+  border-color: rgba(14, 165, 233, 0.32);
+}
+.spectrum-card.tone-water {
+  background: linear-gradient(145deg, rgba(59, 130, 246, 0.15) 0%, rgba(13, 30, 54, 0.88) 100%);
+  border-color: rgba(59, 130, 246, 0.32);
+}
 
-.spectrum-card.tone-kipia:hover   { border-color: rgba(56, 162, 255, 0.55); }
-.spectrum-card.tone-electro:hover { border-color: rgba(234, 179, 8, 0.55); }
-.spectrum-card.tone-weak:hover    { border-color: rgba(16, 185, 129, 0.55); }
-.spectrum-card.tone-vent:hover    { border-color: rgba(20, 184, 166, 0.55); }
-.spectrum-card.tone-cold:hover    { border-color: rgba(14, 165, 233, 0.55); }
-.spectrum-card.tone-water:hover   { border-color: rgba(59, 130, 246, 0.55); }
+.spectrum-card.tone-kipia .spectrum-icon   { background: rgba(56, 162, 255, 0.22); color: #5bc0ff; }
+.spectrum-card.tone-electro .spectrum-icon { background: rgba(245, 180, 30, 0.22); color: #f6c43e; }
+.spectrum-card.tone-weak .spectrum-icon    { background: rgba(16, 185, 129, 0.22); color: #34d399; }
+.spectrum-card.tone-vent .spectrum-icon    { background: rgba(20, 184, 166, 0.22); color: #2dd4bf; }
+.spectrum-card.tone-cold .spectrum-icon    { background: rgba(14, 165, 233, 0.22); color: #38bdf8; }
+.spectrum-card.tone-water .spectrum-icon   { background: rgba(59, 130, 246, 0.22); color: #60a5fa; }
+
+.spectrum-card.tone-kipia:hover   { background: linear-gradient(145deg, rgba(56, 162, 255, 0.24) 0%, rgba(16, 38, 68, 0.96) 100%); border-color: rgba(56, 162, 255, 0.72); }
+.spectrum-card.tone-electro:hover { background: linear-gradient(145deg, rgba(245, 180, 30, 0.24) 0%, rgba(16, 38, 68, 0.96) 100%); border-color: rgba(245, 180, 30, 0.72); }
+.spectrum-card.tone-weak:hover    { background: linear-gradient(145deg, rgba(16, 185, 129, 0.24) 0%, rgba(16, 38, 68, 0.96) 100%); border-color: rgba(16, 185, 129, 0.72); }
+.spectrum-card.tone-vent:hover    { background: linear-gradient(145deg, rgba(20, 184, 166, 0.24) 0%, rgba(16, 38, 68, 0.96) 100%); border-color: rgba(20, 184, 166, 0.72); }
+.spectrum-card.tone-cold:hover    { background: linear-gradient(145deg, rgba(14, 165, 233, 0.25) 0%, rgba(16, 38, 68, 0.96) 100%); border-color: rgba(14, 165, 233, 0.72); }
+.spectrum-card.tone-water:hover   { background: linear-gradient(145deg, rgba(59, 130, 246, 0.25) 0%, rgba(16, 38, 68, 0.96) 100%); border-color: rgba(59, 130, 246, 0.72); }
 
 /* Отраслевые решения под сеткой услуг */
 .spectrum-solutions {
@@ -2650,14 +2675,70 @@ ul {
 }
 
 [data-theme="light"] .spectrum-card {
-  background: #ffffff;
-  border-color: rgba(16, 54, 102, 0.12);
   box-shadow: 0 6px 20px rgba(10, 30, 60, 0.045);
 }
 
-[data-theme="light"] .spectrum-card:hover {
-  background: #ffffff;
-  box-shadow: 0 14px 32px rgba(10, 30, 60, 0.09);
+[data-theme="light"] .spectrum-card.tone-kipia {
+  background: linear-gradient(145deg, #e7f3ff 0%, #f5faff 100%);
+  border-color: rgba(56, 162, 255, 0.34);
+}
+[data-theme="light"] .spectrum-card.tone-electro {
+  background: linear-gradient(145deg, #fff6df 0%, #fffdf5 100%);
+  border-color: rgba(234, 179, 8, 0.38);
+}
+[data-theme="light"] .spectrum-card.tone-weak {
+  background: linear-gradient(145deg, #e6faf1 0%, #f5fef9 100%);
+  border-color: rgba(16, 185, 129, 0.34);
+}
+[data-theme="light"] .spectrum-card.tone-vent {
+  background: linear-gradient(145deg, #e5faf8 0%, #f4fefd 100%);
+  border-color: rgba(20, 184, 166, 0.34);
+}
+[data-theme="light"] .spectrum-card.tone-cold {
+  background: linear-gradient(145deg, #e6f5ff 0%, #f4fbff 100%);
+  border-color: rgba(14, 165, 233, 0.34);
+}
+[data-theme="light"] .spectrum-card.tone-water {
+  background: linear-gradient(145deg, #e9f0ff 0%, #f6f9ff 100%);
+  border-color: rgba(59, 130, 246, 0.34);
+}
+
+[data-theme="light"] .spectrum-card.tone-kipia .spectrum-icon   { background: rgba(24, 130, 230, 0.16); color: #0f6fd1; }
+[data-theme="light"] .spectrum-card.tone-electro .spectrum-icon { background: rgba(217, 119, 6, 0.15); color: #b45309; }
+[data-theme="light"] .spectrum-card.tone-weak .spectrum-icon    { background: rgba(5, 150, 105, 0.15); color: #047857; }
+[data-theme="light"] .spectrum-card.tone-vent .spectrum-icon    { background: rgba(13, 148, 136, 0.15); color: #0f766e; }
+[data-theme="light"] .spectrum-card.tone-cold .spectrum-icon    { background: rgba(2, 132, 199, 0.15); color: #0369a1; }
+[data-theme="light"] .spectrum-card.tone-water .spectrum-icon   { background: rgba(37, 99, 235, 0.15); color: #1d4ed8; }
+
+[data-theme="light"] .spectrum-card.tone-kipia:hover {
+  background: linear-gradient(145deg, #d7ecff 0%, #eef7ff 100%);
+  border-color: rgba(24, 130, 230, 0.72);
+  box-shadow: 0 14px 30px rgba(24, 130, 230, 0.15);
+}
+[data-theme="light"] .spectrum-card.tone-electro:hover {
+  background: linear-gradient(145deg, #ffedc2 0%, #fff9e8 100%);
+  border-color: rgba(217, 119, 6, 0.72);
+  box-shadow: 0 14px 30px rgba(217, 119, 6, 0.14);
+}
+[data-theme="light"] .spectrum-card.tone-weak:hover {
+  background: linear-gradient(145deg, #d1f5e5 0%, #ebfcf4 100%);
+  border-color: rgba(16, 185, 129, 0.72);
+  box-shadow: 0 14px 30px rgba(16, 185, 129, 0.14);
+}
+[data-theme="light"] .spectrum-card.tone-vent:hover {
+  background: linear-gradient(145deg, #cef5f0 0%, #eafcf9 100%);
+  border-color: rgba(20, 184, 166, 0.72);
+  box-shadow: 0 14px 30px rgba(20, 184, 166, 0.14);
+}
+[data-theme="light"] .spectrum-card.tone-cold:hover {
+  background: linear-gradient(145deg, #d2eeff 0%, #ebf7ff 100%);
+  border-color: rgba(14, 165, 233, 0.72);
+  box-shadow: 0 14px 30px rgba(14, 165, 233, 0.15);
+}
+[data-theme="light"] .spectrum-card.tone-water:hover {
+  background: linear-gradient(145deg, #d8e5ff 0%, #edf3ff 100%);
+  border-color: rgba(59, 130, 246, 0.72);
+  box-shadow: 0 14px 30px rgba(59, 130, 246, 0.15);
 }
 
 [data-theme="light"] .solution-strip-card {
