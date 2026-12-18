@@ -13,7 +13,6 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Montserrat:ital,wght@0,700;0,800;1,800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../styles.css?v=17" />
-  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script>try{if(localStorage.getItem('ec-theme')!=='dark')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 
   <style>
@@ -806,7 +805,7 @@
       line-height: 1.3;
     }
 
-    /* ==================== КАРТА АЛМАТЫ ==================== */
+    /* ==================== КАРТА АЛМАТЫ (ФИРМЕННАЯ ВЕКТОРНАЯ SVG) ==================== */
     .almaty-grid {
       display: grid;
       grid-template-columns: 1.35fr 0.85fr;
@@ -814,19 +813,142 @@
       align-items: stretch;
     }
     .almaty-map-shell {
+      position: relative;
       border-radius: 16px;
       overflow: hidden;
       border: 1px solid var(--border-strong);
-      background: var(--bg-card);
-      min-height: 460px;
+      background: #0a1628;
       display: flex;
       flex-direction: column;
     }
-    #almatyLeafletMap {
+    [data-theme="light"] .almaty-map-shell {
+      background: #eef4fb;
+    }
+    .almaty-svg-wrap {
+      position: relative;
       width: 100%;
       flex: 1;
       min-height: 430px;
-      z-index: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .almaty-svg {
+      width: 100%;
+      height: 100%;
+      min-height: 430px;
+      display: block;
+    }
+    .almaty-svg .road-main {
+      stroke: rgba(148, 163, 184, 0.34);
+      stroke-width: 2.2;
+      fill: none;
+    }
+    .almaty-svg .road-sub {
+      stroke: rgba(148, 163, 184, 0.16);
+      stroke-width: 1.2;
+      fill: none;
+    }
+    [data-theme="light"] .almaty-svg .road-main {
+      stroke: rgba(15, 42, 74, 0.22);
+    }
+    [data-theme="light"] .almaty-svg .road-sub {
+      stroke: rgba(15, 42, 74, 0.1);
+    }
+    .almaty-svg .river {
+      stroke: rgba(56, 189, 248, 0.35);
+      stroke-width: 2.5;
+      fill: none;
+      stroke-linecap: round;
+    }
+    .almaty-svg .road-label {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 9.5px;
+      font-weight: 600;
+      fill: rgba(148, 163, 184, 0.72);
+      letter-spacing: 0.04em;
+      pointer-events: none;
+    }
+    [data-theme="light"] .almaty-svg .road-label {
+      fill: rgba(30, 58, 95, 0.62);
+    }
+    .almaty-svg .district-label {
+      font-family: 'Manrope', sans-serif;
+      font-size: 11px;
+      font-weight: 800;
+      fill: rgba(203, 213, 225, 0.42);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      pointer-events: none;
+    }
+    [data-theme="light"] .almaty-svg .district-label {
+      fill: rgba(15, 42, 74, 0.32);
+    }
+    .almaty-svg .mountains {
+      fill: rgba(30, 58, 95, 0.45);
+      stroke: rgba(56, 189, 248, 0.22);
+      stroke-width: 1;
+    }
+    [data-theme="light"] .almaty-svg .mountains {
+      fill: rgba(148, 180, 214, 0.35);
+      stroke: rgba(14, 134, 212, 0.25);
+    }
+    .almaty-svg .map-hit {
+      cursor: pointer;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+    .almaty-svg .map-hit:hover {
+      opacity: 0.92;
+    }
+    @keyframes ecPulseRing {
+      0% { r: 6; opacity: 0.85; }
+      100% { r: 22; opacity: 0; }
+    }
+    .almaty-pulse {
+      animation: ecPulseRing 2.4s cubic-bezier(0.2, 0.8, 0.4, 1) infinite;
+      pointer-events: none;
+    }
+    .almaty-popup {
+      position: absolute;
+      left: 16px;
+      bottom: 16px;
+      z-index: 5;
+      max-width: 340px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(8, 19, 36, 0.92);
+      border: 1px solid rgba(56, 189, 248, 0.38);
+      backdrop-filter: blur(10px);
+      color: #f1f5f9;
+      box-shadow: 0 14px 34px rgba(0, 0, 0, 0.32);
+      transition: all 0.2s ease;
+    }
+    [data-theme="light"] .almaty-popup {
+      background: rgba(255, 255, 255, 0.95);
+      border-color: rgba(14, 134, 212, 0.35);
+      color: #0f172a;
+      box-shadow: 0 14px 34px rgba(15, 35, 65, 0.14);
+    }
+    .almaty-popup-tag {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--sky-accent);
+      margin-bottom: 4px;
+    }
+    .almaty-popup strong {
+      display: block;
+      font-size: 0.96rem;
+      margin-bottom: 4px;
+    }
+    .almaty-popup p {
+      margin: 0;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      opacity: 0.88;
     }
     .almaty-map-bar {
       display: flex;
@@ -836,6 +958,7 @@
       gap: 10px;
       padding: 12px 16px;
       border-top: 1px solid var(--border-subtle);
+      background: var(--bg-card);
       font-size: 0.82rem;
       color: var(--text-secondary);
     }
@@ -878,13 +1001,6 @@
     .almaty-use-card.active {
       border-color: var(--sky-accent);
       background: rgba(24, 130, 230, 0.12);
-    }
-    .ec-pin {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      border: 3px solid #ffffff;
-      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
     }
 
     @media (max-width: 1120px) {
@@ -1022,10 +1138,70 @@
 
         <div class="almaty-grid">
           <div class="almaty-map-shell">
-            <div id="almatyLeafletMap" aria-label="Интерактивная карта Алматы"></div>
+            <div class="almaty-svg-wrap">
+              <svg class="almaty-svg" id="almatySvgMap" viewBox="0 0 820 500" role="img" aria-label="Интерактивная векторная карта-схема Алматы">
+                <defs>
+                  <pattern id="ecMapGrid" width="32" height="32" patternUnits="userSpaceOnUse">
+                    <path d="M 32 0 L 0 0 0 32" fill="none" stroke="rgba(14,134,212,0.09)" stroke-width="1" />
+                  </pattern>
+                </defs>
+                <rect width="820" height="500" fill="url(#ecMapGrid)" />
+
+                <!-- Реки Большая Алматинка и Весновка (Есентай) -->
+                <path class="river" d="M 275 495 C 282 420, 295 320, 286 210 C 280 120, 270 50, 265 0" />
+                <path class="river" d="M 480 495 C 472 410, 466 310, 472 200 C 478 120, 488 55, 495 0" />
+
+                <!-- Главные магистрали Алматы (Восток — Запад) -->
+                <path class="road-sub" d="M 30 92 L 790 82" />
+                <path class="road-main" d="M 20 154 L 800 144" />
+                <path class="road-main" d="M 20 226 L 800 218" />
+                <path class="road-main" d="M 20 294 L 800 286" />
+                <path class="road-main" d="M 30 374 C 240 364, 520 358, 790 344" />
+
+                <!-- Главные магистрали Алматы (Север — Юг) -->
+                <path class="road-sub" d="M 155 20 L 145 430" />
+                <path class="road-main" d="M 248 15 L 240 435" />
+                <path class="road-main" d="M 366 15 L 362 435" />
+                <path class="road-main" d="M 498 15 L 496 440" />
+                <path class="road-main" d="M 610 15 L 616 445" />
+                <path class="road-sub" d="M 718 20 L 728 430" />
+
+                <!-- Подписи проспектов -->
+                <text class="road-label" x="42" y="148">ПР. РАЙЫМБЕКА</text>
+                <text class="road-label" x="42" y="220">УЛ. ТОЛЕ БИ</text>
+                <text class="road-label" x="42" y="288">ПР. АБАЯ</text>
+                <text class="road-label" x="42" y="366">ПР. АЛЬ-ФАРАБИ</text>
+                <text class="road-label" x="254" y="42">УЛ. САИНА</text>
+                <text class="road-label" x="372" y="42">РОЗЫБАКИЕВА</text>
+                <text class="road-label" x="504" y="42">СЕЙФУЛЛИНА</text>
+                <text class="road-label" x="618" y="42">ПР. ДОСТЫК</text>
+
+                <!-- Названия районов -->
+                <text class="district-label" x="120" y="118">АЛАТАУСКИЙ</text>
+                <text class="district-label" x="540" y="112">ЖЕТЫСУСКИЙ</text>
+                <text class="district-label" x="122" y="264">АУЭЗОВСКИЙ</text>
+                <text class="district-label" x="415" y="196">АЛМАЛИНСКИЙ</text>
+                <text class="district-label" x="355" y="336">БОСТАНДЫКСКИЙ</text>
+                <text class="district-label" x="646" y="264">МЕДЕУСКИЙ</text>
+                <text class="district-label" x="76" y="398">НАУРЫЗБАЙСКИЙ</text>
+
+                <!-- Горы Заилийского Алатау на юге -->
+                <path class="mountains" d="M 0 500 L 0 448 L 85 418 L 165 442 L 265 404 L 355 436 L 455 398 L 548 432 L 642 390 L 745 426 L 820 402 L 820 500 Z" />
+                <text class="road-label" x="320" y="482" style="letter-spacing:0.22em;">ЗАИЛИЙСКИЙ АЛАТАУ · ЮГ</text>
+
+                <!-- Динамический слой зон и маркеров -->
+                <g id="almatySvgLayer"></g>
+              </svg>
+
+              <div class="almaty-popup" id="almatyPopup">
+                <div class="almaty-popup-tag" id="almatyPopTag">Зона 1 · 30–40 минут</div>
+                <strong id="almatyPopTitle">Центр и Золотой квадрат</strong>
+                <p id="almatyPopDesc">Достык, Абая, Аль-Фараби, Алмалинский и Медеуский районы. Оперативный аварийный выезд дежурной бригады.</p>
+              </div>
+            </div>
             <div class="almaty-map-bar">
               <div class="almaty-legend" id="almatyLegend"></div>
-              <span id="almatyStatus">Нажмите на маркер, чтобы увидеть детали</span>
+              <span id="almatyStatus">Кликните по зоне или маркеру на схеме</span>
             </div>
           </div>
 
@@ -1396,7 +1572,6 @@
 
   <div class="toast" id="copyToast" role="status" aria-live="polite"></div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="../script.js?v=3"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
@@ -1802,139 +1977,143 @@
       });
       renderHeroLab();
 
-      // ==================== НОВЫЙ БЛОК: ИНТЕРАКТИВНАЯ КАРТА АЛМАТЫ ====================
-      if (window.L && document.getElementById('almatyLeafletMap')) {
-        const map = L.map('almatyLeafletMap', {
-          center: [43.2389, 76.9150],
-          zoom: 12,
-          scrollWheelZoom: false
+      // ==================== НОВЫЙ БЛОК: ФИРМЕННАЯ ВЕКТОРНАЯ КАРТА АЛМАТЫ ====================
+      const svgLayer = document.getElementById('almatySvgLayer');
+      const legendEl = document.getElementById('almatyLegend');
+      const statusEl = document.getElementById('almatyStatus');
+      const popTag = document.getElementById('almatyPopTag');
+      const popTitle = document.getElementById('almatyPopTitle');
+      const popDesc = document.getElementById('almatyPopDesc');
+
+      const setPopup = (tag, title, desc) => {
+        if (!popTag) return;
+        popTag.textContent = tag;
+        popTitle.textContent = title;
+        popDesc.textContent = desc;
+      };
+
+      const renderMapMode = (mode) => {
+        if (!svgLayer) return;
+        document.querySelectorAll('[data-mode-card]').forEach((c) => {
+          c.classList.toggle('active', c.dataset.modeCard === mode);
         });
 
-        let tileLayer = null;
-        const setMapTiles = () => {
-          const isLight = document.documentElement.getAttribute('data-theme') === 'light';
-          const tileUrl = isLight
-            ? 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'
-            : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
-          if (tileLayer) map.removeLayer(tileLayer);
-          tileLayer = L.tileLayer(tileUrl, {
-            attribution: '&copy; OpenStreetMap &copy; CARTO',
-            maxZoom: 18
-          }).addTo(map);
-        };
-        setMapTiles();
-
-        // Синхронизируем тайлы при переключении темы в шапке
-        const themeBtn = document.getElementById('themeToggle');
-        if (themeBtn) {
-          themeBtn.addEventListener('click', () => setTimeout(setMapTiles, 60));
+        if (mode === 'zones') {
+          svgLayer.innerHTML = `
+            <ellipse class="map-hit" data-z="3" cx="465" cy="242" rx="310" ry="175" fill="rgba(100,116,139,0.12)" stroke="#64748b" stroke-width="1.8" stroke-dasharray="7 6" />
+            <ellipse class="map-hit" data-z="2" cx="485" cy="245" rx="205" ry="122" fill="rgba(24,130,230,0.15)" stroke="#1882e6" stroke-width="2" />
+            <ellipse class="map-hit" data-z="1" cx="525" cy="248" rx="108" ry="68" fill="rgba(34,197,94,0.22)" stroke="#16a34a" stroke-width="2.2" />
+            <circle class="almaty-pulse" cx="525" cy="248" r="8" fill="none" stroke="#16a34a" stroke-width="2.2" />
+            <circle cx="525" cy="248" r="7" fill="#16a34a" stroke="#ffffff" stroke-width="2.5" />
+            <text x="540" y="244" fill="#16a34a" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">30–40 МИН</text>
+            <text x="315" y="168" fill="#1882e6" font-family="JetBrains Mono,monospace" font-size="11" font-weight="700">45–60 МИН</text>
+            <text x="195" y="106" fill="#64748b" font-family="JetBrains Mono,monospace" font-size="10.5" font-weight="700">60–90 МИН</text>
+          `;
+          const zoneInfo = {
+            '1': ['Зона 1 · 30–40 минут', 'Центр и Золотой квадрат', 'Достык, Абая, Аль-Фараби, Алмалинский и Медеуский районы. Оперативный аварийный выезд дежурной бригады.'],
+            '2': ['Зона 2 · 45–60 минут', 'В черте города Алматы', 'Бостандыкский, Ауэзовский, Жетысуский и Турксибский районы. Выезд на диагностику и монтаж в день обращения.'],
+            '3': ['Зона 3 · 60–90 минут', 'Окраины и пригород Алматы', 'Алатауский, Наурызбайский районы, а также Талгар, Каскелен, Отеген Батыр и промзоны.']
+          };
+          svgLayer.querySelectorAll('[data-z]').forEach((el) => {
+            el.addEventListener('click', () => {
+              const info = zoneInfo[el.dataset.z];
+              setPopup(info[0], info[1], info[2]);
+            });
+          });
+          setPopup(...zoneInfo['1']);
+          legendEl.innerHTML = `
+            <span class="almaty-dot"><i style="background:#22c55e;"></i>30–40 мин (Центр)</span>
+            <span class="almaty-dot"><i style="background:#1882e6;"></i>45–60 мин (Алматы)</span>
+            <span class="almaty-dot"><i style="background:#64748b;"></i>60–90 мин (Пригород)</span>
+          `;
+          statusEl.textContent = 'Кликните по любой зоне на схеме, чтобы увидеть детали';
         }
 
-        const layerGroup = L.layerGroup().addTo(map);
-        const legendEl = document.getElementById('almatyLegend');
-        const statusEl = document.getElementById('almatyStatus');
-
-        const makeIcon = (color) => L.divIcon({
-          className: '',
-          html: `<div class="ec-pin" style="background:${color};"></div>`,
-          iconSize: [16, 16],
-          iconAnchor: [8, 8]
-        });
-
-        const renderMapMode = (mode) => {
-          layerGroup.clearLayers();
-          document.querySelectorAll('[data-mode-card]').forEach((c) => {
-            c.classList.toggle('active', c.dataset.modeCard === mode);
-          });
-
-          if (mode === 'zones') {
-            L.circle([43.2389, 76.9250], { radius: 9500, color: '#64748b', fillColor: '#94a3b8', fillOpacity: 0.12, weight: 1.5, dashArray: '6 6' })
-              .bindPopup('<strong>Зона 3 · Пригород и окраины</strong><br>Алатауский, Наурызбайский, Талгар, Каскелен.<br>Выезд: <b>60–90 минут</b>.').addTo(layerGroup);
-            L.circle([43.2389, 76.9250], { radius: 5500, color: '#0e86d4', fillColor: '#1882e6', fillOpacity: 0.15, weight: 2 })
-              .bindPopup('<strong>Зона 2 · Город Алматы</strong><br>Бостандыкский, Ауэзовский, Жетысуский, Турксибский.<br>Выезд: <b>45–60 минут</b>.').addTo(layerGroup);
-            L.circle([43.2430, 76.9380], { radius: 2600, color: '#16a34a', fillColor: '#22c55e', fillOpacity: 0.22, weight: 2 })
-              .bindPopup('<strong>Зона 1 · Центр и Золотой квадрат</strong><br>Достык, Абая, Аль-Фараби, Алмалинский и Медеуский.<br>Аварийный выезд: <b>30–40 минут</b>.').addTo(layerGroup);
-
-            L.marker([43.2430, 76.9380], { icon: makeIcon('#16a34a') })
-              .bindPopup('<strong>Дежурная бригада Energy Control</strong><br>Оперативный выезд по Алматы').addTo(layerGroup);
-
-            map.setView([43.2389, 76.9150], 11);
-            legendEl.innerHTML = `
-              <span class="almaty-dot"><i style="background:#22c55e;"></i>30–40 мин (Центр)</span>
-              <span class="almaty-dot"><i style="background:#1882e6;"></i>45–60 мин (Алматы)</span>
-              <span class="almaty-dot"><i style="background:#64748b;"></i>60–90 мин (Пригород)</span>
-            `;
-            statusEl.textContent = 'Кликните по любой зоне, чтобы увидеть время выезда';
-          }
-
-          if (mode === 'cases') {
-            const cases = [
-              { pos: [43.2365, 76.9565], color: '#f59e0b', title: 'Ресторан на пр. Достык', desc: 'Кухонные зонты, приточка и балансировка 3 фаз (4 дня).' },
-              { pos: [43.2392, 76.8980], color: '#0e86d4', title: 'Киберклуб на пр. Абая', desc: 'Силовой щит на 80 ПК, канальный холод и серверная стойка.' },
-              { pos: [43.2180, 76.9285], color: '#8b5cf6', title: 'Гостиница в Бостандыкском районе', desc: 'Бойлерная с рециркуляцией ГВС, тихие сплиты и ОПС.' },
-              { pos: [43.2585, 76.9290], color: '#f59e0b', title: 'Кофейня и пекарня (Алмалинский)', desc: 'Переборка ВРУ, защита от перегрева клемм и вытяжка.' },
-              { pos: [43.2260, 76.8620], color: '#0e86d4', title: 'Компьютерный клуб (Ауэзовский)', desc: 'Модернизация щита, реле напряжения и сервис 24/7.' },
-              { pos: [43.2920, 76.8750], color: '#ef4444', title: 'Пищевой цех (Алатауский район)', desc: 'Холодильная камера, КИПиА и промышленная вентиляция.' },
-              { pos: [43.2120, 76.9580], color: '#8b5cf6', title: 'Мини-отель у пр. Аль-Фараби', desc: 'Ревизия VRV-системы, чистка и договор на обслуживание.' }
-            ];
-            cases.forEach((c) => {
-              L.marker(c.pos, { icon: makeIcon(c.color) })
-                .bindPopup(`<strong>${c.title}</strong><br>${c.desc}`).addTo(layerGroup);
+        if (mode === 'cases') {
+          const cases = [
+            { x: 615, y: 266, color: '#f59e0b', tag: 'Ресторан · Медеуский', title: 'Ресторан на пр. Достык', desc: 'Кухонные зонты из нержавейки, приточная вентиляция и балансировка 3 фаз под полную посадку (срок: 4 дня).' },
+            { x: 432, y: 288, color: '#0e86d4', tag: 'Киберклуб · Алмалинский', title: 'Компьютерный клуб на пр. Абая', desc: 'Силовой щит на 80 ПК с реле напряжения, канальное охлаждение зала и аккуратная серверная стойка.' },
+            { x: 492, y: 348, color: '#8b5cf6', tag: 'Гостиница · Бостандыкский', title: 'Гостиница на 35 номеров', desc: 'Обвязка бойлерной с рециркуляцией ГВС, тихие кондиционеры в номерах и модернизация ОПС.' },
+            { x: 508, y: 204, color: '#f59e0b', tag: 'Пекарня · Алмалинский', title: 'Кофейня и пекарня в центре', desc: 'Переборка старого щита ВРУ, защита от перегрева клемм и настройка вытяжки.' },
+            { x: 244, y: 274, color: '#0e86d4', tag: 'Киберклуб · Ауэзовский', title: 'Компьютерный клуб на Саина', desc: 'Модернизация силовых линий, выносные блоки холода и договор на сервис 24/7.' },
+            { x: 210, y: 124, color: '#ef4444', tag: 'Производство · Алатауский', title: 'Пищевой цех в промзоне', desc: 'Холодильная камера, шкаф автоматики КИПиА и промышленная вытяжка.' },
+            { x: 626, y: 346, color: '#8b5cf6', tag: 'Мини-отель · Аль-Фараби', title: 'Бутик-гостиница у пр. Аль-Фараби', desc: 'Сезонная ревизия VRV-системы, чистка блоков и ежемесячный технический обход.' }
+          ];
+          svgLayer.innerHTML = cases.map((c, i) => `
+            <g class="map-hit" data-case="${i}">
+              <circle cx="${c.x}" cy="${c.y}" r="15" fill="${c.color}" fill-opacity="0.2" />
+              <circle cx="${c.x}" cy="${c.y}" r="7.5" fill="${c.color}" stroke="#ffffff" stroke-width="2.5" />
+            </g>
+          `).join('');
+          svgLayer.querySelectorAll('[data-case]').forEach((el) => {
+            el.addEventListener('click', () => {
+              const c = cases[Number(el.dataset.case)];
+              setPopup(c.tag, c.title, c.desc);
             });
-            map.setView([43.2420, 76.9150], 12);
-            legendEl.innerHTML = `
-              <span class="almaty-dot"><i style="background:#f59e0b;"></i>Рестораны</span>
-              <span class="almaty-dot"><i style="background:#0e86d4;"></i>Клубы</span>
-              <span class="almaty-dot"><i style="background:#8b5cf6;"></i>Гостиницы</span>
-              <span class="almaty-dot"><i style="background:#ef4444;"></i>Производство</span>
-            `;
-            statusEl.textContent = 'Нажмите на любой маркер — откроется пример карточки кейса';
-          }
-
-          if (mode === 'service') {
-            const pts = [
-              [43.255, 76.942], [43.248, 76.918], [43.241, 76.951], [43.233, 76.932],
-              [43.229, 76.895], [43.219, 76.912], [43.222, 76.949], [43.261, 76.905],
-              [43.237, 76.872], [43.214, 76.885], [43.268, 76.935], [43.245, 76.961]
-            ];
-            pts.forEach((p, idx) => {
-              L.circleMarker(p, {
-                radius: 7,
-                color: '#ffffff',
-                weight: 2,
-                fillColor: '#16a34a',
-                fillOpacity: 0.92
-              }).bindPopup(`<strong>Объект на обслуживании #${idx + 1}</strong><br>Плановый обход + аварийный выезд по договору SLA.`).addTo(layerGroup);
-            });
-            map.setView([43.2400, 76.9200], 12);
-            legendEl.innerHTML = `
-              <span class="almaty-dot"><i style="background:#16a34a;"></i>Объект на регулярном обслуживании (демо-сетка)</span>
-            `;
-            statusEl.textContent = 'Показывает плотность присутствия бригад Energy Control в Алматы';
-          }
-        };
-
-        document.querySelectorAll('#mapModeTabs .filter-btn').forEach((btn) => {
-          btn.addEventListener('click', () => {
-            document.querySelectorAll('#mapModeTabs .filter-btn').forEach((b) => b.classList.remove('active'));
-            btn.classList.add('active');
-            renderMapMode(btn.dataset.mode);
           });
-        });
+          setPopup(cases[0].tag, cases[0].title, cases[0].desc);
+          legendEl.innerHTML = `
+            <span class="almaty-dot"><i style="background:#f59e0b;"></i>Рестораны</span>
+            <span class="almaty-dot"><i style="background:#0e86d4;"></i>Клубы</span>
+            <span class="almaty-dot"><i style="background:#8b5cf6;"></i>Гостиницы</span>
+            <span class="almaty-dot"><i style="background:#ef4444;"></i>Производство</span>
+          `;
+          statusEl.textContent = 'Кликните по цветной точке — откроется карточка объекта';
+        }
 
-        document.querySelectorAll('[data-mode-card]').forEach((card) => {
-          card.style.cursor = 'pointer';
-          card.addEventListener('click', () => {
-            const mode = card.dataset.modeCard;
-            document.querySelectorAll('#mapModeTabs .filter-btn').forEach((b) => {
-              b.classList.toggle('active', b.dataset.mode === mode);
+        if (mode === 'service') {
+          const pts = [
+            { x: 608, y: 242, area: 'пр. Достык', obj: 'Ресторан (сервис 24/7)' },
+            { x: 545, y: 218, area: 'Золотой квадрат', obj: 'Офисный центр (щиты и ОПС)' },
+            { x: 472, y: 276, area: 'пр. Абая', obj: 'Компьютерный клуб (холод + электрика)' },
+            { x: 498, y: 332, area: 'Бостандыкский', obj: 'Гостиница 40 номеров (ГВС + климат)' },
+            { x: 374, y: 292, area: 'ул. Розыбакиева', obj: 'Сетевое кафе (вытяжка и холод)' },
+            { x: 256, y: 260, area: 'ул. Саина', obj: 'Кибер-арена (обход 2 раза/мес)' },
+            { x: 618, y: 338, area: 'пр. Аль-Фараби', obj: 'Бизнес-центр (VRV и КИПиА)' },
+            { x: 356, y: 174, area: 'пр. Райымбека', obj: 'Склад с холодильной камерой' },
+            { x: 522, y: 158, area: 'пр. Сейфуллина', obj: 'Гостиница и прачечная' },
+            { x: 215, y: 342, area: 'Наурызбайский', obj: 'Производственный цех' }
+          ];
+          svgLayer.innerHTML = pts.map((p, i) => `
+            <g class="map-hit" data-srv="${i}">
+              <circle class="almaty-pulse" cx="${p.x}" cy="${p.y}" r="6" fill="none" stroke="#16a34a" stroke-width="1.8" style="animation-delay:${(i % 4) * 0.55}s" />
+              <circle cx="${p.x}" cy="${p.y}" r="6.5" fill="#16a34a" stroke="#ffffff" stroke-width="2" />
+            </g>
+          `).join('');
+          svgLayer.querySelectorAll('[data-srv]').forEach((el) => {
+            el.addEventListener('click', () => {
+              const p = pts[Number(el.dataset.srv)];
+              setPopup(`Абонент SLA · ${p.area}`, p.obj, 'Регулярный плановый осмотр, чистка узлов и приоритетный аварийный выезд по договору.');
             });
-            renderMapMode(mode);
           });
-        });
+          setPopup('Сервис 24/7 по Алматы', '10+ объектов на регулярном обслуживании', 'Показывает клиенту, что бригады Energy Control уже ежедневно работают в его районе.');
+          legendEl.innerHTML = `
+            <span class="almaty-dot"><i style="background:#16a34a;"></i>Объект на абонентском обслуживании (демо-сетка)</span>
+          `;
+          statusEl.textContent = 'Нажмите на любую зелёную точку на схеме';
+        }
+      };
 
-        renderMapMode('zones');
-      }
+      document.querySelectorAll('#mapModeTabs .filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#mapModeTabs .filter-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          renderMapMode(btn.dataset.mode);
+        });
+      });
+
+      document.querySelectorAll('[data-mode-card]').forEach((card) => {
+        card.style.cursor = 'pointer';
+        card.addEventListener('click', () => {
+          const mode = card.dataset.modeCard;
+          document.querySelectorAll('#mapModeTabs .filter-btn').forEach((b) => {
+            b.classList.toggle('active', b.dataset.mode === mode);
+          });
+          renderMapMode(mode);
+        });
+      });
+
+      renderMapMode('zones');
     });
   </script>
 </body>
