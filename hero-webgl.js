@@ -1,207 +1,95 @@
-// Тематический инженерный WebGL-фон для Hero Energy Control
-// Чистый WebGL (без внешних библиотек): плавные потоки энергии и инженерная сетка,
-// адаптируется под светлую и тёмную тему в реальном времени.
+// Живая инженерная схема распределения электроэнергии для Hero Energy Control
+// Путь тока по кабельным трассам от щита с автоматикой (ГРЩ 380V)
+// до потребителей: Сервер/ПК, Печь/Кухня, Холод/Климат, Станок/КИПиА.
 
 (() => {
   const canvas = document.getElementById('heroWebgl');
   if (!canvas) return;
 
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return;
+
   const prefersReduced = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (prefersReduced) return;
+  const heroSection = canvas.closest('.hero') || canvas.parentElement;
 
-  const gl = canvas.getContext('webgl', { alpha: false, antialias: true, powerPreference: 'low-power' })
-    || canvas.getContext('experimental-webgl', { alpha: false, antialias: true });
-  if (!gl) return;
-
-  const vertSrc = `
-    attribute vec2 a_pos;
-    varying vec2 v_uv;
-    void main() {
-      v_uv = a_pos * 0.5 + 0.5;
-      gl_Position = vec4(a_pos, 0.0, 1.0);
-    }
-  `;
-
-  const fragSrc = `
-    precision mediump float;
-    varying vec2 v_uv;
-    uniform vec2 u_res;
-    uniform float u_time;
-    uniform vec2 u_mouse;
-    uniform float u_light;
-
-    // Плавный 2D шум для инженерных силовых потоков
-    vec2 hash(vec2 p) {
-      p = vec2(dot(p, vec2(127.1, 311.7)), dot(p, vec2(269.5, 183.3)));
-      return -1.0 + 2.0 * fract(sin(p) * 43758.5453123);
-    }
-
-    float noise(vec2 p) {
-      vec2 i = floor(p);
-      vec2 f = fract(p);
-      vec2 u = f * f * (3.0 - 2.0 * f);
-      return mix(
-        mix(dot(hash(i + vec2(0.0, 0.0)), f - vec2(0.0, 0.0)),
-            dot(hash(i + vec2(1.0, 0.0)), f - vec2(1.0, 0.0)), u.x),
-        mix(dot(hash(i + vec2(0.0, 1.0)), f - vec2(0.0, 1.0)),
-            dot(hash(i + vec2(1.0, 1.0)), f - vec2(1.0, 1.0)), u.x),
-        u.y
-      );
-    }
-
-    float fbm(vec2 p) {
-      float v = 0.0;
-      float a = 0.52;
-      mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
-      for (int i = 0; i < 4; i++) {
-        v += a * noise(p);
-        p = rot * p * 1.95;
-        a *= 0.5;
-      }
-      return v;
-    }
-
-    void main() {
-      vec2 uv = gl_FragCoord.xy / u_res.xy;
-      float aspect = u_res.x / max(u_res.y, 1.0);
-      vec2 p = vec2((uv.x - 0.5) * aspect, uv.y - 0.5);
-
-      // Деликатная реакция на курсор
-      vec2 m = vec2((u_mouse.x - 0.5) * aspect, (1.0 - u_mouse.y) - 0.5);
-      float mDist = length(p - m);
-      float mouseGlow = exp(-mDist * 2.4);
-
-      float t = u_time * 0.14;
-
-      // Многослойное поле потоков (воздух + энергия + теплообмен)
-      vec2 q = vec2(
-        fbm(p * 1.6 + vec2(t * 0.6, -t * 0.25)),
-        fbm(p * 1.6 + vec2(-t * 0.35, t * 0.5) + 4.2)
-      );
-      float field = fbm(p * 1.85 + q * 1.15 + vec2(t * 0.2, 0.0) - (p - m) * mouseGlow * 0.22);
-
-      // Тонкие инженерные изогипсы (контурные линии поля)
-      float contourRaw = abs(fract(field * 6.5 + 0.5) - 0.5);
-      float contour = smoothstep(0.055, 0.0, contourRaw);
-
-      // Мягкая чертёжная сетка на фоне
-      vec2 gridCoord = gl_FragCoord.xy / 52.0;
-      vec2 gridLine = abs(fract(gridCoord - 0.5) - 0.5) / 0.032;
-      float grid = 1.0 - min(min(gridLine.x, gridLine.y), 1.0);
-
-      // Узлы пересечений сетки с мягким импульсом
-      vec2 cellId = floor(gridCoord + 0.5);
-      float nodePulse = 0.5 + 0.5 * sin(u_time * 1.2 + dot(cellId, vec2(1.7, 2.3)));
-      vec2 nodeDist = abs(fract(gridCoord + 0.5) - 0.5);
-      float nodeDot = smoothstep(0.065, 0.0, length(nodeDist)) * nodePulse;
-
-      // Смещение визуального акцента правее, чтобы слева текст читался максимально чисто
-      float rightFocus = smoothstep(-0.35, 0.95, p.x);
-      float waveGlow = smoothstep(-0.2, 0.65, field) * (0.45 + 0.55 * rightFocus);
-
-      // --- СВЕТЛАЯ ТЕМА (чистый инженерный премиум) ---
-      vec3 lightBg1 = vec3(0.961, 0.976, 0.992); // #f5f9fd
-      vec3 lightBg2 = vec3(0.910, 0.949, 0.988); // #e8f2fc
-      vec3 lightWave = vec3(0.765, 0.875, 0.985);
-      vec3 lightLine = vec3(0.094, 0.490, 0.890); // #187de3
-      vec3 lightCyan = vec3(0.160, 0.670, 0.860);
-
-      vec3 colLight = mix(lightBg1, lightBg2, smoothstep(0.0, 1.0, uv.x * 0.7 + (1.0 - uv.y) * 0.3));
-      colLight = mix(colLight, lightWave, waveGlow * 0.55);
-      colLight = mix(colLight, lightLine, contour * (0.14 + 0.14 * rightFocus + 0.12 * mouseGlow));
-      colLight = mix(colLight, lightLine, grid * 0.055);
-      colLight = mix(colLight, lightCyan, nodeDot * (0.12 + 0.18 * rightFocus + 0.15 * mouseGlow));
-      colLight += vec3(0.04, 0.12, 0.22) * mouseGlow * 0.10;
-
-      // --- ТЁМНАЯ ТЕМА (глубокий тёмно-синий инжиниринг) ---
-      vec3 darkBg1 = vec3(0.024, 0.055, 0.102);  // #060e1a
-      vec3 darkBg2 = vec3(0.047, 0.114, 0.212);  // #0c1d36
-      vec3 darkWave = vec3(0.075, 0.235, 0.440);
-      vec3 darkLine = vec3(0.280, 0.690, 0.990);
-      vec3 darkCyan = vec3(0.320, 0.850, 0.960);
-
-      vec3 colDark = mix(darkBg1, darkBg2, smoothstep(0.0, 1.0, uv.x * 0.75 + (1.0 - uv.y) * 0.25));
-      colDark = mix(colDark, darkWave, waveGlow * 0.62);
-      colDark = mix(colDark, darkLine, contour * (0.22 + 0.22 * rightFocus + 0.16 * mouseGlow));
-      colDark = mix(colDark, darkLine, grid * 0.065);
-      colDark = mix(colDark, darkCyan, nodeDot * (0.18 + 0.25 * rightFocus + 0.22 * mouseGlow));
-      colDark += vec3(0.08, 0.24, 0.44) * mouseGlow * 0.24;
-
-      vec3 col = mix(colDark, colLight, u_light);
-
-      // Мягкое затухание внизу, чтобы фон бесшовно переходил в следующую секцию
-      float bottomFade = smoothstep(0.0, 0.18, uv.y);
-      vec3 pageBg = mix(vec3(0.024, 0.055, 0.102), vec3(0.957, 0.969, 0.984), u_light);
-      col = mix(pageBg, col, bottomFade);
-
-      gl_FragColor = vec4(col, 1.0);
-    }
-  `;
-
-  const compile = (type, src) => {
-    const sh = gl.createShader(type);
-    gl.shaderSource(sh, src);
-    gl.compileShader(sh);
-    if (!gl.getShaderParameter(sh, gl.COMPILE_STATUS)) {
-      gl.deleteShader(sh);
-      return null;
-    }
-    return sh;
-  };
-
-  const vs = compile(gl.VERTEX_SHADER, vertSrc);
-  const fs = compile(gl.FRAGMENT_SHADER, fragSrc);
-  if (!vs || !fs) return;
-
-  const prog = gl.createProgram();
-  gl.attachShader(prog, vs);
-  gl.attachShader(prog, fs);
-  gl.linkProgram(prog);
-  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
-
-  gl.useProgram(prog);
-
-  const buf = gl.createBuffer();
-  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
-  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
-
-  const aPos = gl.getAttribLocation(prog, 'a_pos');
-  gl.enableVertexAttribArray(aPos);
-  gl.vertexAttribPointer(aPos, 2, gl.FLOAT, false, 0, 0);
-
-  const uRes = gl.getUniformLocation(prog, 'u_res');
-  const uTime = gl.getUniformLocation(prog, 'u_time');
-  const uMouse = gl.getUniformLocation(prog, 'u_mouse');
-  const uLight = gl.getUniformLocation(prog, 'u_light');
-
-  let mouseX = 0.72;
-  let mouseY = 0.42;
-  let targetX = 0.72;
-  let targetY = 0.42;
-  let lightMix = document.documentElement.getAttribute('data-theme') === 'light' ? 1.0 : 0.0;
+  let width = 0;
+  let height = 0;
+  let dpr = 1;
   let isVisible = true;
+  let mouse = { x: -9999, y: -9999, active: false };
+  let hoveredBranch = -1;
+
+  // 4 конечных потребителя с фирменными цветами и типом иконки
+  const TARGETS = [
+    {
+      id: 'pc',
+      label: 'ПК И СЕРВЕР',
+      sub: 'L1 · ИБП 220V',
+      colorLight: '#1882e6',
+      colorDark: '#38bdf8',
+      ry: 0.19,
+      rx: 0.90
+    },
+    {
+      id: 'oven',
+      label: 'ПЕЧЬ И КУХНЯ',
+      sub: 'L2 · 380V 18 кВт',
+      colorLight: '#d97706',
+      colorDark: '#f59e0b',
+      ry: 0.41,
+      rx: 0.92
+    },
+    {
+      id: 'cold',
+      label: 'ХОЛОД И КЛИМАТ',
+      sub: 'L3 · Чиллер / Камера',
+      colorLight: '#0284c7',
+      colorDark: '#22d3ee',
+      ry: 0.63,
+      rx: 0.90
+    },
+    {
+      id: 'cnc',
+      label: 'СТАНОК / КИПиА',
+      sub: '3Ф · Автоматика',
+      colorLight: '#0d9488',
+      colorDark: '#2dd4bf',
+      ry: 0.84,
+      rx: 0.88
+    }
+  ];
+
+  // Бегущие импульсы тока по каждой ветке
+  const pulses = [];
+  TARGETS.forEach((_, idx) => {
+    pulses.push({ branch: idx, t: idx * 0.24, speed: 0.22 + idx * 0.015, boost: false });
+    pulses.push({ branch: idx, t: (idx * 0.24 + 0.5) % 1, speed: 0.22 + idx * 0.015, boost: false });
+  });
 
   const resize = () => {
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.6);
+    dpr = Math.min(window.devicePixelRatio || 1, 2);
     const rect = canvas.getBoundingClientRect();
-    const w = Math.max(1, Math.floor(rect.width * dpr));
-    const h = Math.max(1, Math.floor(rect.height * dpr));
-    if (canvas.width !== w || canvas.height !== h) {
-      canvas.width = w;
-      canvas.height = h;
-      gl.viewport(0, 0, w, h);
-    }
+    width = Math.max(1, rect.width);
+    height = Math.max(1, rect.height);
+    canvas.width = Math.floor(width * dpr);
+    canvas.height = Math.floor(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   };
 
   window.addEventListener('resize', resize, { passive: true });
   resize();
 
-  const heroSection = canvas.closest('.hero') || canvas.parentElement;
   if (heroSection) {
     heroSection.addEventListener('mousemove', (e) => {
       const rect = heroSection.getBoundingClientRect();
-      targetX = (e.clientX - rect.left) / Math.max(rect.width, 1);
-      targetY = (e.clientY - rect.top) / Math.max(rect.height, 1);
+      mouse.x = e.clientX - rect.left;
+      mouse.y = e.clientY - rect.top;
+      mouse.active = true;
+    }, { passive: true });
+
+    heroSection.addEventListener('mouseleave', () => {
+      mouse.active = false;
+      hoveredBranch = -1;
     }, { passive: true });
 
     if ('IntersectionObserver' in window) {
@@ -212,24 +100,434 @@
     }
   }
 
-  canvas.classList.add('ready');
+  // Построение ортогональной (CAD) ломаной линии от выхода щита к узлу потребителя
+  const buildGeometry = () => {
+    const compact = width < 1020;
+    // Щит автоматики расположен в правой части экрана, не перекрывая текст слева
+    const panelW = compact ? 104 : 126;
+    const panelH = compact ? 156 : 196;
+    const panelX = compact ? width * 0.54 : Math.max(width * 0.57, width - 560);
+    const panelY = height * 0.48 - panelH * 0.5;
 
-  const start = performance.now();
-  const render = (now) => {
-    requestAnimationFrame(render);
-    if (!isVisible || document.hidden) return;
+    // Вводная магистраль к щиту сверху/справа
+    const feederPts = [
+      { x: panelX + panelW * 0.5, y: 0 },
+      { x: panelX + panelW * 0.5, y: panelY }
+    ];
 
-    const targetLight = document.documentElement.getAttribute('data-theme') === 'light' ? 1.0 : 0.0;
-    lightMix += (targetLight - lightMix) * 0.08;
-    mouseX += (targetX - mouseX) * 0.045;
-    mouseY += (targetY - mouseY) * 0.045;
+    const branches = TARGETS.map((target, i) => {
+      const startX = panelX + panelW;
+      const startY = panelY + panelH * (0.22 + i * 0.186);
 
-    gl.uniform2f(uRes, canvas.width, canvas.height);
-    gl.uniform1f(uTime, (now - start) * 0.001);
-    gl.uniform2f(uMouse, mouseX, mouseY);
-    gl.uniform1f(uLight, lightMix);
-    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+      const endX = compact ? width - 38 : Math.min(width - 148, panelX + panelW + 255 + (i % 2 === 1 ? 26 : 0));
+      const endY = height * (0.16 + i * 0.215);
+
+      // Промежуточные колена кабельной трассы (ортогональные, с разнесёнными вертикалями, чтобы кабели не слипались)
+      const elbow1X = startX + 34 + (i === 1 || i === 2 ? 24 : 0) + (i === 3 ? 12 : 0);
+      const elbow2X = elbow1X + 46 + (i === 0 ? 18 : i === 3 ? 8 : 28);
+
+      const pts = [
+        { x: startX, y: startY },
+        { x: elbow1X, y: startY },
+        { x: elbow1X, y: endY },
+        { x: endX, y: endY }
+      ];
+
+      // Вычисляем общую длину и сегменты для равномерного движения импульса тока
+      let totalLen = 0;
+      const segs = [];
+      for (let s = 0; s < pts.length - 1; s++) {
+        const dx = pts[s + 1].x - pts[s].x;
+        const dy = pts[s + 1].y - pts[s].y;
+        const len = Math.hypot(dx, dy);
+        segs.push({ x1: pts[s].x, y1: pts[s].y, x2: pts[s + 1].x, y2: pts[s + 1].y, len, acc: totalLen });
+        totalLen += len;
+      }
+
+      return { target, pts, segs, totalLen, startX, startY, endX, endY, elbow1X, elbow2X };
+    });
+
+    return { compact, panelX, panelY, panelW, panelH, feederPts, branches };
   };
 
-  requestAnimationFrame(render);
+  // Точка на кабеле по параметру t ∈ [0..1]
+  const pointOnBranch = (branch, t) => {
+    const dist = Math.max(0, Math.min(1, t)) * branch.totalLen;
+    for (let i = 0; i < branch.segs.length; i++) {
+      const seg = branch.segs[i];
+      if (dist <= seg.acc + seg.len || i === branch.segs.length - 1) {
+        const local = seg.len > 0 ? (dist - seg.acc) / seg.len : 0;
+        return {
+          x: seg.x1 + (seg.x2 - seg.x1) * local,
+          y: seg.y1 + (seg.y2 - seg.y1) * local
+        };
+      }
+    }
+    return branch.pts[0];
+  };
+
+  // Скруглённый прямоугольник
+  const roundRect = (x, y, w, h, r) => {
+    ctx.beginPath();
+    ctx.moveTo(x + r, y);
+    ctx.arcTo(x + w, y, x + w, y + h, r);
+    ctx.arcTo(x + w, y + h, x, y + h, r);
+    ctx.arcTo(x, y + h, x, y, r);
+    ctx.arcTo(x, y, x + w, y, r);
+    ctx.closePath();
+  };
+
+  // Рисование аккуратных инженерных иконок для 4 потребителей
+  const drawTargetIcon = (type, cx, cy, color) => {
+    ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 1.75;
+    ctx.lineCap = 'round';
+    ctx.lineJoin = 'round';
+
+    if (type === 'pc') {
+      // Монитор / серверный узел
+      roundRect(cx - 10, cy - 8, 20, 13, 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - 4, cy + 9);
+      ctx.lineTo(cx + 4, cy + 9);
+      ctx.moveTo(cx, cy + 5);
+      ctx.lineTo(cx, cy + 9);
+      ctx.stroke();
+    } else if (type === 'oven') {
+      // Профессиональная печь / конвектомат
+      roundRect(cx - 9, cy - 9, 18, 18, 2.5);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - 9, cy - 3);
+      ctx.lineTo(cx + 9, cy - 3);
+      ctx.stroke();
+      roundRect(cx - 5.5, cy + 0.5, 11, 5.5, 1.2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx - 4.5, cy - 6, 1.1, 0, Math.PI * 2);
+      ctx.arc(cx, cy - 6, 1.1, 0, Math.PI * 2);
+      ctx.arc(cx + 4.5, cy - 6, 1.1, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (type === 'cold') {
+      // Снежинка / холодильная машина
+      for (let a = 0; a < 3; a++) {
+        const ang = (a * Math.PI) / 3;
+        const dx = Math.cos(ang) * 9;
+        const dy = Math.sin(ang) * 9;
+        ctx.beginPath();
+        ctx.moveTo(cx - dx, cy - dy);
+        ctx.lineTo(cx + dx, cy + dy);
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.arc(cx, cy, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (type === 'cnc') {
+      // Станок / промышленная автоматика (шестерня)
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4.2, 0, Math.PI * 2);
+      ctx.stroke();
+      for (let a = 0; a < 8; a++) {
+        const ang = (a * Math.PI) / 4;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ang) * 6.2, cy + Math.sin(ang) * 6.2);
+        ctx.lineTo(cx + Math.cos(ang) * 9.2, cy + Math.sin(ang) * 9.2);
+        ctx.stroke();
+      }
+    }
+    ctx.restore();
+  };
+
+  // Рисование кабеля со скруглёнными углами 90°
+  const strokeRoundedPath = (pts, radius) => {
+    ctx.beginPath();
+    ctx.moveTo(pts[0].x, pts[0].y);
+    for (let i = 1; i < pts.length - 1; i++) {
+      ctx.arcTo(pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y, radius);
+    }
+    ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+    ctx.stroke();
+  };
+
+  canvas.classList.add('ready');
+
+  let lastNow = performance.now();
+
+  const draw = (now) => {
+    requestAnimationFrame(draw);
+    if (!isVisible || document.hidden) {
+      lastNow = now;
+      return;
+    }
+
+    const dt = Math.min(0.05, (now - lastNow) / 1000);
+    lastNow = now;
+    const tSec = now * 0.001;
+
+    const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+    const geo = buildGeometry();
+
+    // Проверка наведения курсора на конечные узлы
+    let nextHover = -1;
+    if (mouse.active && !geo.compact) {
+      geo.branches.forEach((br, idx) => {
+        if (Math.hypot(mouse.x - br.endX, mouse.y - br.endY) < 62) {
+          nextHover = idx;
+        }
+      });
+    }
+    if (nextHover !== -1 && nextHover !== hoveredBranch) {
+      // Пускаем дополнительный быстрый импульс при наведении на прибор
+      pulses.push({ branch: nextHover, t: 0, speed: 0.55, boost: true });
+    }
+    hoveredBranch = nextHover;
+
+    // 1. Фон Hero + деликатная инженерная сетка
+    ctx.clearRect(0, 0, width, height);
+    const bgGrad = ctx.createLinearGradient(0, 0, width, height);
+    if (isLight) {
+      bgGrad.addColorStop(0, '#f6f9fd');
+      bgGrad.addColorStop(0.55, '#eff5fc');
+      bgGrad.addColorStop(1, '#e8f1fb');
+    } else {
+      bgGrad.addColorStop(0, '#060e1a');
+      bgGrad.addColorStop(0.6, '#09172b');
+      bgGrad.addColorStop(1, '#0b1d36');
+    }
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, width, height);
+
+    // Тонкая чертёжная сетка (шаг 44px)
+    const step = 44;
+    ctx.strokeStyle = isLight ? 'rgba(24, 110, 200, 0.055)' : 'rgba(56, 152, 245, 0.06)';
+    ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let x = 0; x < width; x += step) {
+      ctx.moveTo(x + 0.5, 0);
+      ctx.lineTo(x + 0.5, height);
+    }
+    for (let y = 0; y < height; y += step) {
+      ctx.moveTo(0, y + 0.5);
+      ctx.lineTo(width, y + 0.5);
+    }
+    ctx.stroke();
+
+    // На мобильных / планшетах делаем схему очень деликатной фоновой подложкой
+    ctx.save();
+    if (geo.compact) {
+      ctx.globalAlpha = isLight ? 0.22 : 0.26;
+    }
+
+    // 2. Вводная силовая линия сверху в щит автоматики
+    ctx.strokeStyle = isLight ? 'rgba(15, 111, 209, 0.26)' : 'rgba(92, 192, 255, 0.28)';
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    ctx.moveTo(geo.feederPts[0].x, geo.feederPts[0].y);
+    ctx.lineTo(geo.feederPts[1].x, geo.feederPts[1].y);
+    ctx.stroke();
+
+    // Импульс по вводной линии в щит
+    if (!prefersReduced) {
+      const ft = (tSec * 0.42) % 1;
+      const fy = geo.feederPts[0].y + (geo.feederPts[1].y - geo.feederPts[0].y) * ft;
+      const fx = geo.feederPts[0].x;
+      const fGrad = ctx.createLinearGradient(fx, fy - 28, fx, fy + 6);
+      fGrad.addColorStop(0, 'rgba(24, 130, 230, 0)');
+      fGrad.addColorStop(1, isLight ? '#1882e6' : '#5cc0ff');
+      ctx.strokeStyle = fGrad;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.moveTo(fx, Math.max(0, fy - 28));
+      ctx.lineTo(fx, fy);
+      ctx.stroke();
+    }
+
+    // 3. Кабельные трассы от щита до каждого прибора
+    geo.branches.forEach((br, idx) => {
+      const isHot = hoveredBranch === idx;
+      const accent = isLight ? br.target.colorLight : br.target.colorDark;
+
+      // Основной контур кабеля
+      ctx.strokeStyle = isHot
+        ? accent
+        : isLight
+          ? 'rgba(22, 68, 122, 0.19)'
+          : 'rgba(92, 192, 255, 0.22)';
+      ctx.lineWidth = isHot ? 2.4 : 1.75;
+      strokeRoundedPath(br.pts, 12);
+
+      // Клеммные точки на поворотах и выходе из щита
+      ctx.fillStyle = isHot ? accent : (isLight ? 'rgba(24, 130, 230, 0.45)' : 'rgba(92, 192, 255, 0.5)');
+      ctx.beginPath();
+      ctx.arc(br.startX, br.startY, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // 4. Бегущие импульсы тока по кабелям
+    if (!prefersReduced) {
+      for (let i = pulses.length - 1; i >= 0; i--) {
+        const p = pulses[i];
+        p.t += p.speed * dt;
+        if (p.t > 1) {
+          if (p.boost) {
+            pulses.splice(i, 1);
+            continue;
+          }
+          p.t -= 1;
+        }
+
+        const br = geo.branches[p.branch];
+        if (!br) continue;
+        const accent = isLight ? br.target.colorLight : br.target.colorDark;
+
+        // Хвост импульса (6 точек вдоль кабеля)
+        const tailLen = p.boost ? 0.14 : 0.095;
+        ctx.save();
+        ctx.lineCap = 'round';
+        for (let stepIdx = 0; stepIdx < 8; stepIdx++) {
+          const tA = Math.max(0, p.t - tailLen * (stepIdx / 8));
+          const tB = Math.max(0, p.t - tailLen * ((stepIdx + 1) / 8));
+          const ptA = pointOnBranch(br, tA);
+          const ptB = pointOnBranch(br, tB);
+          ctx.strokeStyle = accent;
+          ctx.globalAlpha = (1 - stepIdx / 8) * (geo.compact ? 0.28 : (p.boost ? 0.95 : 0.78));
+          ctx.lineWidth = p.boost ? 3.4 : 2.6;
+          ctx.beginPath();
+          ctx.moveTo(ptA.x, ptA.y);
+          ctx.lineTo(ptB.x, ptB.y);
+          ctx.stroke();
+        }
+
+        // Светящаяся «головка» заряда
+        const head = pointOnBranch(br, p.t);
+        const glow = ctx.createRadialGradient(head.x, head.y, 0, head.x, head.y, p.boost ? 14 : 10);
+        glow.addColorStop(0, accent);
+        glow.addColorStop(1, 'rgba(24, 130, 230, 0)');
+        ctx.globalAlpha = geo.compact ? 0.25 : 0.8;
+        ctx.fillStyle = glow;
+        ctx.beginPath();
+        ctx.arc(head.x, head.y, p.boost ? 14 : 10, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.globalAlpha = geo.compact ? 0.35 : 1;
+        ctx.fillStyle = '#ffffff';
+        ctx.beginPath();
+        ctx.arc(head.x, head.y, 2.3, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+    }
+
+    // 5. Щит автоматики (ГРЩ / АВР)
+    const { panelX, panelY, panelW, panelH } = geo;
+    ctx.save();
+    roundRect(panelX, panelY, panelW, panelH, 12);
+    ctx.fillStyle = isLight ? 'rgba(255, 255, 255, 0.92)' : 'rgba(11, 28, 52, 0.9)';
+    ctx.fill();
+    ctx.lineWidth = 1.5;
+    ctx.strokeStyle = isLight ? 'rgba(24, 130, 230, 0.34)' : 'rgba(92, 192, 255, 0.42)';
+    ctx.stroke();
+
+    // Шапка щита
+    ctx.fillStyle = isLight ? '#0b172a' : '#f1f5f9';
+    ctx.font = '700 10px "JetBrains Mono", monospace';
+    ctx.fillText('ГРЩ · 380V', panelX + 14, panelY + 23);
+
+    // Зелёный индикатор «Питание в норме»
+    const ledPulse = 0.65 + 0.35 * Math.sin(tSec * 2.6);
+    ctx.fillStyle = `rgba(34, 181, 88, ${ledPulse})`;
+    ctx.beginPath();
+    ctx.arc(panelX + panelW - 16, panelY + 19, 3.6, 0, Math.PI * 2);
+    ctx.fill();
+
+    // 4 DIN-модуля автоматических выключателей внутри щита
+    for (let m = 0; m < 4; m++) {
+      const my = panelY + panelH * (0.22 + m * 0.186) - 11;
+      const mx = panelX + 14;
+      const mw = panelW - 28;
+      const mh = 22;
+      const accent = isLight ? TARGETS[m].colorLight : TARGETS[m].colorDark;
+      const isHot = hoveredBranch === m;
+
+      roundRect(mx, my, mw, mh, 5);
+      ctx.fillStyle = isLight ? '#f2f7fd' : 'rgba(19, 43, 77, 0.9)';
+      ctx.fill();
+      ctx.strokeStyle = isHot ? accent : (isLight ? 'rgba(16, 54, 102, 0.15)' : 'rgba(92, 192, 255, 0.22)');
+      ctx.lineWidth = isHot ? 1.5 : 1;
+      ctx.stroke();
+
+      // Тумблер автомата (в положении ON)
+      roundRect(mx + 6, my + 5, 14, 12, 2.5);
+      ctx.fillStyle = accent;
+      ctx.fill();
+
+      // Маркировка линии (QF1..QF4)
+      ctx.fillStyle = isLight ? '#48607a' : '#9bb2ce';
+      ctx.font = '600 9.5px "JetBrains Mono", monospace';
+      ctx.fillText(`QF${m + 1} · ON`, mx + 26, my + 14);
+    }
+
+    // Нижняя подпись щита
+    ctx.fillStyle = isLight ? '#647b96' : '#7b95b5';
+    ctx.font = '600 9px "JetBrains Mono", monospace';
+    ctx.fillText('АВТОМАТИКА · ГОСТ', panelX + 14, panelY + panelH - 10);
+    ctx.restore();
+
+    // 6. Конечные узлы-потребители (ПК, Печь, Холод, Станок)
+    geo.branches.forEach((br, idx) => {
+      const isHot = hoveredBranch === idx;
+      const accent = isLight ? br.target.colorLight : br.target.colorDark;
+      const r = 21;
+
+      ctx.save();
+      // Внешнее кольцо при наведении
+      if (isHot) {
+        ctx.strokeStyle = accent;
+        ctx.globalAlpha = 0.28;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(br.endX, br.endY, r + 4, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+
+      // Круглая база узла
+      ctx.beginPath();
+      ctx.arc(br.endX, br.endY, r, 0, Math.PI * 2);
+      ctx.fillStyle = isLight ? '#ffffff' : '#0d203b';
+      ctx.fill();
+      ctx.lineWidth = isHot ? 2 : 1.5;
+      ctx.strokeStyle = isHot ? accent : (isLight ? 'rgba(16, 54, 102, 0.2)' : 'rgba(92, 192, 255, 0.34)');
+      ctx.stroke();
+
+      // Векторная иконка прибора
+      drawTargetIcon(br.target.id, br.endX, br.endY, accent);
+
+      // Подписи справа от узла (только на десктопе, где достаточно места)
+      if (!geo.compact) {
+        ctx.fillStyle = isLight ? '#0b172a' : '#f1f5f9';
+        ctx.font = '700 10.5px "Manrope", sans-serif';
+        ctx.fillText(br.target.label, br.endX + r + 11, br.endY - 2);
+
+        ctx.fillStyle = isLight ? '#5c728c' : '#8aa5c4';
+        ctx.font = '600 9.5px "JetBrains Mono", monospace';
+        ctx.fillText(br.target.sub, br.endX + r + 11, br.endY + 12);
+      }
+      ctx.restore();
+    });
+
+    ctx.restore();
+
+    // Мягкий градиент снизу, чтобы фон плавно переходил в следующую секцию
+    const fade = ctx.createLinearGradient(0, height - 64, 0, height);
+    fade.addColorStop(0, isLight ? 'rgba(244, 247, 251, 0)' : 'rgba(6, 14, 26, 0)');
+    fade.addColorStop(1, isLight ? 'rgba(244, 247, 251, 0.96)' : 'rgba(6, 14, 26, 0.96)');
+    ctx.fillStyle = fade;
+    ctx.fillRect(0, height - 64, width, 64);
+  };
+
+  requestAnimationFrame(draw);
 })();
