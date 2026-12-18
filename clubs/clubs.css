@@ -418,7 +418,59 @@
   }
 }
 
-/* Светлая тема для спецстраницы /clubs/ (Hero остаётся контрастным тёмным баннером) */
+/* Светлая тема для спецстраницы /clubs/ — мягкий светлый Hero без «чёрной дыры» */
+[data-theme="light"] .club-hero {
+  border-bottom-color: rgba(16, 54, 102, 0.14);
+}
+
+[data-theme="light"] .club-hero-bg img {
+  filter: brightness(0.98) saturate(0.95);
+}
+
+[data-theme="light"] .club-hero-bg::after {
+  background:
+    linear-gradient(90deg, rgba(244, 247, 251, 0.97) 0%, rgba(244, 247, 251, 0.91) 42%, rgba(244, 247, 251, 0.36) 76%, rgba(244, 247, 251, 0.22) 100%),
+    linear-gradient(180deg, rgba(244, 247, 251, 0.55) 0%, rgba(244, 247, 251, 0.08) 38%, rgba(244, 247, 251, 0.98) 100%);
+}
+
+[data-theme="light"] .club-kicker {
+  color: #0f62bd;
+}
+
+[data-theme="light"] .kicker-dot {
+  background: #0f62bd;
+}
+
+[data-theme="light"] .club-hero-copy h1 {
+  color: #09182e;
+}
+
+[data-theme="light"] .club-hero-copy h1 span {
+  color: #106fd0;
+}
+
+[data-theme="light"] .club-hero-lead {
+  color: #253850;
+}
+
+[data-theme="light"] .club-ghost-link {
+  color: #10325c;
+  border-bottom-color: rgba(16, 111, 208, 0.45);
+}
+
+[data-theme="light"] .club-ghost-link:hover {
+  color: #09182e;
+  border-bottom-color: #09182e;
+}
+
+[data-theme="light"] .club-hero-proof {
+  border-top-color: rgba(16, 54, 102, 0.16);
+}
+
+[data-theme="light"] .proof-pill {
+  color: #0f2440;
+}
+
 [data-theme="light"] .back-home-link {
   background: #e6f1fc;
   color: #0f62bd;

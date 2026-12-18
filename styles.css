@@ -1083,25 +1083,26 @@ ul {
   line-height: 1.48;
 }
 
-/* --- Подвал секции: Коралловая плашка регламента/гарантии + CTA --- */
+/* --- Подвал секции: спокойная акцентная плашка регламента/гарантии --- */
 .section-footer-bar {
   margin-top: 22px;
   border-radius: var(--radius-md);
-  background: linear-gradient(90deg, var(--coral-start) 0%, var(--coral-end) 100%);
-  padding: 20px 26px;
+  background: rgba(200, 62, 75, 0.13);
+  border: 1px solid rgba(224, 83, 96, 0.32);
+  border-left: 4px solid #e05360;
+  padding: 18px 24px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 24px;
-  box-shadow: 0 12px 28px rgba(173, 47, 59, 0.22);
+  gap: 20px;
 }
 
 .section-footer-text {
   display: flex;
   align-items: flex-start;
   gap: 14px;
-  color: #ffffff;
-  font-size: 0.95rem;
+  color: #f3d8db;
+  font-size: 0.94rem;
   font-weight: 500;
   line-height: 1.55;
 }
@@ -1109,27 +1110,11 @@ ul {
 .section-footer-text svg {
   flex-shrink: 0;
   margin-top: 3px;
-  opacity: 0.92;
+  color: #f0717e;
 }
 
 .section-footer-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 8px;
-  padding: 11px 18px;
-  border-radius: var(--radius-sm);
-  background: #ffffff;
-  color: #10243e;
-  font-size: 0.9rem;
-  font-weight: 800;
-  white-space: nowrap;
-  flex-shrink: 0;
-  transition: transform 0.2s ease, background 0.2s ease;
-}
-
-.section-footer-btn:hover {
-  background: #eaf4ff;
-  transform: translateY(-2px);
+  display: none;
 }
 
 /* --- 02. Сервис и электромонтаж (10 информативных фото-карточек) --- */
@@ -2261,4 +2246,18 @@ ul {
 [data-theme="light"] .bg-deco {
   opacity: 0.05;
   filter: invert(1);
+}
+
+[data-theme="light"] .section-footer-bar {
+  background: #fdf4f5;
+  border-color: rgba(209, 75, 87, 0.24);
+  border-left-color: #d14b57;
+}
+
+[data-theme="light"] .section-footer-text {
+  color: #362226;
+}
+
+[data-theme="light"] .section-footer-text svg {
+  color: #c83e4b;
 }
