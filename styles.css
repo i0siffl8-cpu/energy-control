@@ -1520,20 +1520,20 @@ ul {
 .spectrum-card.tone-cold:hover    { background: linear-gradient(145deg, rgba(14, 165, 233, 0.25) 0%, rgba(16, 38, 68, 0.96) 100%); border-color: rgba(14, 165, 233, 0.72); }
 .spectrum-card.tone-water:hover   { background: linear-gradient(145deg, rgba(59, 130, 246, 0.25) 0%, rgba(16, 38, 68, 0.96) 100%); border-color: rgba(59, 130, 246, 0.72); }
 
-/* Отраслевые решения под сеткой услуг (визуальные карточки с фото-превью) */
+/* Отраслевые решения под сеткой услуг (3 визуальные карточки с фото-превью) */
 .spectrum-solutions {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  gap: 18px;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
 }
 
 .solution-feature-card {
-  display: grid;
-  grid-template-columns: 205px 1fr;
+  display: flex;
+  flex-direction: column;
   border-radius: var(--radius-md);
   overflow: hidden;
   background: var(--bg-card);
-  border: 1px solid rgba(56, 139, 230, 0.28);
+  border: 1px solid rgba(56, 139, 230, 0.26);
   transition: transform 0.22s ease, border-color 0.22s ease, box-shadow 0.22s ease;
 }
 
@@ -1547,7 +1547,7 @@ ul {
   position: relative;
   overflow: hidden;
   background: #081526;
-  min-height: 158px;
+  height: 168px;
 }
 
 .solution-feature-media img {

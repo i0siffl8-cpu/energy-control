@@ -17,7 +17,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Montserrat:ital,wght@0,700;0,800;1,800&display=swap" rel="stylesheet" />
 
-  <link rel="stylesheet" href="/styles.css?v=16" />
+  <link rel="stylesheet" href="/styles.css?v=17" />
   <script>try{if(localStorage.getItem('ec-theme')!=='dark')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
   <style>
     .err-section {
@@ -151,6 +151,13 @@
                 <small>Вытяжка, мощная кухня, холод и свет</small>
               </div>
             </a>
+            <a href="/hotels/" class="nav-drop-item" role="menuitem">
+              <span class="nav-drop-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18"/><path d="M5 21V7l8-4v18"/><path d="M19 21V11l-6-4"/><path d="M9 9v.01"/><path d="M9 12v.01"/><path d="M9 15v.01"/></svg></span>
+              <div>
+                <strong>Отелям и гостиницам</strong>
+                <small>Климат VRV, ГВС, электрика, ОПС и сервис</small>
+              </div>
+            </a>
           </div>
         </div>
         <a href="/#workflow">Порядок работы</a>
@@ -192,9 +199,10 @@
 
   <div class="mobile-drawer" id="mobileDrawer" aria-label="Мобильное меню">
     <div class="drawer-section-label">Отраслевые решения</div>
-    <div class="drawer-meta-links" style="grid-template-columns: 1fr 1fr;">
-      <a href="/clubs/">Компьютерным клубам →</a>
-      <a href="/restaurants/">Ресторанам и кафе →</a>
+    <div class="drawer-meta-links">
+      <a href="/clubs/">Клубам</a>
+      <a href="/restaurants/">Ресторанам</a>
+      <a href="/hotels/">Отелям</a>
     </div>
     <div class="drawer-section-label">Навигация</div>
     <div class="drawer-meta-links">
@@ -225,10 +233,11 @@
             </a>
           </div>
 
-          <div class="err-quick">
+          <div class="err-quick" style="grid-template-columns: repeat(4, 1fr);">
             <a href="/#spectrum">Все услуги</a>
-            <a href="/clubs/">Компьютерным клубам</a>
-            <a href="/restaurants/">Ресторанам и кафе</a>
+            <a href="/clubs/">Клубам</a>
+            <a href="/restaurants/">Ресторанам</a>
+            <a href="/hotels/">Отелям</a>
           </div>
         </div>
       </div>
@@ -264,6 +273,7 @@
           <ul class="footer-links">
             <li><a href="/clubs/">Компьютерным клубам</a></li>
             <li><a href="/restaurants/">Ресторанам и кафе</a></li>
+            <li><a href="/hotels/">Отелям и гостиницам</a></li>
             <li><a href="/#workflow">Порядок работы</a></li>
             <li><a href="/#faq">Частые вопросы</a></li>
           </ul>
