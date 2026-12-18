@@ -36,7 +36,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Manrope:wght@400;500;600;700;800&family=Montserrat:ital,wght@0,700;0,800;1,800&display=swap" rel="stylesheet" />
   <link rel="preload" as="image" href="assets/figma/hero-control-room.jpg" fetchpriority="high" />
 
-  <link rel="stylesheet" href="styles.css?v=15" />
+  <link rel="stylesheet" href="styles.css?v=16" />
   <script>try{if(localStorage.getItem('ec-theme')!=='dark')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 
   <!-- Структурированные данные Schema.org (JSON-LD) -->
@@ -131,8 +131,7 @@
       </a>
 
       <nav class="top-nav" aria-label="Основное меню">
-        <a href="#top" class="is-active">О компании</a>
-        <a href="#electricity-dept">Услуги</a>
+        <a href="#spectrum">Услуги</a>
         <div class="nav-dropdown">
           <button type="button" class="nav-dropdown-trigger" aria-haspopup="true">
             Решения
@@ -156,6 +155,7 @@
           </div>
         </div>
         <a href="#workflow">Порядок работы</a>
+        <a href="#faq">Частые вопросы</a>
         <a href="#contacts">Контакты</a>
       </nav>
 
@@ -240,8 +240,8 @@
 
     <div class="drawer-section-label">Навигация</div>
     <div class="drawer-meta-links">
-      <a href="#top" class="is-active">Главная</a>
       <a href="#workflow">Порядок работы</a>
+      <a href="#faq">Частые вопросы</a>
       <a href="#contacts">Контакты</a>
     </div>
 
@@ -381,32 +381,28 @@
         </div>
 
         <div class="spectrum-solutions">
-          <a href="clubs/" class="solution-strip-card">
-            <div class="solution-strip-meta">
-              <span class="spectrum-icon" style="background: rgba(24, 130, 230, 0.14); color: var(--sky-accent);">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>
-              </span>
-              <div>
-                <div class="solution-strip-tag">Готовое решение</div>
-                <strong>Компьютерным клубам и кибер-аренам</strong>
-                <span>Силовые щиты под ПК, охлаждение зала, серверная и сервис 24/7</span>
-              </div>
+          <a href="clubs/" class="solution-feature-card">
+            <div class="solution-feature-media">
+              <img src="assets/figma/clubs-hero.jpg?v=2" alt="Инженерные системы для компьютерных клубов и кибер-арен" loading="lazy" decoding="async" />
             </div>
-            <span class="solution-strip-go">Подробнее →</span>
+            <div class="solution-feature-body">
+              <div class="solution-strip-tag">Готовое решение</div>
+              <strong>Компьютерным клубам и кибер-аренам</strong>
+              <span>Силовые щиты под ПК, охлаждение зала, серверная и сервис 24/7 без закрытия</span>
+              <span class="solution-feature-cta">Смотреть решение →</span>
+            </div>
           </a>
 
-          <a href="restaurants/" class="solution-strip-card">
-            <div class="solution-strip-meta">
-              <span class="spectrum-icon" style="background: rgba(20, 184, 166, 0.14); color: #14b8a6;">
-                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8h1a4 4 0 0 1 0 8h-1"/><path d="M2 8h16v9a4 4 0 0 1-4 4H6a4 4 0 0 1-4-4V8z"/></svg>
-              </span>
-              <div>
-                <div class="solution-strip-tag">Готовое решение</div>
-                <strong>Ресторанам, кафе и кухням HoReCa</strong>
-                <span>Вытяжные зонты, мощная кухня, холодильные камеры и водоподготовка</span>
-              </div>
+          <a href="restaurants/" class="solution-feature-card">
+            <div class="solution-feature-media">
+              <img src="assets/figma/rest-hero.jpg" alt="Инженерные системы для ресторанов, кафе и кухонь HoReCa" loading="lazy" decoding="async" />
             </div>
-            <span class="solution-strip-go">Подробнее →</span>
+            <div class="solution-feature-body">
+              <div class="solution-strip-tag">Готовое решение</div>
+              <strong>Ресторанам, кафе и кухням HoReCa</strong>
+              <span>Вытяжные зонты, мощная кухня 380V, холодильные камеры и водоподготовка</span>
+              <span class="solution-feature-cta">Смотреть решение →</span>
+            </div>
           </a>
         </div>
       </div>
