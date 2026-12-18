@@ -1,6 +1,6 @@
 /* ==========================================================================
    ENERGY CONTROL — Спецстраница для компьютерных клубов (/clubs/)
-   Наследует основную дизайн-систему ../styles.css
+   Чистая 3-уровневая пирамида внимания + фирменная дизайн-система
    ========================================================================== */
 
 .back-home-link {
@@ -24,18 +24,17 @@
 }
 
 /* ==========================================================================
-   Полноширинный продающий Hero для компьютерных клубов
+   HERO — Полноширинная композиция с воздухом и ясной иерархией
    ========================================================================== */
 
 .club-hero {
   position: relative;
-  padding: calc(var(--header-h) + 56px) 0 42px;
-  min-height: 640px;
+  min-height: clamp(560px, 84vh, 760px);
+  padding: calc(var(--header-h) + 64px) 0 44px;
   display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  align-items: flex-end;
   overflow: hidden;
-  border-bottom: 1px solid rgba(46, 122, 206, 0.24);
+  border-bottom: 1px solid rgba(46, 122, 206, 0.22);
 }
 
 .club-hero-bg {
@@ -48,8 +47,8 @@
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 45%;
-  filter: brightness(0.62) saturate(0.95);
+  object-position: center 42%;
+  filter: brightness(0.74) contrast(1.04);
 }
 
 .club-hero-bg::after {
@@ -57,46 +56,50 @@
   position: absolute;
   inset: 0;
   background:
-    linear-gradient(90deg, rgba(6, 14, 26, 0.96) 0%, rgba(6, 14, 26, 0.84) 48%, rgba(6, 14, 26, 0.56) 100%),
-    linear-gradient(180deg, rgba(6, 14, 26, 0.55) 0%, rgba(6, 14, 26, 0.15) 45%, rgba(6, 14, 26, 0.98) 100%);
+    linear-gradient(90deg, rgba(6, 14, 26, 0.94) 0%, rgba(6, 14, 26, 0.78) 44%, rgba(6, 14, 26, 0.24) 100%),
+    linear-gradient(180deg, rgba(6, 14, 26, 0.48) 0%, rgba(6, 14, 26, 0.08) 40%, rgba(6, 14, 26, 0.96) 100%);
 }
 
-.club-hero-grid {
-  display: grid;
-  grid-template-columns: 1.16fr 0.84fr;
-  gap: 44px;
-  align-items: center;
-  margin-bottom: 44px;
+.club-hero-inner {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 56px;
 }
 
 .club-hero-copy {
-  max-width: 640px;
+  max-width: 650px;
 }
 
 .club-kicker {
   display: inline-flex;
   align-items: center;
-  gap: 10px;
-  padding: 6px 13px;
-  border-radius: 6px;
-  background: rgba(8, 22, 42, 0.72);
-  border: 1px solid rgba(245, 197, 66, 0.35);
+  gap: 9px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
   color: #f6cd5c;
-  font-size: 0.82rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  margin-bottom: 22px;
-  backdrop-filter: blur(8px);
+  margin-bottom: 20px;
+}
+
+.kicker-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #f6cd5c;
 }
 
 .club-hero-copy h1 {
   font-family: 'Manrope', sans-serif;
-  font-size: clamp(2.05rem, 3.7vw, 3.15rem);
+  font-size: clamp(2.2rem, 4.4vw, 3.65rem);
   font-weight: 800;
-  line-height: 1.12;
-  letter-spacing: -0.02em;
+  line-height: 1.08;
+  letter-spacing: -0.025em;
   color: #ffffff;
-  margin-bottom: 20px;
+  margin-bottom: 22px;
 }
 
 .club-hero-copy h1 span {
@@ -104,200 +107,66 @@
 }
 
 .club-hero-lead {
-  font-size: 1.07rem;
-  color: #dce8f6;
-  line-height: 1.65;
-  margin-bottom: 28px;
-  max-width: 575px;
+  font-size: clamp(1.02rem, 1.4vw, 1.18rem);
+  color: #d8e5f4;
+  line-height: 1.58;
+  max-width: 540px;
+  margin-bottom: 34px;
 }
 
 .club-hero-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 14px;
+  gap: 20px;
 }
 
-.club-hero-note {
-  font-size: 0.85rem;
-  color: var(--text-secondary);
-  margin-top: 14px;
-}
-
-/* Интерактивный мини-расчётчик прямо в Hero */
-.hero-calc-card {
-  background: rgba(8, 19, 34, 0.84);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
-  border: 1px solid rgba(92, 192, 255, 0.34);
-  border-radius: var(--radius-lg);
-  padding: 26px 26px 24px;
-  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.55);
-}
-
-.hero-calc-title {
-  font-size: 1.15rem;
-  font-weight: 800;
-  color: #ffffff;
-  margin-bottom: 4px;
-}
-
-.hero-calc-sub {
-  font-size: 0.86rem;
-  color: var(--text-secondary);
-  margin-bottom: 18px;
-}
-
-.calc-step {
-  margin-bottom: 15px;
-}
-
-.calc-step-label {
-  display: block;
-  font-size: 0.78rem;
-  font-weight: 700;
-  color: var(--text-secondary);
-  margin-bottom: 7px;
-}
-
-.calc-toggle-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+.club-ghost-link {
+  display: inline-flex;
+  align-items: center;
   gap: 8px;
+  font-size: 0.96rem;
+  font-weight: 700;
+  color: #d6e6f7;
+  padding: 12px 4px;
+  border-bottom: 1px solid rgba(92, 192, 255, 0.45);
+  transition: color 0.2s ease, border-color 0.2s ease;
 }
 
-.calc-toggle-4 {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 6px;
+.club-ghost-link:hover {
+  color: #ffffff;
+  border-color: #ffffff;
 }
 
-.calc-chips {
+.club-hero-proof {
   display: flex;
   flex-wrap: wrap;
-  gap: 7px;
-}
-
-.calc-btn {
-  padding: 9px 10px;
-  border-radius: 8px;
-  border: 1px solid rgba(56, 139, 230, 0.28);
-  background: rgba(16, 36, 66, 0.65);
-  color: var(--text-primary);
-  font-family: inherit;
-  font-size: 0.83rem;
-  font-weight: 600;
-  cursor: pointer;
-  text-align: center;
-  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
-}
-
-.calc-btn:hover {
-  border-color: var(--sky-accent);
-  color: #ffffff;
-}
-
-.calc-btn.active {
-  background: rgba(24, 130, 230, 0.28);
-  border-color: var(--sky-accent);
-  color: #ffffff;
-}
-
-.calc-chip {
-  padding: 7px 11px;
-  border-radius: 7px;
-  border: 1px solid rgba(56, 139, 230, 0.26);
-  background: rgba(16, 36, 66, 0.55);
-  color: var(--text-primary);
-  font-family: inherit;
-  font-size: 0.81rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.18s ease, border-color 0.18s ease, color 0.18s ease;
-}
-
-.calc-chip:hover {
-  border-color: rgba(245, 197, 66, 0.55);
-  color: #ffffff;
-}
-
-.calc-chip.active {
-  background: rgba(245, 197, 66, 0.16);
-  border-color: rgba(245, 197, 66, 0.68);
-  color: #fce292;
-}
-
-.calc-submit-btn {
-  width: 100%;
-  margin-top: 6px;
-  display: inline-flex;
   align-items: center;
-  justify-content: center;
-  gap: 9px;
-  padding: 13px 18px;
-  border: none;
-  border-radius: var(--radius-sm);
-  background: var(--wa-green);
-  color: #ffffff;
-  font-family: inherit;
-  font-size: 0.94rem;
-  font-weight: 800;
-  cursor: pointer;
-  transition: background 0.2s ease, transform 0.2s ease;
-}
-
-.calc-submit-btn:hover {
-  background: var(--wa-green-hover);
-  transform: translateY(-1px);
-}
-
-/* Нижняя полоса реальных аргументов доверия в Hero */
-.club-hero-proof {
-  display: grid;
-  grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
+  gap: 12px 28px;
   padding-top: 24px;
-  border-top: 1px solid rgba(255, 255, 255, 0.12);
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
 }
 
-.proof-item {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-}
-
-.proof-dot {
-  width: 24px;
-  height: 24px;
-  border-radius: 6px;
-  background: rgba(24, 130, 230, 0.2);
-  color: var(--sky-accent);
+.proof-pill {
   display: inline-flex;
   align-items: center;
-  justify-content: center;
-  flex-shrink: 0;
-  margin-top: 2px;
-}
-
-.proof-item strong {
-  display: block;
+  gap: 9px;
   font-size: 0.9rem;
-  font-weight: 700;
-  color: #ffffff;
-  line-height: 1.3;
+  font-weight: 600;
+  color: #e2edf9;
 }
 
-.proof-item span {
-  display: block;
-  font-size: 0.8rem;
-  color: var(--text-secondary);
-  line-height: 1.38;
-  margin-top: 2px;
+.proof-pill svg {
+  color: var(--sky-accent);
+  flex-shrink: 0;
 }
 
-/* Проблемы клубов (4 карточки) */
+/* ==========================================================================
+   Проблемы клубов (4 карточки)
+   ========================================================================== */
+
 .problems-section {
-  padding: 56px 0 24px;
+  padding: 64px 0 24px;
 }
 
 .problems-grid {
@@ -366,7 +235,10 @@
   color: var(--sky-accent);
 }
 
-/* Инженерные модули клуба */
+/* ==========================================================================
+   Инженерные модули клуба
+   ========================================================================== */
+
 .club-modules {
   padding: 48px 0 24px;
 }
@@ -429,7 +301,10 @@
   line-height: 1.58;
 }
 
-/* Два формата работы */
+/* ==========================================================================
+   Два формата работы
+   ========================================================================== */
+
 .formats-section {
   padding: 48px 0 36px;
 }
@@ -509,16 +384,11 @@
 }
 
 @media (max-width: 960px) {
-  .club-hero-grid,
   .problems-grid,
   .club-module-row,
   .club-module-row.reverse,
   .formats-grid {
     grid-template-columns: 1fr;
-  }
-
-  .club-hero-proof {
-    grid-template-columns: repeat(2, 1fr);
   }
 
   .club-module-row.reverse .club-module-media {
@@ -528,20 +398,19 @@
 
 @media (max-width: 680px) {
   .club-hero {
-    padding-top: calc(var(--header-h) + 34px);
-    min-height: auto;
+    min-height: 520px;
+    padding: calc(var(--header-h) + 42px) 0 32px;
   }
 
-  .club-hero-proof,
-  .calc-toggle-2 {
-    grid-template-columns: 1fr;
+  .club-hero-inner {
+    gap: 36px;
   }
 
-  .calc-toggle-4 {
-    grid-template-columns: repeat(2, 1fr);
+  .club-hero-bg::after {
+    background:
+      linear-gradient(180deg, rgba(6, 14, 26, 0.72) 0%, rgba(6, 14, 26, 0.88) 55%, rgba(6, 14, 26, 0.98) 100%);
   }
 
-  .hero-calc-card,
   .club-module-row,
   .format-card,
   .problem-card {
