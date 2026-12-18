@@ -559,6 +559,15 @@ ul {
   border-bottom: 1px solid var(--border-subtle);
 }
 
+.hero > .container {
+  position: static;
+}
+
+.hero-pillars-strip {
+  position: relative;
+  z-index: 2;
+}
+
 .hero-webgl-canvas {
   position: absolute;
   inset: 0;
@@ -3082,6 +3091,20 @@ ul {
   .hero-stage {
     max-width: 100%;
   }
+
+  /* Mobile-first: чистый верхний экран + отдельный чёткий интерактивный блок схемы под кнопками */
+  .hero-webgl-canvas {
+    position: relative;
+    inset: auto;
+    width: 100%;
+    height: 360px;
+    border-radius: 16px;
+    border: 1px solid var(--border-subtle);
+    margin: 4px 0 28px;
+    pointer-events: auto;
+    z-index: 2;
+    box-shadow: 0 12px 32px rgba(10, 30, 60, 0.08);
+  }
 }
 
 @media (max-width: 960px) {
@@ -3179,7 +3202,13 @@ ul {
 
   .hero-buttons {
     flex-direction: column;
-    margin-bottom: 34px;
+    margin-bottom: 22px;
+  }
+
+  .hero-webgl-canvas {
+    height: 340px;
+    border-radius: 14px;
+    margin: 0 0 24px;
   }
 
   .btn-hero-wa,
