@@ -8,6 +8,30 @@ document.addEventListener('DOMContentLoaded', () => {
   const scrollTopBtn = document.getElementById('scrollTopBtn');
   const requestForm = document.getElementById('requestForm');
   const toastEl = document.getElementById('copyToast');
+  const themeToggle = document.getElementById('themeToggle');
+
+  // 0. Переключатель светлой / тёмной темы с сохранением между страницами
+  const applyTheme = (theme) => {
+    if (theme === 'light') {
+      document.documentElement.setAttribute('data-theme', 'light');
+    } else {
+      document.documentElement.removeAttribute('data-theme');
+    }
+    if (themeToggle) {
+      const isLight = theme === 'light';
+      themeToggle.setAttribute('aria-label', isLight ? 'Включить тёмную тему' : 'Включить светлую тему');
+      themeToggle.setAttribute('title', isLight ? 'Тёмная тема' : 'Светлая тема');
+    }
+  };
+
+  if (themeToggle) {
+    applyTheme(localStorage.getItem('ec-theme') === 'light' ? 'light' : 'dark');
+    themeToggle.addEventListener('click', () => {
+      const next = document.documentElement.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+      localStorage.setItem('ec-theme', next);
+      applyTheme(next);
+    });
+  }
 
   // 1. Фиксированная шапка, прогресс-бар и кнопка «Наверх»
   const onScroll = () => {

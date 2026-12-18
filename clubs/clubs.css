@@ -417,3 +417,51 @@
     padding: 20px;
   }
 }
+
+/* Светлая тема для спецстраницы /clubs/ (Hero остаётся контрастным тёмным баннером) */
+[data-theme="light"] .back-home-link {
+  background: #e6f1fc;
+  color: #0f62bd;
+  border-color: rgba(24, 130, 230, 0.32);
+}
+
+[data-theme="light"] .problem-card,
+[data-theme="light"] .club-module-row,
+[data-theme="light"] .format-card {
+  background: #ffffff;
+  border-color: rgba(16, 54, 102, 0.14);
+  box-shadow: 0 8px 24px rgba(10, 30, 60, 0.05);
+}
+
+[data-theme="light"] .problem-card h3,
+[data-theme="light"] .club-module-content h3,
+[data-theme="light"] .format-card h3 {
+  color: #0b172a;
+}
+
+[data-theme="light"] .problem-card .problem-fix {
+  color: #20344d;
+  border-top-color: rgba(16, 54, 102, 0.12);
+}
+
+[data-theme="light"] .problem-badge {
+  background: rgba(245, 197, 66, 0.18);
+  border-color: rgba(217, 155, 12, 0.35);
+  color: #b87c00;
+}
+
+[data-theme="light"] .format-tag {
+  background: #e6f1fc;
+  color: #0f5eb8;
+  border-color: rgba(24, 130, 230, 0.28);
+}
+
+[data-theme="light"] .format-cta.secondary {
+  background: #e6f1fc;
+  color: #0b172a;
+  border-color: rgba(24, 130, 230, 0.35);
+}
+
+[data-theme="light"] .format-cta.secondary:hover {
+  background: #d5e8fc;
+}
