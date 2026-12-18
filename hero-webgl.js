@@ -1,6 +1,6 @@
-// Псевдореальная объёмная инженерная сцена распределения энергии для Hero Energy Control
-// Металлический ГРЩ с DIN-автоматами и вольтметром → объёмные кабели со скобами и импульсами тока
-// → 4 реальных объёмных узла: Сервер/ПК, Конвектомат/Печь, Чиллер/Холод (с вентилятором), Станок/КИПиА.
+// Интерактивная инженерная схема электропитания для Hero Energy Control
+// Чистая строгая стилистика сайта + реалистичный щит ГРЩ с 5 кликабельными автоматами (ON/OFF),
+// живым пересчётом нагрузки (кВт) и линией LED-освещения.
 
 (() => {
   const canvas = document.getElementById('heroWebgl');
@@ -18,46 +18,76 @@
   let isVisible = true;
   let mouse = { x: -9999, y: -9999, active: false };
   let hoveredBranch = -1;
+  let hoveredMaster = false;
+  let ledBrightness = 1.0;
 
+  // 5 линий от щита автоматики (включая LED-освещение)
   const TARGETS = [
     {
       id: 'pc',
+      qf: 'QF1',
+      rating: 'C16',
+      kw: 8.5,
       label: 'ПК И СЕРВЕР',
       sub: 'L1 · ИБП 220V',
       colorLight: '#1882e6',
       colorDark: '#38bdf8',
-      glowRgba: '24, 130, 230'
+      on: true
     },
     {
       id: 'oven',
+      qf: 'QF2',
+      rating: 'C32',
+      kw: 18.0,
       label: 'ПЕЧЬ И КУХНЯ',
       sub: 'L2 · 380V 18 кВт',
       colorLight: '#d97706',
       colorDark: '#f59e0b',
-      glowRgba: '234, 148, 18'
+      on: true
     },
     {
       id: 'cold',
+      qf: 'QF3',
+      rating: 'C25',
+      kw: 11.4,
       label: 'ХОЛОД И КЛИМАТ',
-      sub: 'L3 · -18°C / Чиллер',
+      sub: 'L3 · Чиллер / Камера',
       colorLight: '#0284c7',
       colorDark: '#22d3ee',
-      glowRgba: '14, 165, 233'
+      on: true
     },
     {
       id: 'cnc',
+      qf: 'QF4',
+      rating: 'C40',
+      kw: 14.2,
       label: 'СТАНОК / КИПиА',
       sub: '3Ф · Автоматика',
       colorLight: '#0d9488',
       colorDark: '#2dd4bf',
-      glowRgba: '20, 184, 166'
+      on: true
+    },
+    {
+      id: 'led',
+      qf: 'QF5',
+      rating: 'C10',
+      kw: 2.4,
+      label: 'LED ОСВЕЩЕНИЕ',
+      sub: '24V · Свет зала',
+      colorLight: '#ca8a04',
+      colorDark: '#facc15',
+      on: true
     }
   ];
 
+  // Плавное отображение суммарной мощности на дисплее щита
+  let displayedKw = TARGETS.reduce((acc, t) => acc + (t.on ? t.kw : 0), 0);
+
+  // Бегущие импульсы тока по каждой ветке
   const pulses = [];
   TARGETS.forEach((_, idx) => {
-    pulses.push({ branch: idx, t: idx * 0.25, speed: 0.21 + idx * 0.015, boost: false });
-    pulses.push({ branch: idx, t: (idx * 0.25 + 0.5) % 1, speed: 0.21 + idx * 0.015, boost: false });
+    pulses.push({ branch: idx, t: idx * 0.2, speed: 0.22 + idx * 0.012, boost: false });
+    pulses.push({ branch: idx, t: (idx * 0.2 + 0.5) % 1, speed: 0.22 + idx * 0.012, boost: false });
   });
 
   const resize = () => {
@@ -73,53 +103,49 @@
   window.addEventListener('resize', resize, { passive: true });
   resize();
 
-  if (heroSection) {
-    heroSection.addEventListener('mousemove', (e) => {
-      const rect = heroSection.getBoundingClientRect();
-      mouse.x = e.clientX - rect.left;
-      mouse.y = e.clientY - rect.top;
-      mouse.active = true;
-    }, { passive: true });
-
-    heroSection.addEventListener('mouseleave', () => {
-      mouse.active = false;
-      hoveredBranch = -1;
-    }, { passive: true });
-
-    if ('IntersectionObserver' in window) {
-      const io = new IntersectionObserver((entries) => {
-        isVisible = entries[0]?.isIntersecting ?? true;
-      }, { threshold: 0.02 });
-      io.observe(heroSection);
-    }
-  }
-
   const buildGeometry = () => {
     const compact = width < 1040;
-    const panelW = compact ? 126 : 156;
-    const panelH = compact ? 186 : 232;
-    const panelX = compact ? width * 0.50 : Math.max(width * 0.555, width - 605);
-    const panelY = height * 0.48 - panelH * 0.5;
+    const panelW = compact ? 132 : 168;
+    const panelH = compact ? 228 : 272;
+    const panelX = compact ? width * 0.50 : Math.max(width * 0.555, width - 600);
+    const panelY = height * 0.49 - panelH * 0.5;
 
     const feederPts = [
       { x: panelX + panelW * 0.5, y: 0 },
       { x: panelX + panelW * 0.5, y: panelY }
     ];
 
+    // Зона главного вводного автомата (в шапке щита — клик включает/выключает всё)
+    const masterRect = { x: panelX + 12, y: panelY + 14, w: panelW - 24, h: 32 };
+
+    const topOffset = 66;
+    const bottomPad = 32;
+    const stepY = (panelH - topOffset - bottomPad) / (TARGETS.length - 1);
+
     const branches = TARGETS.map((target, i) => {
       const startX = panelX + panelW;
-      const startY = panelY + 62 + i * ((panelH - 96) / 3);
+      const startY = panelY + topOffset + i * stepY;
 
-      const endX = compact ? width - 54 : Math.min(width - 178, panelX + panelW + 240 + (i % 2 === 1 ? 22 : 0));
-      const endY = height * (0.16 + i * 0.215);
+      // Кнопка-автомат внутри щита
+      const breakerRect = {
+        x: panelX + 14,
+        y: startY - 14,
+        w: panelW - 28,
+        h: 28
+      };
 
-      const elbowX = startX + 42 + (i === 1 ? 26 : i === 2 ? 42 : i === 3 ? 16 : 0);
+      const endX = compact ? width - 44 : Math.min(width - 172, panelX + panelW + 245 + (i % 2 === 1 ? 22 : 0));
+      const endY = height * (0.14 + i * 0.178);
+
+      // Аккуратно разнесённые ортогональные колена, чтобы 5 кабелей не слипались
+      const elbowOffsets = [32, 54, 74, 48, 28];
+      const elbowX = startX + elbowOffsets[i];
 
       const pts = [
         { x: startX, y: startY },
         { x: elbowX, y: startY },
         { x: elbowX, y: endY },
-        { x: endX - 28, y: endY }
+        { x: endX - 21, y: endY }
       ];
 
       let totalLen = 0;
@@ -132,11 +158,99 @@
         totalLen += len;
       }
 
-      return { target, pts, segs, totalLen, startX, startY, endX, endY, elbowX };
+      return { target, pts, segs, totalLen, startX, startY, endX, endY, breakerRect };
     });
 
-    return { compact, panelX, panelY, panelW, panelH, feederPts, branches };
+    return { compact, panelX, panelY, panelW, panelH, feederPts, masterRect, branches };
   };
+
+  const hitTest = (x, y, geo) => {
+    if (geo.compact) return { branch: -1, master: false };
+
+    // Клик/ховер по вводному дисплею щита (вкл/выкл все линии)
+    const mr = geo.masterRect;
+    if (x >= mr.x && x <= mr.x + mr.w && y >= mr.y && y <= mr.y + mr.h) {
+      return { branch: -1, master: true };
+    }
+
+    for (let i = 0; i < geo.branches.length; i++) {
+      const br = geo.branches[i];
+      const r = br.breakerRect;
+      // Попадание по автомату внутри щита
+      if (x >= r.x - 4 && x <= r.x + r.w + 4 && y >= r.y - 2 && y <= r.y + r.h + 2) {
+        return { branch: i, master: false };
+      }
+      // Попадание по узлу потребителя или его подписи справа
+      if (x >= br.endX - 28 && x <= br.endX + 155 && Math.abs(y - br.endY) <= 26) {
+        return { branch: i, master: false };
+      }
+    }
+    return { branch: -1, master: false };
+  };
+
+  if (heroSection) {
+    heroSection.addEventListener('mousemove', (e) => {
+      const rect = heroSection.getBoundingClientRect();
+      mouse.x = e.clientX - rect.left;
+      mouse.y = e.clientY - rect.top;
+      mouse.active = true;
+
+      const geo = buildGeometry();
+      const hit = hitTest(mouse.x, mouse.y, geo);
+
+      if (hit.branch !== -1 && hit.branch !== hoveredBranch && TARGETS[hit.branch].on) {
+        pulses.push({ branch: hit.branch, t: 0, speed: 0.56, boost: true });
+      }
+      hoveredBranch = hit.branch;
+      hoveredMaster = hit.master;
+
+      // Показываем pointer только когда курсор реально над интерактивным элементом схемы
+      const overInteractive = hit.branch !== -1 || hit.master;
+      if (e.target === heroSection || e.target === canvas || e.target.classList.contains('container')) {
+        heroSection.style.cursor = overInteractive ? 'pointer' : '';
+      } else {
+        heroSection.style.cursor = '';
+      }
+    }, { passive: true });
+
+    heroSection.addEventListener('mouseleave', () => {
+      mouse.active = false;
+      hoveredBranch = -1;
+      hoveredMaster = false;
+      heroSection.style.cursor = '';
+    }, { passive: true });
+
+    heroSection.addEventListener('click', (e) => {
+      // Не перехватываем клики по кнопкам и ссылкам Hero
+      if (e.target.closest('a, button')) return;
+      const rect = heroSection.getBoundingClientRect();
+      const cx = e.clientX - rect.left;
+      const cy = e.clientY - rect.top;
+      const geo = buildGeometry();
+      const hit = hitTest(cx, cy, geo);
+
+      if (hit.master) {
+        const anyOn = TARGETS.some((t) => t.on);
+        TARGETS.forEach((t, idx) => {
+          t.on = !anyOn;
+          if (t.on) pulses.push({ branch: idx, t: 0, speed: 0.52, boost: true });
+        });
+      } else if (hit.branch !== -1) {
+        const t = TARGETS[hit.branch];
+        t.on = !t.on;
+        if (t.on) {
+          pulses.push({ branch: hit.branch, t: 0, speed: 0.58, boost: true });
+        }
+      }
+    });
+
+    if ('IntersectionObserver' in window) {
+      const io = new IntersectionObserver((entries) => {
+        isVisible = entries[0]?.isIntersecting ?? true;
+      }, { threshold: 0.02 });
+      io.observe(heroSection);
+    }
+  }
 
   const pointOnBranch = (branch, t) => {
     const dist = Math.max(0, Math.min(1, t)) * branch.totalLen;
@@ -163,394 +277,248 @@
     ctx.closePath();
   };
 
-  const traceRoundedPath = (pts, radius, ox = 0, oy = 0) => {
+  const strokeRoundedPath = (pts, radius) => {
     ctx.beginPath();
-    ctx.moveTo(pts[0].x + ox, pts[0].y + oy);
+    ctx.moveTo(pts[0].x, pts[0].y);
     for (let i = 1; i < pts.length - 1; i++) {
-      ctx.arcTo(pts[i].x + ox, pts[i].y + oy, pts[i + 1].x + ox, pts[i + 1].y + oy, radius);
+      ctx.arcTo(pts[i].x, pts[i].y, pts[i + 1].x, pts[i + 1].y, radius);
     }
-    ctx.lineTo(pts[pts.length - 1].x + ox, pts[pts.length - 1].y + oy);
+    ctx.lineTo(pts[pts.length - 1].x, pts[pts.length - 1].y);
+    ctx.stroke();
   };
 
-  // Рисование объёмного кабеля с тенью, изоляцией, бликом и крепёжными скобами
-  const drawRealisticCable = (pts, isLight, isHot, accent) => {
+  // Чистые минималистичные векторные иконки в едином стиле сайта
+  const drawTargetIcon = (type, cx, cy, color) => {
     ctx.save();
+    ctx.strokeStyle = color;
+    ctx.fillStyle = color;
+    ctx.lineWidth = 1.75;
     ctx.lineCap = 'round';
     ctx.lineJoin = 'round';
 
-    // 1. Падающая тень кабеля на «стену»
-    traceRoundedPath(pts, 14, 0, 4);
-    ctx.strokeStyle = isLight ? 'rgba(15, 35, 65, 0.10)' : 'rgba(0, 0, 0, 0.42)';
-    ctx.lineWidth = 7.5;
-    ctx.stroke();
-
-    // 2. Внешняя полимерная оболочка кабеля
-    traceRoundedPath(pts, 14, 0, 0);
-    ctx.strokeStyle = isHot
-      ? (isLight ? '#2c4260' : '#2a476e')
-      : (isLight ? '#5c728d' : '#1b314e');
-    ctx.lineWidth = 5.4;
-    ctx.stroke();
-
-    // 3. Верхний световой блик (создаёт ощущение круглого объёмного кабеля)
-    traceRoundedPath(pts, 14, 0, -1.1);
-    ctx.strokeStyle = isHot
-      ? accent
-      : (isLight ? 'rgba(255, 255, 255, 0.58)' : 'rgba(130, 195, 255, 0.25)');
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-
-    // 4. Металлические крепёжные скобы (клипсы) на горизонтальных участках
-    const pStart = pts[0];
-    const pEnd = pts[pts.length - 1];
-    const pPrev = pts[pts.length - 2];
-    const clips = [
-      { x: pStart.x + 18, y: pStart.y },
-      { x: (pPrev.x + pEnd.x) * 0.5, y: pEnd.y }
-    ];
-    clips.forEach((c) => {
-      roundRect(c.x - 3, c.y - 5.5, 6, 11, 2);
-      ctx.fillStyle = isLight ? '#b8c7da' : '#324d6e';
-      ctx.fill();
-      ctx.strokeStyle = isLight ? '#7c92ad' : '#5b7ba3';
-      ctx.lineWidth = 0.8;
-      ctx.stroke();
-    });
-
-    ctx.restore();
-  };
-
-  // Рисование объёмного металлического шкафа ГРЩ
-  const drawSwitchboard = (geo, isLight, tSec) => {
-    const { panelX: x, panelY: y, panelW: w, panelH: h } = geo;
-    ctx.save();
-
-    // Глубокая тень шкафа
-    ctx.shadowColor = isLight ? 'rgba(14, 42, 82, 0.16)' : 'rgba(0, 0, 0, 0.55)';
-    ctx.shadowBlur = 26;
-    ctx.shadowOffsetX = 6;
-    ctx.shadowOffsetY = 12;
-
-    // 3D боковая грань корпуса (справа и снизу)
-    roundRect(x + 4, y + 4, w, h, 10);
-    ctx.fillStyle = isLight ? '#9fb2c9' : '#091526';
-    ctx.fill();
-
-    // Основной металлический корпус
-    ctx.shadowColor = 'transparent';
-    const bodyGrad = ctx.createLinearGradient(x, y, x + w, y + h);
-    if (isLight) {
-      bodyGrad.addColorStop(0, '#ffffff');
-      bodyGrad.addColorStop(0.55, '#eef3f9');
-      bodyGrad.addColorStop(1, '#dce6f2');
-    } else {
-      bodyGrad.addColorStop(0, '#1a3252');
-      bodyGrad.addColorStop(0.6, '#11233c');
-      bodyGrad.addColorStop(1, '#0b182b');
-    }
-    roundRect(x, y, w, h, 10);
-    ctx.fillStyle = bodyGrad;
-    ctx.fill();
-    ctx.lineWidth = 1.5;
-    ctx.strokeStyle = isLight ? 'rgba(24, 96, 178, 0.28)' : 'rgba(92, 192, 255, 0.36)';
-    ctx.stroke();
-
-    // Внутренняя фаска дверцы
-    roundRect(x + 6, y + 6, w - 12, h - 12, 7);
-    ctx.strokeStyle = isLight ? 'rgba(255, 255, 255, 0.85)' : 'rgba(120, 195, 255, 0.12)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    // 4 винта крепления по углам щита
-    const screws = [
-      [x + 11, y + 11], [x + w - 11, y + 11],
-      [x + 11, y + h - 11], [x + w - 11, y + h - 11]
-    ];
-    screws.forEach(([sx, sy]) => {
-      ctx.beginPath();
-      ctx.arc(sx, sy, 2.2, 0, Math.PI * 2);
-      ctx.fillStyle = isLight ? '#9ab0c8' : '#3a5980';
-      ctx.fill();
-    });
-
-    // Цифровой вольтметр / реле напряжения сверху щита
-    roundRect(x + 14, y + 17, w - 28, 28, 5);
-    ctx.fillStyle = '#0a1626';
-    ctx.fill();
-    ctx.strokeStyle = isLight ? 'rgba(16, 54, 102, 0.25)' : 'rgba(92, 192, 255, 0.3)';
-    ctx.lineWidth = 1;
-    ctx.stroke();
-
-    // Живые цифры вольтметра (380V / 50Hz)
-    const voltFlick = 380 + Math.round(Math.sin(tSec * 1.4) * 1);
-    ctx.fillStyle = '#38e896';
-    ctx.font = '700 11px "JetBrains Mono", monospace';
-    ctx.fillText(`${voltFlick}V`, x + 22, y + 35);
-
-    ctx.fillStyle = '#5cc0ff';
-    ctx.font = '600 9.5px "JetBrains Mono", monospace';
-    ctx.fillText('50Hz', x + 64, y + 35);
-
-    // Светодиод «Питание ОК» с мягким ореолом
-    const ledA = 0.72 + 0.28 * Math.sin(tSec * 3.0);
-    const ledX = x + w - 24;
-    const ledY = y + 31;
-    const ledGlow = ctx.createRadialGradient(ledX, ledY, 0, ledX, ledY, 9);
-    ledGlow.addColorStop(0, `rgba(34, 211, 102, ${ledA})`);
-    ledGlow.addColorStop(1, 'rgba(34, 211, 102, 0)');
-    ctx.fillStyle = ledGlow;
-    ctx.beginPath();
-    ctx.arc(ledX, ledY, 9, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = '#4ade80';
-    ctx.beginPath();
-    ctx.arc(ledX, ledY, 2.8, 0, Math.PI * 2);
-    ctx.fill();
-
-    // Утопленная ниша под DIN-рейку
-    roundRect(x + 12, y + 51, w - 24, h - 76, 6);
-    ctx.fillStyle = isLight ? '#d8e3f0' : '#081220';
-    ctx.fill();
-
-    // 4 объёмных модульных автомата (QF1..QF4)
-    for (let m = 0; m < 4; m++) {
-      const cy = y + 62 + m * ((h - 96) / 3);
-      const mx = x + 16;
-      const my = cy - 13;
-      const mw = w - 32;
-      const mh = 26;
-      const accent = isLight ? TARGETS[m].colorLight : TARGETS[m].colorDark;
-      const isHot = hoveredBranch === m;
-
-      // Корпус автомата с градиентом
-      const modGrad = ctx.createLinearGradient(mx, my, mx, my + mh);
-      if (isLight) {
-        modGrad.addColorStop(0, '#ffffff');
-        modGrad.addColorStop(1, '#e8eff7');
-      } else {
-        modGrad.addColorStop(0, '#1e395e');
-        modGrad.addColorStop(1, '#132642');
-      }
-      roundRect(mx, my, mw, mh, 4);
-      ctx.fillStyle = modGrad;
-      ctx.fill();
-      ctx.strokeStyle = isHot ? accent : (isLight ? 'rgba(16, 54, 102, 0.22)' : 'rgba(92, 192, 255, 0.26)');
-      ctx.lineWidth = isHot ? 1.5 : 1;
-      ctx.stroke();
-
-      // Объёмный цветной тумблер (рычаг автомата)
-      roundRect(mx + 6, my + 5, 16, 16, 3);
-      ctx.fillStyle = accent;
-      ctx.fill();
-      // Блик на тумблере
-      roundRect(mx + 8, my + 6.5, 12, 4, 1.5);
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.36)';
-      ctx.fill();
-
-      // Маркировка и ампераж
-      ctx.fillStyle = isLight ? '#1e334d' : '#dbeafe';
-      ctx.font = '700 9.5px "JetBrains Mono", monospace';
-      ctx.fillText(`QF${m + 1}`, mx + 28, my + 12);
-      ctx.fillStyle = isLight ? '#647b96' : '#8aa5c4';
-      ctx.font = '600 8.5px "JetBrains Mono", monospace';
-      ctx.fillText(['C16', 'C32', 'C25', 'C40'][m], mx + 28, my + 22);
-
-      // Металлический кабельный сальник на правом борту щита
-      roundRect(x + w - 2, cy - 5, 7, 10, 2);
-      ctx.fillStyle = isLight ? '#8ea4bd' : '#415f82';
-      ctx.fill();
-    }
-
-    // Нижняя шильда «ENERGY CONTROL · ГРЩ»
-    ctx.fillStyle = isLight ? '#526b88' : '#7b95b5';
-    ctx.font = '700 8.5px "JetBrains Mono", monospace';
-    ctx.fillText('ГРЩ · АВТОМАТИКА ГОСТ', x + 18, y + h - 10);
-
-    ctx.restore();
-  };
-
-  // Рисование 4 псевдореальных объёмных блоков оборудования
-  const drawEquipmentUnit = (br, isLight, isHot, tSec) => {
-    const cx = br.endX;
-    const cy = br.endY;
-    const accent = isLight ? br.target.colorLight : br.target.colorDark;
-    const uw = 54;
-    const uh = 50;
-    const x = cx - uw / 2;
-    const y = cy - uh / 2;
-
-    ctx.save();
-
-    // Тень под прибором + мягкий цветной ореол при наведении
-    ctx.shadowColor = isHot
-      ? `rgba(${br.target.glowRgba}, ${isLight ? 0.32 : 0.5})`
-      : (isLight ? 'rgba(14, 42, 82, 0.14)' : 'rgba(0, 0, 0, 0.45)');
-    ctx.shadowBlur = isHot ? 22 : 14;
-    ctx.shadowOffsetX = 3;
-    ctx.shadowOffsetY = 6;
-
-    // 3D подложка корпуса
-    roundRect(x + 3, y + 3, uw, uh, 10);
-    ctx.fillStyle = isLight ? '#b4c4d8' : '#081322';
-    ctx.fill();
-
-    // Лицевой металлический корпус прибора
-    ctx.shadowColor = 'transparent';
-    const cardGrad = ctx.createLinearGradient(x, y, x + uw, y + uh);
-    if (isLight) {
-      cardGrad.addColorStop(0, '#ffffff');
-      cardGrad.addColorStop(1, '#e9f0f8');
-    } else {
-      cardGrad.addColorStop(0, '#193252');
-      cardGrad.addColorStop(1, '#0e1e36');
-    }
-    roundRect(x, y, uw, uh, 10);
-    ctx.fillStyle = cardGrad;
-    ctx.fill();
-    ctx.lineWidth = isHot ? 2 : 1.4;
-    ctx.strokeStyle = isHot ? accent : (isLight ? 'rgba(16, 54, 102, 0.22)' : 'rgba(92, 192, 255, 0.3)');
-    ctx.stroke();
-
-    // Клеммный ввод кабеля слева от корпуса
-    roundRect(x - 5, cy - 4.5, 6, 9, 1.5);
-    ctx.fillStyle = isLight ? '#7c92ad' : '#4a6b91';
-    ctx.fill();
-
-    // Уникальная псевдореальная детализация для каждого из 4 устройств
-    const type = br.target.id;
     if (type === 'pc') {
-      // Серверная стойка / рабочая станция с монитором и мигающими диодами
-      roundRect(x + 9, y + 9, 36, 22, 3);
-      ctx.fillStyle = '#0b1829';
-      ctx.fill();
-      ctx.strokeStyle = accent;
-      ctx.lineWidth = 1.2;
+      roundRect(cx - 9.5, cy - 7.5, 19, 12.5, 2);
       ctx.stroke();
-
-      // График нагрузки на экране
       ctx.beginPath();
-      ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 1.4;
-      for (let gx = 0; gx <= 26; gx += 4) {
-        const gy = y + 20 + Math.sin(tSec * 3.5 + gx * 0.45) * 4.2;
-        if (gx === 0) ctx.moveTo(x + 14 + gx, gy);
-        else ctx.lineTo(x + 14 + gx, gy);
-      }
+      ctx.moveTo(cx - 4, cy + 8.5);
+      ctx.lineTo(cx + 4, cy + 8.5);
+      ctx.moveTo(cx, cy + 5);
+      ctx.lineTo(cx, cy + 8.5);
       ctx.stroke();
-
-      // Подставка + блок с LED
-      roundRect(x + 12, y + 35, 30, 7, 2);
-      ctx.fillStyle = isLight ? '#c8d6e6' : '#1f3a5c';
-      ctx.fill();
-      ctx.fillStyle = (Math.sin(tSec * 6) > 0) ? '#22c55e' : '#1882e6';
-      ctx.beginPath();
-      ctx.arc(x + 37, y + 38.5, 1.8, 0, Math.PI * 2);
-      ctx.fill();
     } else if (type === 'oven') {
-      // Профессиональный пароконвектомат из нержавейки
-      roundRect(x + 9, y + 8, 36, 34, 4);
-      ctx.fillStyle = isLight ? '#cfdbe8' : '#223852';
-      ctx.fill();
-      ctx.strokeStyle = isLight ? '#96acc4' : '#4c6c91';
-      ctx.lineWidth = 1;
+      roundRect(cx - 8.5, cy - 8.5, 17, 17, 2.5);
       ctx.stroke();
-
-      // Панель управления с ручками сверху
-      ctx.fillStyle = '#1e293b';
-      ctx.fillRect(x + 11, y + 10, 32, 7);
-      for (let k = 0; k < 3; k++) {
-        ctx.fillStyle = k === 0 ? '#f59e0b' : '#94a3b8';
-        ctx.beginPath();
-        ctx.arc(x + 17 + k * 9, y + 13.5, 2, 0, Math.PI * 2);
-        ctx.fill();
-      }
-
-      // Стеклянная дверца с тёплым свечением ТЭНов внутри
-      const heatPulse = 0.55 + 0.25 * Math.sin(tSec * 2.2);
-      const ovenGrad = ctx.createRadialGradient(x + 27, y + 30, 2, x + 27, y + 30, 15);
-      ovenGrad.addColorStop(0, `rgba(251, 146, 60, ${heatPulse})`);
-      ovenGrad.addColorStop(1, '#1c1917');
-      roundRect(x + 12, y + 20, 30, 19, 2.5);
-      ctx.fillStyle = ovenGrad;
+      ctx.beginPath();
+      ctx.moveTo(cx - 8.5, cy - 2.5);
+      ctx.lineTo(cx + 8.5, cy - 2.5);
+      ctx.stroke();
+      roundRect(cx - 5, cy + 1, 10, 5, 1);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.arc(cx - 4, cy - 5.5, 1, 0, Math.PI * 2);
+      ctx.arc(cx, cy - 5.5, 1, 0, Math.PI * 2);
+      ctx.arc(cx + 4, cy - 5.5, 1, 0, Math.PI * 2);
       ctx.fill();
-      // Ручка дверцы
-      ctx.fillStyle = '#e2e8f0';
-      ctx.fillRect(x + 15, y + 22, 24, 2);
     } else if (type === 'cold') {
-      // Чиллер / холодильный агрегат с вращающимся вентилятором
-      roundRect(x + 8, y + 8, 38, 34, 4);
-      ctx.fillStyle = isLight ? '#dde8f4' : '#162f4d';
-      ctx.fill();
-      ctx.strokeStyle = isLight ? '#9bb4ce' : '#3e6691';
-      ctx.lineWidth = 1;
-      ctx.stroke();
-
-      // Круглая шахта вентилятора
-      const fx = x + 23;
-      const fy = y + 25;
-      ctx.beginPath();
-      ctx.arc(fx, fy, 11.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#0c1d33';
-      ctx.fill();
-      ctx.strokeStyle = accent;
-      ctx.lineWidth = 1.2;
-      ctx.stroke();
-
-      // Плавно вращающиеся лопасти вентилятора
-      ctx.save();
-      ctx.translate(fx, fy);
-      ctx.rotate(prefersReduced ? 0.4 : tSec * 3.2);
-      ctx.fillStyle = '#7dd3fc';
-      for (let b = 0; b < 4; b++) {
-        ctx.rotate(Math.PI / 2);
+      for (let a = 0; a < 3; a++) {
+        const ang = (a * Math.PI) / 3;
+        const dx = Math.cos(ang) * 8.5;
+        const dy = Math.sin(ang) * 8.5;
         ctx.beginPath();
-        ctx.ellipse(4.8, 0, 4.5, 2.1, 0.25, 0, Math.PI * 2);
-        ctx.fill();
+        ctx.moveTo(cx - dx, cy - dy);
+        ctx.lineTo(cx + dx, cy + dy);
+        ctx.stroke();
       }
-      ctx.restore();
-
-      // Индикатор температуры справа
-      ctx.fillStyle = '#0a1626';
-      ctx.fillRect(x + 37, y + 12, 6, 26);
-      ctx.fillStyle = '#38bdf8';
-      ctx.fillRect(x + 38.5, y + 24, 3, 12);
-    } else if (type === 'cnc') {
-      // Промышленный станок / блок КИПиА с вращающимся приводом и шкалой
-      roundRect(x + 9, y + 8, 36, 34, 4);
-      ctx.fillStyle = isLight ? '#d6e5e8' : '#122c38';
-      ctx.fill();
-      ctx.strokeStyle = accent;
-      ctx.lineWidth = 1.1;
-      ctx.stroke();
-
-      // Вращающаяся шестерня привода
-      const gx = x + 22;
-      const gy = y + 27;
-      ctx.save();
-      ctx.translate(gx, gy);
-      ctx.rotate(prefersReduced ? 0 : tSec * 1.4);
-      ctx.strokeStyle = accent;
-      ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.arc(0, 0, 6.2, 0, Math.PI * 2);
+      ctx.arc(cx, cy, 2.3, 0, Math.PI * 2);
+      ctx.fill();
+    } else if (type === 'cnc') {
+      ctx.beginPath();
+      ctx.arc(cx, cy, 4, 0, Math.PI * 2);
       ctx.stroke();
       for (let a = 0; a < 8; a++) {
         const ang = (a * Math.PI) / 4;
         ctx.beginPath();
-        ctx.moveTo(Math.cos(ang) * 7, Math.sin(ang) * 7);
-        ctx.lineTo(Math.cos(ang) * 10, Math.sin(ang) * 10);
+        ctx.moveTo(cx + Math.cos(ang) * 6, cy + Math.sin(ang) * 6);
+        ctx.lineTo(cx + Math.cos(ang) * 8.8, cy + Math.sin(ang) * 8.8);
         ctx.stroke();
       }
-      ctx.restore();
-
-      // Цифровой датчик давления / частоты
-      ctx.fillStyle = '#091822';
-      ctx.fillRect(x + 34, y + 13, 8, 22);
-      const barH = 8 + Math.round((0.5 + 0.5 * Math.sin(tSec * 2.6)) * 10);
-      ctx.fillStyle = '#2dd4bf';
-      ctx.fillRect(x + 36, y + 33 - barH, 4, barH);
+    } else if (type === 'led') {
+      // Лаконичная иконка LED-лампы / светильника с лучами
+      ctx.beginPath();
+      ctx.arc(cx, cy - 1.5, 4.8, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.beginPath();
+      ctx.moveTo(cx - 2.5, cy + 6);
+      ctx.lineTo(cx + 2.5, cy + 6);
+      ctx.moveTo(cx - 1.8, cy + 8.5);
+      ctx.lineTo(cx + 1.8, cy + 8.5);
+      ctx.stroke();
+      for (let a = 0; a < 5; a++) {
+        const ang = -Math.PI * 0.92 + (a * Math.PI * 0.84) / 4;
+        ctx.beginPath();
+        ctx.moveTo(cx + Math.cos(ang) * 7.2, cy - 1.5 + Math.sin(ang) * 7.2);
+        ctx.lineTo(cx + Math.cos(ang) * 9.6, cy - 1.5 + Math.sin(ang) * 9.6);
+        ctx.stroke();
+      }
     }
+    ctx.restore();
+  };
+
+  // Реалистичный, но строгий и аккуратный металлический шкаф ГРЩ с кликабельными автоматами
+  const drawSwitchboard = (geo, isLight, tSec) => {
+    const { panelX: x, panelY: y, panelW: w, panelH: h, masterRect } = geo;
+    const anyOn = TARGETS.some((t) => t.on);
+
+    ctx.save();
+
+    // Мягкая архитектурная тень корпуса щита
+    ctx.shadowColor = isLight ? 'rgba(14, 42, 82, 0.14)' : 'rgba(0, 0, 0, 0.5)';
+    ctx.shadowBlur = 24;
+    ctx.shadowOffsetX = 4;
+    ctx.shadowOffsetY = 10;
+
+    // Корпус шкафа (строгий металлический градиент)
+    const bodyGrad = ctx.createLinearGradient(x, y, x + w, y + h);
+    if (isLight) {
+      bodyGrad.addColorStop(0, '#ffffff');
+      bodyGrad.addColorStop(0.55, '#f2f6fb');
+      bodyGrad.addColorStop(1, '#e3ecf6');
+    } else {
+      bodyGrad.addColorStop(0, '#162d4b');
+      bodyGrad.addColorStop(0.6, '#0f213a');
+      bodyGrad.addColorStop(1, '#0a1628');
+    }
+    roundRect(x, y, w, h, 11);
+    ctx.fillStyle = bodyGrad;
+    ctx.fill();
+
+    ctx.shadowColor = 'transparent';
+    ctx.lineWidth = 1.4;
+    ctx.strokeStyle = isLight ? 'rgba(24, 102, 184, 0.28)' : 'rgba(92, 192, 255, 0.36)';
+    ctx.stroke();
+
+    // Внутренняя тонкая рамка дверцы + 4 винта по углам
+    roundRect(x + 5, y + 5, w - 10, h - 10, 7);
+    ctx.strokeStyle = isLight ? 'rgba(255, 255, 255, 0.9)' : 'rgba(130, 195, 255, 0.1)';
+    ctx.lineWidth = 1;
+    ctx.stroke();
+
+    [[x + 10, y + 10], [x + w - 10, y + 10], [x + 10, y + h - 10], [x + w - 10, y + h - 10]].forEach(([sx, sy]) => {
+      ctx.beginPath();
+      ctx.arc(sx, sy, 1.8, 0, Math.PI * 2);
+      ctx.fillStyle = isLight ? '#9eb3ca' : '#35547a';
+      ctx.fill();
+    });
+
+    // Верхний цифровой дисплей анализатора сети (кликабелен: вкл/выкл все автоматы)
+    roundRect(masterRect.x, masterRect.y, masterRect.w, masterRect.h, 6);
+    ctx.fillStyle = '#091525';
+    ctx.fill();
+    ctx.strokeStyle = hoveredMaster
+      ? '#38bdf8'
+      : (isLight ? 'rgba(16, 54, 102, 0.24)' : 'rgba(92, 192, 255, 0.3)');
+    ctx.lineWidth = hoveredMaster ? 1.5 : 1;
+    ctx.stroke();
+
+    // Напряжение и живая суммарная мощность в кВт
+    ctx.fillStyle = anyOn ? '#4ade80' : '#64748b';
+    ctx.font = '700 10.5px "JetBrains Mono", monospace';
+    ctx.fillText(anyOn ? '380V' : 'OFF', masterRect.x + 10, masterRect.y + 20);
+
+    ctx.fillStyle = anyOn ? '#60c5ff' : '#64748b';
+    ctx.font = '700 10.5px "JetBrains Mono", monospace';
+    ctx.fillText(`${displayedKw.toFixed(1)} кВт`, masterRect.x + 48, masterRect.y + 20);
+
+    // Светодиод состояния щита
+    const ledX = masterRect.x + masterRect.w - 13;
+    const ledY = masterRect.y + 16;
+    if (anyOn) {
+      const pulse = 0.65 + 0.35 * Math.sin(tSec * 2.8);
+      const glow = ctx.createRadialGradient(ledX, ledY, 0, ledX, ledY, 8);
+      glow.addColorStop(0, `rgba(34, 211, 102, ${pulse})`);
+      glow.addColorStop(1, 'rgba(34, 211, 102, 0)');
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(ledX, ledY, 8, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.fillStyle = anyOn ? '#4ade80' : '#ef4444';
+    ctx.beginPath();
+    ctx.arc(ledX, ledY, 2.7, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Утопленная DIN-ниша для 5 автоматов
+    roundRect(x + 10, y + 51, w - 20, h - 76, 6);
+    ctx.fillStyle = isLight ? 'rgba(210, 224, 240, 0.55)' : 'rgba(5, 12, 22, 0.68)';
+    ctx.fill();
+
+    // 5 реалистичных кликабельных DIN-автоматов (QF1..QF5)
+    geo.branches.forEach((br, i) => {
+      const r = br.breakerRect;
+      const t = br.target;
+      const isHot = hoveredBranch === i;
+      const accent = isLight ? t.colorLight : t.colorDark;
+
+      const modGrad = ctx.createLinearGradient(r.x, r.y, r.x, r.y + r.h);
+      if (isLight) {
+        modGrad.addColorStop(0, '#ffffff');
+        modGrad.addColorStop(1, t.on ? '#edf3fa' : '#e2e8f0');
+      } else {
+        modGrad.addColorStop(0, t.on ? '#1c3759' : '#111e30');
+        modGrad.addColorStop(1, t.on ? '#132640' : '#0b1422');
+      }
+
+      roundRect(r.x, r.y, r.w, r.h, 5);
+      ctx.fillStyle = modGrad;
+      ctx.fill();
+      ctx.strokeStyle = isHot
+        ? accent
+        : (t.on
+          ? (isLight ? 'rgba(16, 54, 102, 0.2)' : 'rgba(92, 192, 255, 0.26)')
+          : (isLight ? 'rgba(100, 116, 139, 0.22)' : 'rgba(100, 116, 139, 0.2)'));
+      ctx.lineWidth = isHot ? 1.5 : 1;
+      ctx.stroke();
+
+      // Интерактивный тумблер-переключатель (сдвигается влево при OFF, вправо при ON)
+      const swX = r.x + 7;
+      const swY = r.y + 6;
+      const swW = 28;
+      const swH = 16;
+      roundRect(swX, swY, swW, swH, 3.5);
+      ctx.fillStyle = isLight ? '#d8e3ef' : '#0a1626';
+      ctx.fill();
+
+      const knobX = t.on ? swX + 13 : swX + 2;
+      roundRect(knobX, swY + 2, 13, 12, 2.5);
+      ctx.fillStyle = t.on ? accent : (isLight ? '#94a3b8' : '#475569');
+      ctx.fill();
+
+      // Лёгкий блик на рычаге автомата
+      roundRect(knobX + 2, swY + 3.2, 9, 3, 1);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
+      ctx.fill();
+
+      // Маркировка QF + номинал + статус ON/OFF
+      ctx.fillStyle = t.on ? (isLight ? '#0f172a' : '#f1f5f9') : (isLight ? '#94a3b8' : '#64748b');
+      ctx.font = '700 9.5px "JetBrains Mono", monospace';
+      ctx.fillText(`${t.qf} · ${t.rating}`, r.x + 41, r.y + 17);
+
+      ctx.fillStyle = t.on ? (isLight ? '#15803d' : '#4ade80') : (isLight ? '#94a3b8' : '#64748b');
+      ctx.font = '700 8.5px "JetBrains Mono", monospace';
+      ctx.fillText(t.on ? 'ON' : 'OFF', r.x + r.w - 24, r.y + 17);
+
+      // Клемма выхода кабеля справа на корпусе щита
+      ctx.fillStyle = t.on ? accent : (isLight ? '#94a3b8' : '#475569');
+      ctx.beginPath();
+      ctx.arc(x + w, br.startY, 3.2, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Подсказка внизу корпуса щита
+    ctx.fillStyle = isLight ? '#5c7490' : '#7d98b8';
+    ctx.font = '600 8.5px "JetBrains Mono", monospace';
+    ctx.fillText(geo.compact ? 'ГРЩ · 380V' : 'КЛИКНИТЕ АВТОМАТ QF1–QF5', x + 16, y + h - 9);
 
     ctx.restore();
   };
@@ -569,40 +537,52 @@
     lastNow = now;
     const tSec = now * 0.001;
 
+    // Плавный пересчёт кВт и яркости LED-освещения
+    const targetKw = TARGETS.reduce((acc, t) => acc + (t.on ? t.kw : 0), 0);
+    displayedKw += (targetKw - displayedKw) * Math.min(1, dt * 8);
+
+    const ledOn = TARGETS[4].on;
+    ledBrightness += ((ledOn ? 1.0 : 0.0) - ledBrightness) * Math.min(1, dt * 5.5);
+
     const isLight = document.documentElement.getAttribute('data-theme') === 'light';
     const geo = buildGeometry();
 
-    // Проверка наведения на любой из 4 приборов
-    let nextHover = -1;
-    if (mouse.active && !geo.compact) {
-      geo.branches.forEach((br, idx) => {
-        if (Math.hypot(mouse.x - br.endX, mouse.y - br.endY) < 62) {
-          nextHover = idx;
-        }
-      });
-    }
-    if (nextHover !== -1 && nextHover !== hoveredBranch) {
-      pulses.push({ branch: nextHover, t: 0, speed: 0.58, boost: true });
-    }
-    hoveredBranch = nextHover;
-
-    // 1. Чистый фон стены + тонкая инженерная разметка
+    // 1. Фон Hero + чертёжная сетка
     ctx.clearRect(0, 0, width, height);
     const bgGrad = ctx.createLinearGradient(0, 0, width, height);
     if (isLight) {
-      bgGrad.addColorStop(0, '#f7fafe');
+      bgGrad.addColorStop(0, '#f6f9fd');
       bgGrad.addColorStop(0.55, '#eff5fc');
-      bgGrad.addColorStop(1, '#e6effa');
+      bgGrad.addColorStop(1, '#e8f1fb');
     } else {
       bgGrad.addColorStop(0, '#060e1a');
       bgGrad.addColorStop(0.6, '#09172b');
-      bgGrad.addColorStop(1, '#0c1f3a');
+      bgGrad.addColorStop(1, '#0b1d36');
     }
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 
+    // Мягкое архитектурное LED-освещение в зоне схемы (реально включается и гаснет от QF5!)
+    if (ledBrightness > 0.01) {
+      const ledNode = geo.branches[4];
+      const lx = ledNode ? ledNode.endX - 40 : width * 0.8;
+      const ly = height * 0.48;
+      const ledGlow = ctx.createRadialGradient(lx, ly, 20, lx, ly, Math.max(width * 0.36, 360));
+      if (isLight) {
+        ledGlow.addColorStop(0, `rgba(250, 204, 21, ${0.14 * ledBrightness})`);
+        ledGlow.addColorStop(0.45, `rgba(56, 189, 248, ${0.07 * ledBrightness})`);
+        ledGlow.addColorStop(1, 'rgba(250, 204, 21, 0)');
+      } else {
+        ledGlow.addColorStop(0, `rgba(250, 204, 21, ${0.16 * ledBrightness})`);
+        ledGlow.addColorStop(0.45, `rgba(56, 189, 248, ${0.10 * ledBrightness})`);
+        ledGlow.addColorStop(1, 'rgba(250, 204, 21, 0)');
+      }
+      ctx.fillStyle = ledGlow;
+      ctx.fillRect(0, 0, width, height);
+    }
+
     const step = 44;
-    ctx.strokeStyle = isLight ? 'rgba(24, 110, 200, 0.05)' : 'rgba(56, 152, 245, 0.055)';
+    ctx.strokeStyle = isLight ? 'rgba(24, 110, 200, 0.055)' : 'rgba(56, 152, 245, 0.06)';
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (let x = 0; x < width; x += step) {
@@ -617,35 +597,64 @@
 
     ctx.save();
     if (geo.compact) {
-      ctx.globalAlpha = isLight ? 0.2 : 0.25;
+      ctx.globalAlpha = isLight ? 0.22 : 0.26;
     }
 
-    // 2. Объёмный вводной силовой кабель сверху в щит
-    drawRealisticCable(geo.feederPts, isLight, false, isLight ? '#1882e6' : '#5cc0ff');
-    if (!prefersReduced) {
-      const ft = (tSec * 0.45) % 1;
+    // 2. Вводная силовая линия сверху в щит
+    const anyOn = TARGETS.some((t) => t.on);
+    ctx.strokeStyle = isLight ? 'rgba(15, 111, 209, 0.28)' : 'rgba(92, 192, 255, 0.3)';
+    ctx.lineWidth = 2.4;
+    ctx.beginPath();
+    ctx.moveTo(geo.feederPts[0].x, geo.feederPts[0].y);
+    ctx.lineTo(geo.feederPts[1].x, geo.feederPts[1].y);
+    ctx.stroke();
+
+    if (!prefersReduced && anyOn) {
+      const ft = (tSec * 0.44) % 1;
       const fy = geo.feederPts[0].y + (geo.feederPts[1].y - geo.feederPts[0].y) * ft;
       const fx = geo.feederPts[0].x;
-      const fGlow = ctx.createRadialGradient(fx, fy, 0, fx, fy, 11);
-      fGlow.addColorStop(0, isLight ? '#1882e6' : '#5cc0ff');
-      fGlow.addColorStop(1, 'rgba(24, 130, 230, 0)');
-      ctx.fillStyle = fGlow;
+      const fGrad = ctx.createLinearGradient(fx, fy - 28, fx, fy + 4);
+      fGrad.addColorStop(0, 'rgba(24, 130, 230, 0)');
+      fGrad.addColorStop(1, isLight ? '#1882e6' : '#5cc0ff');
+      ctx.strokeStyle = fGrad;
+      ctx.lineWidth = 3;
       ctx.beginPath();
-      ctx.arc(fx, fy, 11, 0, Math.PI * 2);
-      ctx.fill();
+      ctx.moveTo(fx, Math.max(0, fy - 28));
+      ctx.lineTo(fx, fy);
+      ctx.stroke();
     }
 
-    // 3. Объёмные кабельные трассы от щита до каждого прибора
+    // 3. Чёткие кабельные трассы от щита до 5 узлов
     geo.branches.forEach((br, idx) => {
       const isHot = hoveredBranch === idx;
+      const isOn = br.target.on;
       const accent = isLight ? br.target.colorLight : br.target.colorDark;
-      drawRealisticCable(br.pts, isLight, isHot, accent);
+
+      ctx.save();
+      if (!isOn) {
+        ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = isLight ? 'rgba(100, 116, 139, 0.22)' : 'rgba(100, 116, 139, 0.24)';
+        ctx.lineWidth = 1.4;
+      } else {
+        ctx.strokeStyle = isHot
+          ? accent
+          : (isLight ? 'rgba(22, 68, 122, 0.21)' : 'rgba(92, 192, 255, 0.24)');
+        ctx.lineWidth = isHot ? 2.4 : 1.75;
+      }
+      strokeRoundedPath(br.pts, 12);
+      ctx.restore();
     });
 
-    // 4. Бегущие световые импульсы тока внутри/поверх кабелей
+    // 4. Бегущие импульсы тока (только по включённым линиям!)
     if (!prefersReduced) {
       for (let i = pulses.length - 1; i >= 0; i--) {
         const p = pulses[i];
+        const br = geo.branches[p.branch];
+        if (!br || !br.target.on) {
+          if (p.boost) pulses.splice(i, 1);
+          continue;
+        }
+
         p.t += p.speed * dt;
         if (p.t > 1) {
           if (p.boost) {
@@ -654,8 +663,7 @@
           }
           p.t -= 1;
         }
-        const br = geo.branches[p.branch];
-        if (!br) continue;
+
         const accent = isLight ? br.target.colorLight : br.target.colorDark;
         const tailLen = p.boost ? 0.14 : 0.095;
 
@@ -667,8 +675,8 @@
           const ptA = pointOnBranch(br, tA);
           const ptB = pointOnBranch(br, tB);
           ctx.strokeStyle = accent;
-          ctx.globalAlpha = (1 - s / 8) * (geo.compact ? 0.25 : (p.boost ? 0.98 : 0.85));
-          ctx.lineWidth = p.boost ? 3.8 : 2.8;
+          ctx.globalAlpha = (1 - s / 8) * (geo.compact ? 0.26 : (p.boost ? 0.96 : 0.8));
+          ctx.lineWidth = p.boost ? 3.4 : 2.5;
           ctx.beginPath();
           ctx.moveTo(ptA.x, ptA.y);
           ctx.lineTo(ptB.x, ptB.y);
@@ -676,48 +684,91 @@
         }
 
         const head = pointOnBranch(br, p.t);
-        const glow = ctx.createRadialGradient(head.x, head.y, 0, head.x, head.y, p.boost ? 16 : 12);
+        const glow = ctx.createRadialGradient(head.x, head.y, 0, head.x, head.y, p.boost ? 14 : 10);
         glow.addColorStop(0, accent);
-        glow.addColorStop(1, `rgba(${br.target.glowRgba}, 0)`);
-        ctx.globalAlpha = geo.compact ? 0.25 : 0.85;
+        glow.addColorStop(1, 'rgba(24, 130, 230, 0)');
+        ctx.globalAlpha = geo.compact ? 0.24 : 0.8;
         ctx.fillStyle = glow;
         ctx.beginPath();
-        ctx.arc(head.x, head.y, p.boost ? 16 : 12, 0, Math.PI * 2);
+        ctx.arc(head.x, head.y, p.boost ? 14 : 10, 0, Math.PI * 2);
         ctx.fill();
 
         ctx.globalAlpha = geo.compact ? 0.35 : 1;
         ctx.fillStyle = '#ffffff';
         ctx.beginPath();
-        ctx.arc(head.x, head.y, 2.3, 0, Math.PI * 2);
+        ctx.arc(head.x, head.y, 2.2, 0, Math.PI * 2);
         ctx.fill();
         ctx.restore();
       }
     }
 
-    // 5. Металлический ГРЩ с вольтметром и автоматами
+    // 5. Реалистичный интерактивный щит ГРЩ
     drawSwitchboard(geo, isLight, tSec);
 
-    // 6. 4 псевдореальных объёмных устройства + подписи справа
+    // 6. 5 чистых круглых узлов потребителей (в строгом стиле сайта)
     geo.branches.forEach((br, idx) => {
       const isHot = hoveredBranch === idx;
-      drawEquipmentUnit(br, isLight, isHot, tSec);
+      const isOn = br.target.on;
+      const accent = isOn
+        ? (isLight ? br.target.colorLight : br.target.colorDark)
+        : (isLight ? '#94a3b8' : '#475569');
+      const r = 20;
+
+      ctx.save();
+
+      // Для LED-узла мягкое свечение вокруг, когда включён
+      if (br.target.id === 'led' && ledBrightness > 0.05) {
+        const lGlow = ctx.createRadialGradient(br.endX, br.endY, 6, br.endX, br.endY, 34);
+        lGlow.addColorStop(0, `rgba(250, 204, 21, ${0.34 * ledBrightness})`);
+        lGlow.addColorStop(1, 'rgba(250, 204, 21, 0)');
+        ctx.fillStyle = lGlow;
+        ctx.beginPath();
+        ctx.arc(br.endX, br.endY, 34, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      if (isHot) {
+        ctx.strokeStyle = accent;
+        ctx.globalAlpha = 0.26;
+        ctx.lineWidth = 6;
+        ctx.beginPath();
+        ctx.arc(br.endX, br.endY, r + 4, 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.globalAlpha = 1;
+      }
+
+      ctx.beginPath();
+      ctx.arc(br.endX, br.endY, r, 0, Math.PI * 2);
+      ctx.fillStyle = isLight
+        ? (isOn ? '#ffffff' : '#eef2f6')
+        : (isOn ? '#0d203b' : '#0a1422');
+      ctx.fill();
+      ctx.lineWidth = isHot ? 2 : 1.5;
+      ctx.strokeStyle = isHot
+        ? accent
+        : (isOn
+          ? (isLight ? 'rgba(16, 54, 102, 0.22)' : 'rgba(92, 192, 255, 0.34)')
+          : (isLight ? 'rgba(100, 116, 139, 0.24)' : 'rgba(100, 116, 139, 0.22)'));
+      ctx.stroke();
+
+      drawTargetIcon(br.target.id, br.endX, br.endY, accent);
 
       if (!geo.compact) {
-        ctx.save();
-        ctx.fillStyle = isLight ? '#0b172a' : '#f1f5f9';
-        ctx.font = '800 10.5px "Manrope", sans-serif';
-        ctx.fillText(br.target.label, br.endX + 36, br.endY - 3);
+        ctx.fillStyle = isOn ? (isLight ? '#0b172a' : '#f1f5f9') : (isLight ? '#94a3b8' : '#64748b');
+        ctx.font = '700 10.5px "Manrope", sans-serif';
+        ctx.fillText(br.target.label, br.endX + r + 11, br.endY - 2);
 
-        ctx.fillStyle = isLight ? '#556c87' : '#8aa5c4';
+        ctx.fillStyle = isOn ? (isLight ? '#5c728c' : '#8aa5c4') : (isLight ? '#94a3b8' : '#64748b');
         ctx.font = '600 9.5px "JetBrains Mono", monospace';
-        ctx.fillText(br.target.sub, br.endX + 36, br.endY + 12);
-        ctx.restore();
+        ctx.fillText(isOn ? br.target.sub : 'ЛИНИЯ ОБЕСТОЧЕНА', br.endX + r + 11, br.endY + 12);
       }
+
+      ctx.restore();
     });
 
     ctx.restore();
 
-    // Плавный переход в фон страницы внизу
+    // Плавный переход в фон страницы снизу
     const fade = ctx.createLinearGradient(0, height - 56, 0, height);
     fade.addColorStop(0, isLight ? 'rgba(244, 247, 251, 0)' : 'rgba(6, 14, 26, 0)');
     fade.addColorStop(1, isLight ? 'rgba(244, 247, 251, 0.96)' : 'rgba(6, 14, 26, 0.96)');
