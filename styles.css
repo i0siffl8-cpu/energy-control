@@ -553,32 +553,494 @@ ul {
    ========================================================================== */
 
 .hero {
-  padding: calc(var(--header-h) + 74px) 0 64px;
+  padding: calc(var(--header-h) + 56px) 0 54px;
   position: relative;
   overflow: hidden;
   border-bottom: 1px solid var(--border-subtle);
 }
 
-.hero-webgl-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  pointer-events: none;
-  z-index: 0;
-  opacity: 0;
-  transition: opacity 0.6s ease;
-}
-
-.hero-webgl-canvas.ready {
-  opacity: 1;
+.hero-split {
+  display: grid;
+  grid-template-columns: 1.02fr 0.98fr;
+  gap: 44px;
+  align-items: center;
+  margin-bottom: 42px;
 }
 
 .hero-stage {
   position: relative;
   z-index: 2;
   max-width: 660px;
+}
+
+/* ==========================================================================
+   2.1. Фронтальный интерактивный электрощит (вид прямо, 6 групп + ввод)
+   ========================================================================== */
+
+.ec-panel-wrap {
+  position: relative;
+  z-index: 2;
+}
+
+.ec-panel-wrap::before {
+  content: '';
+  position: absolute;
+  inset: -18px;
+  border-radius: 28px;
+  background: radial-gradient(circle at 50% 0%, rgba(250, 204, 21, 0.22) 0%, rgba(24, 130, 230, 0.12) 48%, transparent 74%);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.45s ease;
+  z-index: -1;
+}
+
+.ec-panel-wrap[data-led="on"]::before {
+  opacity: 1;
+}
+
+.ec-panel {
+  position: relative;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #132846 0%, #0d1d35 100%);
+  border: 1px solid rgba(92, 192, 255, 0.28);
+  padding: 18px 18px 14px;
+  box-shadow:
+    0 22px 48px rgba(0, 0, 0, 0.42),
+    inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  overflow: hidden;
+}
+
+.ec-panel-led-bar {
+  position: absolute;
+  top: 0;
+  left: 20px;
+  right: 20px;
+  height: 3px;
+  border-radius: 0 0 4px 4px;
+  background: linear-gradient(90deg, rgba(250, 204, 21, 0.15) 0%, #fde047 50%, rgba(250, 204, 21, 0.15) 100%);
+  box-shadow: 0 2px 18px rgba(250, 204, 21, 0.7);
+  opacity: 0.08;
+  transition: opacity 0.35s ease, box-shadow 0.35s ease;
+}
+
+.ec-panel-wrap[data-led="on"] .ec-panel-led-bar {
+  opacity: 1;
+}
+
+/* Верхняя панель: вводной автомат QF0 + цифровой анализатор */
+.ec-panel-top {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 12px;
+  align-items: stretch;
+  margin-bottom: 14px;
+}
+
+.ec-master-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: rgba(8, 19, 36, 0.85);
+  border: 1px solid rgba(92, 192, 255, 0.24);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+
+.ec-master-btn:hover {
+  border-color: var(--sky-accent);
+}
+
+.ec-master-switch {
+  width: 24px;
+  height: 36px;
+  border-radius: 5px;
+  background: #060e19;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  padding: 3px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+
+.ec-master-btn.is-on .ec-master-switch {
+  justify-content: flex-start;
+}
+
+.ec-master-lever {
+  width: 100%;
+  height: 15px;
+  border-radius: 3px;
+  background: #64748b;
+  transition: background 0.18s ease, box-shadow 0.18s ease;
+}
+
+.ec-master-btn.is-on .ec-master-lever {
+  background: linear-gradient(180deg, #ef4444 0%, #b91c1c 100%);
+  box-shadow: 0 2px 6px rgba(239, 68, 68, 0.45);
+}
+
+.ec-master-meta strong {
+  display: block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #ffffff;
+  line-height: 1.2;
+}
+
+.ec-master-meta small {
+  display: block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.68rem;
+  font-weight: 600;
+  color: #94a3b8;
+  margin-top: 2px;
+}
+
+.ec-master-btn.is-on .ec-master-meta small {
+  color: #4ade80;
+}
+
+.ec-meter {
+  background: #071221;
+  border: 1px solid rgba(56, 152, 245, 0.28);
+  border-radius: 10px;
+  padding: 8px 12px;
+  display: flex;
+  align-items: center;
+}
+
+.ec-meter-row {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr) 1.35fr;
+  gap: 8px;
+  align-items: center;
+}
+
+.ec-meter-cell small {
+  display: block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  color: #64748b;
+  line-height: 1.1;
+  margin-bottom: 2px;
+}
+
+.ec-meter-cell strong {
+  display: block;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #4ade80;
+  line-height: 1.15;
+}
+
+.ec-meter-cell.is-kw {
+  padding-left: 10px;
+  border-left: 1px solid rgba(56, 152, 245, 0.22);
+  text-align: right;
+}
+
+.ec-meter-cell.is-kw strong {
+  color: #5cc0ff;
+  font-size: 0.94rem;
+}
+
+.ec-panel.is-off .ec-meter-cell strong {
+  color: #475569;
+}
+
+/* DIN-ниша с 6 реальными модульными автоматами в ряд */
+.ec-din-bay {
+  position: relative;
+  background: rgba(6, 14, 26, 0.68);
+  border: 1px solid rgba(56, 139, 230, 0.18);
+  border-radius: 12px;
+  padding: 14px 10px 10px;
+}
+
+.ec-din-rail {
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: 76px;
+  height: 14px;
+  background: linear-gradient(180deg, #475569 0%, #94a3b8 48%, #334155 100%);
+  opacity: 0.45;
+  border-radius: 2px;
+  pointer-events: none;
+}
+
+.ec-breakers-row {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+
+/* Один реальный модульный автомат (вид прямо) */
+.ec-breaker {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 7px 4px 8px;
+  border-radius: 7px;
+  background: linear-gradient(180deg, #f8fafc 0%, #e7eef6 100%);
+  border: 1px solid #cbd5e1;
+  box-shadow:
+    0 4px 10px rgba(0, 0, 0, 0.25),
+    inset 0 1px 0 #ffffff;
+  cursor: pointer;
+  transition: transform 0.14s ease, box-shadow 0.18s ease, border-color 0.18s ease, filter 0.18s ease;
+  user-select: none;
+}
+
+.ec-breaker:hover,
+.ec-breaker.is-hovered {
+  transform: translateY(-2px);
+  border-color: #1882e6;
+  box-shadow: 0 8px 18px rgba(24, 130, 230, 0.24), inset 0 1px 0 #ffffff;
+}
+
+.ec-breaker:active {
+  transform: translateY(0);
+}
+
+.ec-breaker:not(.is-on) {
+  background: linear-gradient(180deg, #e5ebf2 0%, #d4dde8 100%);
+  filter: saturate(0.65);
+}
+
+.ec-b-screw {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 35%, #cbd5e1 0%, #64748b 100%);
+  border: 1px solid #475569;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.ec-b-screw::after {
+  content: '';
+  position: absolute;
+  left: 2px;
+  right: 2px;
+  top: 4px;
+  height: 1.5px;
+  background: #334155;
+  transform: rotate(-28deg);
+}
+
+.ec-b-strip {
+  width: calc(100% - 8px);
+  height: 4px;
+  border-radius: 2px;
+  margin: 6px 0 5px;
+  background: var(--b-accent, #1882e6);
+}
+
+.ec-b-code {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 800;
+  color: #0f172a;
+  line-height: 1.1;
+}
+
+.ec-b-rating {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  font-weight: 600;
+  color: #64748b;
+  margin-bottom: 6px;
+}
+
+/* Окошко состояния контактов I (красный = замкнуто) / O (зелёный = разомкнуто) как у ABB/Schneider */
+.ec-b-flag {
+  width: 24px;
+  height: 12px;
+  border-radius: 2.5px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.62rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 6px;
+  background: #16a34a;
+  color: #ffffff;
+  transition: background 0.16s ease;
+}
+
+.ec-breaker.is-on .ec-b-flag {
+  background: #dc2626;
+}
+
+/* Прорезь и физический рычаг-тумблер (вверх = ON, вниз = OFF) */
+.ec-b-slot {
+  width: 30px;
+  height: 40px;
+  border-radius: 4px;
+  background: linear-gradient(180deg, #94a3b8 0%, #cbd5e1 50%, #94a3b8 100%);
+  box-shadow: inset 0 2px 5px rgba(15, 23, 42, 0.42);
+  padding: 3px;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  margin-bottom: 7px;
+  position: relative;
+}
+
+.ec-breaker.is-on .ec-b-slot {
+  justify-content: flex-start;
+}
+
+.ec-b-lever {
+  width: 100%;
+  height: 17px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, #334155 0%, #0f172a 100%);
+  box-shadow:
+    0 3px 5px rgba(0, 0, 0, 0.35),
+    inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: background 0.16s ease, box-shadow 0.16s ease;
+}
+
+.ec-breaker.is-on .ec-b-lever {
+  background: linear-gradient(180deg, #1e293b 0%, #0f172a 65%, var(--b-accent, #1882e6) 100%);
+  box-shadow:
+    0 -1px 4px rgba(0, 0, 0, 0.22),
+    0 4px 7px rgba(0, 0, 0, 0.32),
+    inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+/* Фирменные цвета 6 групп */
+.tone-led  { --b-accent: #eab308; }
+.tone-pc   { --b-accent: #1882e6; }
+.tone-oven { --b-accent: #ea580c; }
+.tone-vent { --b-accent: #14b8a6; }
+.tone-cold { --b-accent: #0ea5e9; }
+.tone-cnc  { --b-accent: #10b981; }
+
+/* Маркировочная лента групп под автоматами */
+.ec-labels-row {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+}
+
+.ec-label-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 3px;
+  border-radius: 6px;
+  background: rgba(15, 34, 62, 0.85);
+  border: 1px solid rgba(56, 139, 230, 0.2);
+  cursor: pointer;
+  text-align: center;
+  transition: border-color 0.18s ease, background 0.18s ease, opacity 0.18s ease;
+}
+
+.ec-label-item:hover,
+.ec-label-item.is-hovered {
+  border-color: var(--b-accent, #1882e6);
+}
+
+.ec-label-item:not(.is-on) {
+  opacity: 0.48;
+}
+
+.ec-label-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--b-accent, #1882e6);
+  box-shadow: 0 0 8px var(--b-accent, #1882e6);
+  margin-bottom: 2px;
+}
+
+.ec-label-item:not(.is-on) .ec-label-dot {
+  background: #64748b;
+  box-shadow: none;
+}
+
+.ec-label-item strong {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #f1f5f9;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.ec-label-item small {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 0.6rem;
+  font-weight: 600;
+  color: #94a3b8;
+  line-height: 1.1;
+}
+
+/* Нижняя шильда щита */
+.ec-panel-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 12px;
+  padding-top: 10px;
+  border-top: 1px solid rgba(56, 139, 230, 0.16);
+}
+
+.ec-panel-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-secondary);
+}
+
+.ec-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #22c55e;
+  box-shadow: 0 0 8px rgba(34, 197, 94, 0.7);
+  flex-shrink: 0;
+}
+
+.ec-panel.is-off .ec-status-dot {
+  background: #ef4444;
+  box-shadow: 0 0 8px rgba(239, 68, 68, 0.7);
+}
+
+.ec-reset-btn {
+  padding: 5px 11px;
+  border-radius: 6px;
+  background: rgba(24, 130, 230, 0.18);
+  border: 1px solid rgba(92, 192, 255, 0.36);
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background 0.18s ease;
+}
+
+.ec-reset-btn:hover {
+  background: var(--blue-brand);
 }
 
 .hero-eyebrow {
@@ -2406,6 +2868,7 @@ ul {
 
 @media (max-width: 960px) {
   .hero-grid,
+  .hero-split,
   .kipia-grid,
   .switchboard-grid,
   .illus-row,
@@ -2517,6 +2980,20 @@ ul {
 
   .footer-bottom {
     padding-right: 0;
+  }
+
+  .ec-panel-top {
+    grid-template-columns: 1fr;
+  }
+
+  .ec-breakers-row,
+  .ec-labels-row {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+  }
+
+  .ec-din-rail {
+    display: none;
   }
 }
 
@@ -2661,6 +3138,60 @@ ul {
 
 [data-theme="light"] .hero {
   border-bottom-color: rgba(16, 54, 102, 0.12);
+}
+
+[data-theme="light"] .ec-panel {
+  background: linear-gradient(180deg, #ffffff 0%, #edf3fa 100%);
+  border-color: rgba(16, 54, 102, 0.2);
+  box-shadow:
+    0 18px 42px rgba(10, 30, 60, 0.1),
+    inset 0 1px 0 #ffffff;
+}
+
+[data-theme="light"] .ec-master-btn {
+  background: #f5f8fc;
+  border-color: rgba(16, 54, 102, 0.18);
+}
+
+[data-theme="light"] .ec-master-meta strong {
+  color: #0b172a;
+}
+
+[data-theme="light"] .ec-master-btn.is-on .ec-master-meta small {
+  color: #15803d;
+}
+
+[data-theme="light"] .ec-din-bay {
+  background: #e1eaf5;
+  border-color: rgba(16, 54, 102, 0.14);
+}
+
+[data-theme="light"] .ec-label-item {
+  background: #ffffff;
+  border-color: rgba(16, 54, 102, 0.14);
+}
+
+[data-theme="light"] .ec-label-item strong {
+  color: #0b172a;
+}
+
+[data-theme="light"] .ec-label-item small {
+  color: #5b728c;
+}
+
+[data-theme="light"] .ec-panel-foot {
+  border-top-color: rgba(16, 54, 102, 0.12);
+}
+
+[data-theme="light"] .ec-reset-btn {
+  background: #e6f1fc;
+  border-color: rgba(24, 130, 230, 0.35);
+  color: #0f56a3;
+}
+
+[data-theme="light"] .ec-reset-btn:hover {
+  background: #1882e6;
+  color: #ffffff;
 }
 
 [data-theme="light"] .hero-pillars-strip {
