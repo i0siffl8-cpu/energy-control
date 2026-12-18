@@ -36,7 +36,7 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600&family=Manrope:wght@400;500;600;700;800&family=Montserrat:ital,wght@0,700;0,800;1,800&display=swap" rel="stylesheet" />
   <link rel="preload" as="image" href="assets/figma/hero-control-room.jpg" fetchpriority="high" />
 
-  <link rel="stylesheet" href="styles.css?v=4" />
+  <link rel="stylesheet" href="styles.css?v=5" />
   <script>try{if(localStorage.getItem('ec-theme')==='light')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 
   <!-- Структурированные данные Schema.org (JSON-LD) -->
@@ -131,8 +131,8 @@
       </a>
 
       <nav class="top-nav" aria-label="Основное меню">
-        <a href="#top">О компании</a>
-        <a href="#electricity-dept">Направления</a>
+        <a href="#top" class="is-active">О компании</a>
+        <a href="#electricity-dept">Услуги</a>
         <div class="nav-dropdown">
           <button type="button" class="nav-dropdown-trigger" aria-haspopup="true">
             Решения
@@ -193,7 +193,13 @@
   </header>
 
   <div class="mobile-drawer" id="mobileDrawer" aria-label="Мобильное меню">
-    <div class="drawer-section-label">Направления услуг</div>
+    <div class="drawer-section-label">Отраслевые решения</div>
+    <div class="drawer-meta-links" style="grid-template-columns: 1fr 1fr;">
+      <a href="clubs/">Компьютерным клубам →</a>
+      <a href="restaurants/">Ресторанам и кафе →</a>
+    </div>
+
+    <div class="drawer-section-label">Инженерные направления</div>
     <div class="drawer-services">
       <a href="#kipia" class="drawer-service-link tone-kipia">
         <span class="drawer-icon"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M7 12h2.5l2-4 3 8 2-4H19"/></svg></span>
@@ -232,17 +238,11 @@
       </a>
     </div>
 
-    <div class="drawer-section-label">Отраслевые решения</div>
-    <div class="drawer-meta-links" style="grid-template-columns: 1fr 1fr;">
-      <a href="clubs/">Компьютерным клубам →</a>
-      <a href="restaurants/">Ресторанам и кафе →</a>
-    </div>
-
-    <div class="drawer-section-label">Разделы</div>
+    <div class="drawer-section-label">Навигация</div>
     <div class="drawer-meta-links">
+      <a href="#top" class="is-active">Главная</a>
       <a href="#workflow">Порядок работы</a>
-      <a href="#faq">Частые вопросы</a>
-      <a href="#contacts">Контакты и заявка</a>
+      <a href="#contacts">Контакты</a>
     </div>
 
     <div class="drawer-actions">
@@ -1365,12 +1365,59 @@
 
   <!-- ==================== FOOTER ==================== -->
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <a href="#top" class="brand-logo" aria-label="Energy Control">
-        <span class="brand-wordmark"><span>ENERGY</span><span>CONTROL</span></span>
-        <img src="assets/figma/logo-mark.svg" alt="" class="brand-mark" aria-hidden="true" decoding="async" />
-      </a>
-      <p class="footer-copy">© 2026 Energy Control — Монтаж, наладка и технический сервис инженерных систем для бизнеса.</p>
+    <div class="container">
+      <div class="footer-grid">
+        <div class="footer-brand-col">
+          <a href="#top" class="brand-logo" aria-label="Energy Control — На главную">
+            <span class="brand-wordmark"><span>ENERGY</span><span>CONTROL</span></span>
+            <img src="assets/figma/logo-mark.svg" alt="" class="brand-mark" aria-hidden="true" decoding="async" />
+          </a>
+          <p class="footer-desc">Монтаж, наладка и технический сервис инженерных систем для коммерческих и промышленных объектов.</p>
+          <span class="footer-badge">Работаем по договору · Гарантия на работы</span>
+        </div>
+
+        <div>
+          <div class="footer-col-title">Направления</div>
+          <ul class="footer-links">
+            <li><a href="#kipia">КИПиА и автоматика</a></li>
+            <li><a href="#electro">Электрика и сборка щитов</a></li>
+            <li><a href="#lowcurrent">Слаботочные системы</a></li>
+            <li><a href="#ventilation">Вентиляция и воздуховоды</a></li>
+            <li><a href="#refrigeration">Холодильное оборудование</a></li>
+            <li><a href="#water">Водоснабжение и котельные</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-col-title">Решения и сайт</div>
+          <ul class="footer-links">
+            <li><a href="clubs/">Компьютерным клубам</a></li>
+            <li><a href="restaurants/">Ресторанам и кафе</a></li>
+            <li><a href="#workflow">Порядок работы</a></li>
+            <li><a href="#faq">Частые вопросы</a></li>
+          </ul>
+        </div>
+
+        <div>
+          <div class="footer-col-title">Связаться</div>
+          <div class="footer-phone-row">
+            <a href="tel:+77473027242" class="footer-phone">+7 747 302 72 42</a>
+            <button type="button" class="footer-copy-btn copy-trigger" data-copy="+7 747 302 72 42" title="Скопировать номер" aria-label="Скопировать номер телефона">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+            </button>
+          </div>
+          <div class="footer-socials">
+            <a href="https://wa.me/77473027242" target="_blank" rel="noopener noreferrer" class="footer-social-link wa">WhatsApp — написать инженеру</a>
+            <a href="https://t.me/Energy_Control_bot" target="_blank" rel="noopener noreferrer" class="footer-social-link tg">Telegram — @Energy_Control_bot</a>
+            <a href="https://instagram.com/Energycontrol.kz" target="_blank" rel="noopener noreferrer" class="footer-social-link ig">Instagram — @Energycontrol.kz</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom">
+        <p class="footer-copy">© 2026 Energy Control. Технический сервис для бизнеса.</p>
+        <a href="#top" class="footer-top-link">Наверх ↑</a>
+      </div>
     </div>
   </footer>
 
