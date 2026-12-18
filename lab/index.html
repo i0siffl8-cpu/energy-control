@@ -13,6 +13,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;600;700&family=Manrope:wght@400;500;600;700;800&family=Montserrat:ital,wght@0,700;0,800;1,800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../styles.css?v=17" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
   <script>try{if(localStorage.getItem('ec-theme')!=='dark')document.documentElement.setAttribute('data-theme','light');}catch(e){}</script>
 
   <style>
@@ -641,14 +642,261 @@
       cursor: pointer;
     }
 
+    /* ==================== HERO С ЛЮДЬМИ (СРАВНЕНИЕ 3 НИШ) ==================== */
+    .hero-lab-controls {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+    .hero-lab-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .hero-lab-stage {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      min-height: 460px;
+      display: flex;
+      align-items: center;
+      border: 1px solid var(--border-strong);
+      background: #071222;
+      box-shadow: 0 22px 50px rgba(8, 22, 42, 0.22);
+    }
+    .hero-lab-bg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center 22%;
+      transition: opacity 0.3s ease, transform 0.45s ease;
+    }
+    .hero-lab-scrim {
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(95deg, rgba(6, 15, 29, 0.92) 0%, rgba(6, 15, 29, 0.78) 44%, rgba(6, 15, 29, 0.28) 72%, rgba(6, 15, 29, 0.14) 100%);
+      pointer-events: none;
+    }
+    .hero-lab-content {
+      position: relative;
+      z-index: 2;
+      padding: 46px 48px;
+      max-width: 600px;
+      color: #ffffff;
+    }
+    .hero-lab-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #7dd3fc;
+      margin-bottom: 14px;
+    }
+    .hero-lab-content h3 {
+      font-size: clamp(1.7rem, 3vw, 2.45rem);
+      font-weight: 800;
+      line-height: 1.12;
+      margin-bottom: 14px;
+      color: #ffffff;
+    }
+    .hero-lab-content p {
+      font-size: 0.98rem;
+      line-height: 1.55;
+      color: rgba(226, 232, 240, 0.92);
+      margin-bottom: 22px;
+    }
+    .hero-lab-cta-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .hero-lab-wa {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 22px;
+      border-radius: 10px;
+      background: #22c55e;
+      color: #ffffff;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+    .hero-lab-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 12px 18px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      color: #ffffff;
+      font-weight: 600;
+      font-size: 0.9rem;
+      backdrop-filter: blur(8px);
+    }
+    .hero-lab-person-tag {
+      position: absolute;
+      right: 18px;
+      bottom: 18px;
+      z-index: 2;
+      padding: 8px 14px;
+      border-radius: 10px;
+      background: rgba(6, 15, 29, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(8px);
+      color: #e2e8f0;
+      font-size: 0.8rem;
+      font-weight: 600;
+      max-width: 300px;
+    }
+    .hero-lab-person-tag strong {
+      display: block;
+      color: #ffffff;
+      font-size: 0.84rem;
+    }
+    .hero-lab-meta {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+      margin-top: 18px;
+    }
+    .hero-lab-variants {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .hero-var-card {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 2px solid var(--border-subtle);
+      background: var(--bg-card);
+      cursor: pointer;
+      padding: 0;
+      text-align: left;
+      transition: all 0.2s ease;
+    }
+    .hero-var-card.active {
+      border-color: var(--sky-accent);
+      box-shadow: 0 8px 24px rgba(14, 134, 212, 0.22);
+    }
+    .hero-var-card img {
+      width: 100%;
+      aspect-ratio: 16 / 10;
+      object-fit: cover;
+      object-position: center 20%;
+      display: block;
+    }
+    .hero-var-card span {
+      display: block;
+      padding: 8px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-white);
+      line-height: 1.3;
+    }
+
+    /* ==================== КАРТА АЛМАТЫ ==================== */
+    .almaty-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+    .almaty-map-shell {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      min-height: 460px;
+      display: flex;
+      flex-direction: column;
+    }
+    #almatyLeafletMap {
+      width: 100%;
+      flex: 1;
+      min-height: 430px;
+      z-index: 1;
+    }
+    .almaty-map-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border-subtle);
+      font-size: 0.82rem;
+      color: var(--text-secondary);
+    }
+    .almaty-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    .almaty-dot {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+    }
+    .almaty-dot i {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+    .almaty-use-card {
+      padding: 14px 16px;
+      border-radius: 12px;
+      border: 1px solid var(--border-subtle);
+      background: rgba(24, 130, 230, 0.05);
+      margin-bottom: 12px;
+    }
+    .almaty-use-card strong {
+      display: block;
+      font-size: 0.92rem;
+      color: var(--text-white);
+      margin-bottom: 4px;
+    }
+    .almaty-use-card p {
+      font-size: 0.84rem;
+      color: var(--text-secondary);
+      line-height: 1.5;
+      margin: 0;
+    }
+    .almaty-use-card.active {
+      border-color: var(--sky-accent);
+      background: rgba(24, 130, 230, 0.12);
+    }
+    .ec-pin {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 3px solid #ffffff;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.35);
+    }
+
     @media (max-width: 1120px) {
       .stock-grid { grid-template-columns: repeat(3, 1fr); }
     }
     @media (max-width: 900px) {
       .stock-grid { grid-template-columns: repeat(2, 1fr); }
-      .ba-grid, .tz-wrap, .risk-grid, .cases-grid, .sla-grid, .check-wrap, .ideas-grid {
+      .ba-grid, .tz-wrap, .risk-grid, .cases-grid, .sla-grid, .check-wrap, .ideas-grid, .hero-lab-meta, .almaty-grid {
         grid-template-columns: 1fr;
       }
+      .hero-lab-content { padding: 30px 24px; }
+      .hero-lab-stage { min-height: 410px; }
     }
     @media (max-width: 560px) {
       .stock-grid { grid-template-columns: 1fr; }
@@ -665,9 +913,10 @@
       </a>
       <nav class="top-nav" aria-label="Навигация мастерской">
         <a href="../">← На основной сайт</a>
-        <a href="#stocks">Фото-стоки</a>
-        <a href="#prototypes">Прототипы фишек</a>
-        <a href="#strategy">Банк идей и SEO</a>
+        <a href="#hero-people">Hero с людьми</a>
+        <a href="#almaty-map">Карта Алматы</a>
+        <a href="#stocks">Фото-стоки (42)</a>
+        <a href="#prototypes">Прототипы</a>
       </nav>
       <div class="header-cta">
         <button type="button" class="theme-toggle" id="themeToggle" aria-label="Переключить тему" title="Переключить тему">
@@ -685,44 +934,142 @@
         <div class="lab-badge">Закрытая техническая страница · noindex · только для вас</div>
         <h1>Energy Control Lab — стоки, прототипы фишек и идеи роста</h1>
         <p>
-          Здесь собраны 26 отобранных стоковых и референсных фотографий по всем вашим услугам (можно открыть крупно и скопировать URL в 1 клик), 6 живых рабочих UI-прототипов, которые можно пощёлкать прямо сейчас, и подробный план развития сайта. Всё, что понравится — перенесём на боевые страницы.
+          Здесь собраны 42 проверенных фото по всем услугам (включая инженеров в работе и управляющих в интерьерах), интерактивный тест Hero-экранов с людьми для 3 ниш, живая карта Алматы с 3 сценариями применения, 6 рабочих UI-прототипов и план развития сайта.
         </p>
       </div>
     </section>
 
     <div class="lab-subnav">
       <div class="container lab-subnav-row">
-        <a href="#stocks">1. Галерея стоков (26)</a>
-        <a href="#before-after">2. Слайдер До/После</a>
-        <a href="#tz-builder">3. Конструктор ТЗ</a>
-        <a href="#risk-map">4. Карта рисков</a>
-        <a href="#cases">5. Шаблон кейсов</a>
-        <a href="#sla">6. Тарифы сервиса (SLA)</a>
-        <a href="#checklist">7. Чек-лист запуска</a>
-        <a href="#strategy">8. Стратегия, SEO и Reels</a>
+        <a href="#hero-people">1. Hero с людьми (3 ниши)</a>
+        <a href="#almaty-map">2. Карта Алматы</a>
+        <a href="#stocks">3. Галерея стоков (42)</a>
+        <a href="#before-after">4. Слайдер До/После</a>
+        <a href="#tz-builder">5. Конструктор ТЗ</a>
+        <a href="#risk-map">6. Карта рисков</a>
+        <a href="#cases">7. Шаблон кейсов</a>
+        <a href="#sla">8. Тарифы (SLA)</a>
+        <a href="#checklist">9. Чек-лист</a>
+        <a href="#strategy">10. Стратегия и Reels</a>
       </div>
     </div>
+
+    <!-- ==================== НОВЫЙ БЛОК: HERO С ЖИВЫМИ ЛЮДЬМИ ==================== -->
+    <section class="lab-section" id="hero-people">
+      <div class="container">
+        <div class="lab-sec-head">
+          <div>
+            <div class="lab-eyebrow">Новинка · Тест концепции «Живой человек на первом экране»</div>
+            <h2>Как смотрятся Hero-фоны с управляющими и сотрудниками</h2>
+          </div>
+          <p class="lab-sec-note">Переключайте ниши и сравнивайте живой кадр с человеком против «пустого» интерьера. Сразу видно, как читается заголовок и какое настроение даёт лицо в кадре.</p>
+        </div>
+
+        <div class="hero-lab-controls">
+          <div class="hero-lab-tabs" id="heroNicheTabs">
+            <button type="button" class="filter-btn active" data-niche="rest">Рестораны и кафе</button>
+            <button type="button" class="filter-btn" data-niche="hotel">Гостиницы (15–60 номеров)</button>
+            <button type="button" class="filter-btn" data-niche="club">Компьютерные клубы</button>
+          </div>
+          <button type="button" class="stock-btn" id="heroCopyBgBtn" style="flex:0 0 auto;padding:9px 14px;">Скопировать URL этого фона</button>
+        </div>
+
+        <div class="hero-lab-stage">
+          <img class="hero-lab-bg" id="heroLabBg" src="" alt="" />
+          <div class="hero-lab-scrim"></div>
+          <div class="hero-lab-content">
+            <div class="hero-lab-kicker" id="heroLabKicker"></div>
+            <h3 id="heroLabTitle"></h3>
+            <p id="heroLabDesc"></p>
+            <div class="hero-lab-cta-row">
+              <span class="hero-lab-wa">Обсудить объект в WhatsApp</span>
+              <span class="hero-lab-ghost">Что делаем ↓</span>
+            </div>
+          </div>
+          <div class="hero-lab-person-tag" id="heroLabPersonTag"></div>
+        </div>
+
+        <div class="hero-lab-meta">
+          <div>
+            <div style="font-size:0.82rem;font-weight:700;color:var(--text-secondary);margin-bottom:10px;text-transform:uppercase;letter-spacing:0.06em;">Переключатель вариантов фона (с человеком / без человека):</div>
+            <div class="hero-lab-variants" id="heroVarGrid"></div>
+          </div>
+          <div class="idea-box" style="padding:20px 22px;">
+            <h3 style="font-size:1.02rem;margin-bottom:8px;">Разбор: работает ли человек на фоне?</h3>
+            <p id="heroLabVerdict" style="font-size:0.9rem;margin-bottom:10px;"></p>
+            <ul class="idea-list" id="heroLabTips"></ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== НОВЫЙ БЛОК: ИНТЕРАКТИВНАЯ КАРТА АЛМАТЫ ==================== -->
+    <section class="lab-section" id="almaty-map">
+      <div class="container">
+        <div class="lab-sec-head">
+          <div>
+            <div class="lab-eyebrow">Новинка · География присутствия и локальное SEO</div>
+            <h2>Интерактивная карта Алматы — 3 сценария, зачем она сайту</h2>
+          </div>
+          <p class="lab-sec-note">Покликайте по 3 режимам ниже и по точкам на карте. Это реальная карта Алматы (можно приближать и двигать) — она автоматически подстраивается под светлую и тёмную тему сайта.</p>
+        </div>
+
+        <div class="filter-bar" id="mapModeTabs">
+          <button type="button" class="filter-btn active" data-mode="zones">Сценарий 1: Зоны и время выезда</button>
+          <button type="button" class="filter-btn" data-mode="cases">Сценарий 2: Карта выполненных объектов</button>
+          <button type="button" class="filter-btn" data-mode="service">Сценарий 3: Объекты на сервисе 24/7</button>
+        </div>
+
+        <div class="almaty-grid">
+          <div class="almaty-map-shell">
+            <div id="almatyLeafletMap" aria-label="Интерактивная карта Алматы"></div>
+            <div class="almaty-map-bar">
+              <div class="almaty-legend" id="almatyLegend"></div>
+              <span id="almatyStatus">Нажмите на маркер, чтобы увидеть детали</span>
+            </div>
+          </div>
+
+          <div class="idea-box" style="padding:22px;">
+            <h3 style="font-size:1.08rem;margin-bottom:12px;">Для чего карта Алматы реально полезна</h3>
+            <div class="almaty-use-card active" data-mode-card="zones">
+              <strong>1. Снять страх «долго ждать при аварии»</strong>
+              <p>Для ресторанов, клубов и гостиниц критично время реакции. Показываете 3 зоны выезда по Алматы (30–40 мин в центре, 45–60 мин по городу, 60–90 мин пригород) — клиент сразу понимает, что вы реально рядом.</p>
+            </div>
+            <div class="almaty-use-card" data-mode-card="cases">
+              <strong>2. Живое портфолио вместо «пустых слов»</strong>
+              <p>Пины по знакомым районам (Достык, Аль-Фараби, Абая, Медеуский, Бостандыкский, Алатауский) без раскрытия названий клиентов («Ресторан на Достык — вытяжка и щит»). Работает мощнее любого текстового списка.</p>
+            </div>
+            <div class="almaty-use-card" data-mode-card="service">
+              <strong>3. Продавать абонентский сервис + Local SEO</strong>
+              <p>Показываете, что бригады уже ежедневно ездят по городу и обслуживают объекты. Плюс упоминание районов Алматы вокруг карты помогает ранжироваться в Google и Яндексе по локальным запросам.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
     <!-- ==================== 1. ГАЛЕРЕЯ СТОКОВЫХ ФОТО ==================== -->
     <section class="lab-section" id="stocks">
       <div class="container">
         <div class="lab-sec-head">
           <div>
-            <div class="lab-eyebrow">01 · Референсы и стоки (Unsplash + лучшие кадры)</div>
-            <h2>Фототека по всем 7 направлениям услуг</h2>
+            <div class="lab-eyebrow">03 · Референсы и стоки (Unsplash + Pexels + лучшие кадры)</div>
+            <h2>Фототека: инженеры, управляющие и все направления</h2>
           </div>
           <p class="lab-sec-note">Кликните по любому фото, чтобы открыть крупно в лайтбоксе, или нажмите «Скопировать URL», чтобы забрать оригинал в Figma / на сайт.</p>
         </div>
 
         <div class="filter-bar" id="stockFilters">
-          <button type="button" class="filter-btn active" data-cat="all">Все фото (26)</button>
+          <button type="button" class="filter-btn active" data-cat="all">Все фото (42)</button>
+          <button type="button" class="filter-btn" data-cat="people-eng">Инженеры в работе (4)</button>
+          <button type="button" class="filter-btn" data-cat="people-biz">Люди в бизнесе (12)</button>
           <button type="button" class="filter-btn" data-cat="electro">Электрика и щиты (6)</button>
           <button type="button" class="filter-btn" data-cat="kipia">КИПиА / Автоматика (3)</button>
           <button type="button" class="filter-btn" data-cat="vent">Вентиляция / Кухни (4)</button>
           <button type="button" class="filter-btn" data-cat="cold">Холод и климат (3)</button>
           <button type="button" class="filter-btn" data-cat="water">Котельные и трубы (4)</button>
           <button type="button" class="filter-btn" data-cat="weak">Серверные / Камеры (3)</button>
-          <button type="button" class="filter-btn" data-cat="spaces">Интерьеры объектов (3)</button>
+          <button type="button" class="filter-btn" data-cat="spaces">Интерьеры без людей (3)</button>
         </div>
 
         <div class="stock-grid" id="stockGrid"></div>
@@ -1049,11 +1396,32 @@
 
   <div class="toast" id="copyToast" role="status" aria-live="polite"></div>
 
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
   <script src="../script.js?v=3"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
-      // ==================== 1. БАЗА 26 ПРОВЕРЕННЫХ СТОКОВЫХ ФОТО ====================
+      // ==================== 1. БАЗА 42 ПРОВЕРЕННЫХ СТОКОВЫХ ФОТО ====================
       const STOCKS = [
+        // Инженеры в работе (живые кадры без фальшивых улыбок)
+        { cat: 'people-eng', tag: 'Инженер', title: 'Электрик работает со щитом управления', use: 'Живой кадр процесса — идеально для «О компании» и блока щитов', url: 'https://images.pexels.com/photos/33694019/pexels-photo-33694019.jpeg?auto=compress&cs=tinysrgb&w=1200' },
+        { cat: 'people-eng', tag: 'Инженер', title: 'Диагностика щита мультиметром крупным планом', use: 'Лучший кадр для «Порядка работы» (осмотр и замеры)', url: 'https://images.pexels.com/photos/34054464/pexels-photo-34054464.jpeg?auto=compress&cs=tinysrgb&w=1200' },
+        { cat: 'people-eng', tag: 'Инженер HVAC', title: 'Инженер обслуживает блок кондиционера с манометрами', use: 'Для раздела холода, VRV/VRF и сервиса гостиниц/клубов', url: 'https://images.pexels.com/photos/6471913/pexels-photo-6471913.jpeg?auto=compress&cs=tinysrgb&w=1200' },
+        { cat: 'people-eng', tag: 'Инженер КИПиА', title: 'Настройка и пайка платы автоматики (крупно руки)', use: 'Отлично разбавляет «железо» в разделе КИПиА', url: 'https://images.pexels.com/photos/33020762/pexels-photo-33020762.jpeg?auto=compress&cs=tinysrgb&w=1200' },
+
+        // Люди в бизнесе (управляющие, сотрудники, гости)
+        { cat: 'people-biz', tag: 'Ресторан · Владелец', title: 'Управляющий / владелец в зале уютного кафе', use: 'Тёплый человечный Hero для /restaurants/', url: 'https://images.pexels.com/photos/36729739/pexels-photo-36729739.jpeg?auto=compress&cs=tinysrgb&w=1200' },
+        { cat: 'people-biz', tag: 'Ресторан · Кухня', title: 'Шеф-повар за работой на профессиональной кухне', use: 'Сильный живой кадр для блока вытяжек и силовой кухни', url: 'https://images.pexels.com/photos/24357593/pexels-photo-24357593.jpeg?auto=compress&cs=tinysrgb&w=1200' },
+        { cat: 'people-biz', tag: 'Ресторан · Команда', title: 'Команда поваров в горячем цеху в пик посадки', use: 'Показывает реальную нагрузку кухни и важность климата', url: 'https://images.pexels.com/photos/2696064/pexels-photo-2696064.jpeg?auto=compress&cs=tinysrgb&w=1200' },
+        { cat: 'people-biz', tag: 'Ресторан · Персонал', title: 'Сотрудник в интерьере ресторана', use: 'Альтернативный спокойный фон для /restaurants/', url: 'https://images.pexels.com/photos/12203618/pexels-photo-12203618.jpeg?auto=compress&cs=tinysrgb&w=1200' },
+        { cat: 'people-biz', tag: 'Гостиница · Ресепшн', title: 'Администратор на стойке ресепшн в отеле', use: 'Живой Hero для /hotels/ — сразу виден уровень сервиса', url: 'https://images.pexels.com/photos/5371683/pexels-photo-5371683.jpeg?auto=compress&cs=tinysrgb&w=1200' },
+        { cat: 'people-biz', tag: 'Гостиница · Лобби', title: 'Заселение гостя на стойке ресепшн', use: 'Атмосферный кадр для гостиниц среднего размера', url: 'https://images.pexels.com/photos/3771087/pexels-photo-3771087.jpeg?auto=compress&cs=tinysrgb&w=1200' },
+        { cat: 'people-biz', tag: 'Гостиница · Стойка', title: 'Современная стойка ресепшн и лобби-зона', use: 'Спокойный архитектурный кадр для блока ОПС / СКУД', url: 'https://images.pexels.com/photos/6809658/pexels-photo-6809658.jpeg?auto=compress&cs=tinysrgb&w=1200' },
+        { cat: 'people-biz', tag: 'Клуб · Арена', title: 'Игроки в неоновой киберарене при полной посадке', use: 'Динамичный Hero для /clubs/ — сразу видна нагрузка на сеть и холод', url: 'https://images.pexels.com/photos/9072320/pexels-photo-9072320.jpeg?auto=compress&cs=tinysrgb&w=1200' },
+        { cat: 'people-biz', tag: 'Клуб · Портрет', title: 'Девушка за игровым ПК в неоновом свете', use: 'Фокусный кадр с лицом для теста Hero /clubs/', url: 'https://images.pexels.com/photos/7862508/pexels-photo-7862508.jpeg?auto=compress&cs=tinysrgb&w=1200' },
+        { cat: 'people-biz', tag: 'Клуб · Компания', title: 'Команда в игровом зале с неоновой подсветкой', use: 'Живая атмосфера вечернего клуба (VIP-зона / буткемп)', url: 'https://images.pexels.com/photos/7862338/pexels-photo-7862338.jpeg?auto=compress&cs=tinysrgb&w=1200' },
+        { cat: 'people-biz', tag: 'Клуб · Турнир', title: 'Киберспортсмены в зале с приглушённым светом', use: 'Хорошо ложится под белый заголовок в /clubs/', url: 'https://images.pexels.com/photos/9072318/pexels-photo-9072318.jpeg?auto=compress&cs=tinysrgb&w=1200' },
+        { cat: 'people-biz', tag: 'Клуб · Игроки', title: 'Игроки в наушниках за мощными станциями', use: 'Дополнительный живой кадр для блока «Охлаждение зала»', url: 'https://images.pexels.com/photos/15870664/pexels-photo-15870664.jpeg?auto=compress&cs=tinysrgb&w=1200' },
+
         // Электрика и щиты
         { cat: 'electro', tag: 'Электрика', title: 'Автоматы ABB C10/C16 и синяя шина N', use: 'Идеально для блока сборки щитов и «После»', url: 'https://images.unsplash.com/photo-1576446470246-499c738d1c8e?auto=format&fit=crop&w=1200&q=85' },
         { cat: 'electro', tag: 'Электрика', title: 'Открытый силовой шкаф с кабелями', use: 'Для раздела ВРУ/ГРЩ или кейса переборки', url: 'https://images.unsplash.com/photo-1783419752280-46a2073ef7dc?auto=format&fit=crop&w=1200&q=85' },
@@ -1278,6 +1646,295 @@
       };
       checkInputs.forEach((inp) => inp.addEventListener('change', updateCheck));
       updateCheck();
+
+      // ==================== НОВЫЙ БЛОК: HERO С ЛЮДЬМИ (3 НИШИ) ====================
+      const HERO_NICHES = {
+        rest: {
+          kicker: 'Рестораны, кафе и кухни HoReCa',
+          title: 'Вытяжка, электрика и холод, чтобы кухня работала без сбоев',
+          desc: 'Забираем на себя всё инженерное хозяйство заведения: от кухонных зонтов и баланса фаз до холодильных камер и сервиса 24/7. Вы занимаетесь гостями — мы следим за техникой.',
+          verdict: 'Для ресторанов кадр с живым владельцем, управляющим или шефом в интерьере работает на 10 из 10: владелец бизнеса мгновенно узнаёт себя и свою команду, а сайт перестаёт выглядеть как холодный каталог вентиляции.',
+          tips: [
+            'Лучше всего работает средний план: человек справа (в правой трети кадра), а слева — тёмный градиент под заголовок и кнопку WhatsApp.',
+            'Избегайте «глянцевых» улыбок в зубы: спокойный уверенный взгляд или человек в деле (на кухне / в зале) вызывает в разы больше доверия.'
+          ],
+          variants: [
+            {
+              label: 'Вариант A · Владелец в зале',
+              person: 'Владелец / управляющий в зале',
+              note: 'Тёплая атмосфера — акцент на спокойствие владельца',
+              url: 'https://images.pexels.com/photos/36729739/pexels-photo-36729739.jpeg?auto=compress&cs=tinysrgb&w=1400'
+            },
+            {
+              label: 'Вариант B · Шеф в горячем цеху',
+              person: 'Шеф-повар в процессе работы',
+              note: 'Живой драйв кухни — сразу понятна задача по вытяжке и силе',
+              url: 'https://images.pexels.com/photos/24357593/pexels-photo-24357593.jpeg?auto=compress&cs=tinysrgb&w=1400'
+            },
+            {
+              label: 'Сравнение · Без людей (текущий)',
+              person: 'Только интерьер (без людей)',
+              note: 'Текущий стиль /restaurants/ — чистый, но более «холодный»',
+              url: '../assets/figma/rest-hero.jpg'
+            }
+          ]
+        },
+        hotel: {
+          kicker: 'Гостиницы среднего размера (15–60 номеров)',
+          title: 'Тихий климат, горячая вода и стабильный свет в каждом номере',
+          desc: 'Проектируем, монтируем и обслуживаем инженерные системы гостиниц под ключ: бойлерные с рециркуляцией, тихие сплит/VRV, щиты ВРУ и пожарную безопасность ОПС.',
+          verdict: 'В гостиничном бизнесе всё держится на гостеприимстве и оценках на Booking/2ГИС. Живой администратор на ресепшн сразу задаёт правильный масштаб (живой работающий отель, а не рендер квартиры).',
+          tips: [
+            'Кадр с девушкой/парнем на стойке ресепшн моментально даёт ощущение «работающей гостиницы», где важны тишина и бесперебойный сервис.',
+            'Можно комбинировать: на первом экране — живой ресепшн, а ниже в блоках — тихие номера, котельная и щиты.'
+          ],
+          variants: [
+            {
+              label: 'Вариант A · Администратор на ресепшн',
+              person: 'Сотрудник на стойке ресепшн',
+              note: 'Сразу считывается «гостиница» и высокий уровень сервиса',
+              url: 'https://images.pexels.com/photos/5371683/pexels-photo-5371683.jpeg?auto=compress&cs=tinysrgb&w=1400'
+            },
+            {
+              label: 'Вариант B · Работа с гостем в лобби',
+              person: 'Администратор и гость на стойке',
+              note: 'Живая сцена заселения — акцент на комфорт гостей',
+              url: 'https://images.pexels.com/photos/3771087/pexels-photo-3771087.jpeg?auto=compress&cs=tinysrgb&w=1400'
+            },
+            {
+              label: 'Сравнение · Номер без людей',
+              person: 'Только номер (текущий /hotels/)',
+              note: 'Уютно, но без человека чуть больше похоже на дизайн интерьера',
+              url: '../assets/figma/hotels-hero.jpg'
+            }
+          ]
+        },
+        club: {
+          kicker: 'Компьютерные клубы и кибер-арены',
+          title: 'Электрика, охлаждение и сеть под полную посадку 24/7',
+          desc: 'Чтобы не выбивало автоматы в прайм-тайм, не грелись видеокарты и в зале всегда было свежо. Собираем силовые щиты с запасом, канальный холод и серверную под ключ.',
+          verdict: 'В компьютерных клубах живые люди в зале (администратор или полная посадка игроков в неоновом свете) сразу показывают главную боль — высокую плотность ПК, тепловыделение и вечернюю нагрузку.',
+          tips: [
+            'Портрет девушки/парня в неоновом зале хорошо цепляет взгляд с первых секунд — особенно на мобильных.',
+            'Общий план с живой полной посадкой наглядно продаёт идею «клуб забит на 100%, и ничего не выбивает».'
+          ],
+          variants: [
+            {
+              label: 'Вариант A · Девушка в неоновом зале',
+              person: 'Крупный живой портрет в зале',
+              note: 'Сильный визуальный фокус на лице + неоновый свет клуба',
+              url: 'https://images.pexels.com/photos/7862508/pexels-photo-7862508.jpeg?auto=compress&cs=tinysrgb&w=1400'
+            },
+            {
+              label: 'Вариант B · Полная посадка в арене',
+              person: 'Живой зал с игроками в пик',
+              note: 'Показывает реальную загрузку клуба и масштаб объекта',
+              url: 'https://images.pexels.com/photos/9072320/pexels-photo-9072320.jpeg?auto=compress&cs=tinysrgb&w=1400'
+            },
+            {
+              label: 'Сравнение · Текущий /clubs/',
+              person: 'Текущая обложка /clubs/',
+              note: 'Для прямого сравнения с тем, что сейчас на сайте',
+              url: '../assets/figma/clubs-hero.jpg'
+            }
+          ]
+        }
+      };
+
+      let curNiche = 'rest';
+      let curVarIdx = 0;
+      const heroLabBg = document.getElementById('heroLabBg');
+      const heroLabKicker = document.getElementById('heroLabKicker');
+      const heroLabTitle = document.getElementById('heroLabTitle');
+      const heroLabDesc = document.getElementById('heroLabDesc');
+      const heroLabPersonTag = document.getElementById('heroLabPersonTag');
+      const heroVarGrid = document.getElementById('heroVarGrid');
+      const heroLabVerdict = document.getElementById('heroLabVerdict');
+      const heroLabTips = document.getElementById('heroLabTips');
+      const heroCopyBgBtn = document.getElementById('heroCopyBgBtn');
+
+      const renderHeroLab = () => {
+        const data = HERO_NICHES[curNiche];
+        const variant = data.variants[curVarIdx] || data.variants[0];
+        heroLabBg.src = variant.url;
+        heroLabBg.alt = variant.label;
+        heroLabKicker.textContent = data.kicker;
+        heroLabTitle.textContent = data.title;
+        heroLabDesc.textContent = data.desc;
+        heroLabPersonTag.innerHTML = `<strong>${variant.person}</strong>${variant.note}`;
+        heroLabVerdict.textContent = data.verdict;
+        heroLabTips.innerHTML = data.tips.map((t) => `<li>${t}</li>`).join('');
+
+        heroVarGrid.innerHTML = data.variants.map((v, idx) => `
+          <button type="button" class="hero-var-card ${idx === curVarIdx ? 'active' : ''}" data-idx="${idx}">
+            <img src="${v.url}" alt="${v.label}" loading="lazy" />
+            <span>${v.label}</span>
+          </button>
+        `).join('');
+
+        heroVarGrid.querySelectorAll('.hero-var-card').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            curVarIdx = Number(btn.dataset.idx);
+            renderHeroLab();
+          });
+        });
+      };
+
+      document.querySelectorAll('#heroNicheTabs .filter-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('#heroNicheTabs .filter-btn').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          curNiche = btn.dataset.niche;
+          curVarIdx = 0;
+          renderHeroLab();
+        });
+      });
+
+      heroCopyBgBtn.addEventListener('click', async () => {
+        const url = HERO_NICHES[curNiche].variants[curVarIdx].url;
+        const fullUrl = url.startsWith('http') ? url : new URL(url, window.location.href).href;
+        try {
+          await navigator.clipboard.writeText(fullUrl);
+          showToast('URL выбранного фона Hero скопирован!');
+        } catch {
+          showToast(fullUrl);
+        }
+      });
+      renderHeroLab();
+
+      // ==================== НОВЫЙ БЛОК: ИНТЕРАКТИВНАЯ КАРТА АЛМАТЫ ====================
+      if (window.L && document.getElementById('almatyLeafletMap')) {
+        const map = L.map('almatyLeafletMap', {
+          center: [43.2389, 76.9150],
+          zoom: 12,
+          scrollWheelZoom: false
+        });
+
+        let tileLayer = null;
+        const setMapTiles = () => {
+          const isLight = document.documentElement.getAttribute('data-theme') === 'light';
+          const tileUrl = isLight
+            ? 'https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png'
+            : 'https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png';
+          if (tileLayer) map.removeLayer(tileLayer);
+          tileLayer = L.tileLayer(tileUrl, {
+            attribution: '&copy; OpenStreetMap &copy; CARTO',
+            maxZoom: 18
+          }).addTo(map);
+        };
+        setMapTiles();
+
+        // Синхронизируем тайлы при переключении темы в шапке
+        const themeBtn = document.getElementById('themeToggle');
+        if (themeBtn) {
+          themeBtn.addEventListener('click', () => setTimeout(setMapTiles, 60));
+        }
+
+        const layerGroup = L.layerGroup().addTo(map);
+        const legendEl = document.getElementById('almatyLegend');
+        const statusEl = document.getElementById('almatyStatus');
+
+        const makeIcon = (color) => L.divIcon({
+          className: '',
+          html: `<div class="ec-pin" style="background:${color};"></div>`,
+          iconSize: [16, 16],
+          iconAnchor: [8, 8]
+        });
+
+        const renderMapMode = (mode) => {
+          layerGroup.clearLayers();
+          document.querySelectorAll('[data-mode-card]').forEach((c) => {
+            c.classList.toggle('active', c.dataset.modeCard === mode);
+          });
+
+          if (mode === 'zones') {
+            L.circle([43.2389, 76.9250], { radius: 9500, color: '#64748b', fillColor: '#94a3b8', fillOpacity: 0.12, weight: 1.5, dashArray: '6 6' })
+              .bindPopup('<strong>Зона 3 · Пригород и окраины</strong><br>Алатауский, Наурызбайский, Талгар, Каскелен.<br>Выезд: <b>60–90 минут</b>.').addTo(layerGroup);
+            L.circle([43.2389, 76.9250], { radius: 5500, color: '#0e86d4', fillColor: '#1882e6', fillOpacity: 0.15, weight: 2 })
+              .bindPopup('<strong>Зона 2 · Город Алматы</strong><br>Бостандыкский, Ауэзовский, Жетысуский, Турксибский.<br>Выезд: <b>45–60 минут</b>.').addTo(layerGroup);
+            L.circle([43.2430, 76.9380], { radius: 2600, color: '#16a34a', fillColor: '#22c55e', fillOpacity: 0.22, weight: 2 })
+              .bindPopup('<strong>Зона 1 · Центр и Золотой квадрат</strong><br>Достык, Абая, Аль-Фараби, Алмалинский и Медеуский.<br>Аварийный выезд: <b>30–40 минут</b>.').addTo(layerGroup);
+
+            L.marker([43.2430, 76.9380], { icon: makeIcon('#16a34a') })
+              .bindPopup('<strong>Дежурная бригада Energy Control</strong><br>Оперативный выезд по Алматы').addTo(layerGroup);
+
+            map.setView([43.2389, 76.9150], 11);
+            legendEl.innerHTML = `
+              <span class="almaty-dot"><i style="background:#22c55e;"></i>30–40 мин (Центр)</span>
+              <span class="almaty-dot"><i style="background:#1882e6;"></i>45–60 мин (Алматы)</span>
+              <span class="almaty-dot"><i style="background:#64748b;"></i>60–90 мин (Пригород)</span>
+            `;
+            statusEl.textContent = 'Кликните по любой зоне, чтобы увидеть время выезда';
+          }
+
+          if (mode === 'cases') {
+            const cases = [
+              { pos: [43.2365, 76.9565], color: '#f59e0b', title: 'Ресторан на пр. Достык', desc: 'Кухонные зонты, приточка и балансировка 3 фаз (4 дня).' },
+              { pos: [43.2392, 76.8980], color: '#0e86d4', title: 'Киберклуб на пр. Абая', desc: 'Силовой щит на 80 ПК, канальный холод и серверная стойка.' },
+              { pos: [43.2180, 76.9285], color: '#8b5cf6', title: 'Гостиница в Бостандыкском районе', desc: 'Бойлерная с рециркуляцией ГВС, тихие сплиты и ОПС.' },
+              { pos: [43.2585, 76.9290], color: '#f59e0b', title: 'Кофейня и пекарня (Алмалинский)', desc: 'Переборка ВРУ, защита от перегрева клемм и вытяжка.' },
+              { pos: [43.2260, 76.8620], color: '#0e86d4', title: 'Компьютерный клуб (Ауэзовский)', desc: 'Модернизация щита, реле напряжения и сервис 24/7.' },
+              { pos: [43.2920, 76.8750], color: '#ef4444', title: 'Пищевой цех (Алатауский район)', desc: 'Холодильная камера, КИПиА и промышленная вентиляция.' },
+              { pos: [43.2120, 76.9580], color: '#8b5cf6', title: 'Мини-отель у пр. Аль-Фараби', desc: 'Ревизия VRV-системы, чистка и договор на обслуживание.' }
+            ];
+            cases.forEach((c) => {
+              L.marker(c.pos, { icon: makeIcon(c.color) })
+                .bindPopup(`<strong>${c.title}</strong><br>${c.desc}`).addTo(layerGroup);
+            });
+            map.setView([43.2420, 76.9150], 12);
+            legendEl.innerHTML = `
+              <span class="almaty-dot"><i style="background:#f59e0b;"></i>Рестораны</span>
+              <span class="almaty-dot"><i style="background:#0e86d4;"></i>Клубы</span>
+              <span class="almaty-dot"><i style="background:#8b5cf6;"></i>Гостиницы</span>
+              <span class="almaty-dot"><i style="background:#ef4444;"></i>Производство</span>
+            `;
+            statusEl.textContent = 'Нажмите на любой маркер — откроется пример карточки кейса';
+          }
+
+          if (mode === 'service') {
+            const pts = [
+              [43.255, 76.942], [43.248, 76.918], [43.241, 76.951], [43.233, 76.932],
+              [43.229, 76.895], [43.219, 76.912], [43.222, 76.949], [43.261, 76.905],
+              [43.237, 76.872], [43.214, 76.885], [43.268, 76.935], [43.245, 76.961]
+            ];
+            pts.forEach((p, idx) => {
+              L.circleMarker(p, {
+                radius: 7,
+                color: '#ffffff',
+                weight: 2,
+                fillColor: '#16a34a',
+                fillOpacity: 0.92
+              }).bindPopup(`<strong>Объект на обслуживании #${idx + 1}</strong><br>Плановый обход + аварийный выезд по договору SLA.`).addTo(layerGroup);
+            });
+            map.setView([43.2400, 76.9200], 12);
+            legendEl.innerHTML = `
+              <span class="almaty-dot"><i style="background:#16a34a;"></i>Объект на регулярном обслуживании (демо-сетка)</span>
+            `;
+            statusEl.textContent = 'Показывает плотность присутствия бригад Energy Control в Алматы';
+          }
+        };
+
+        document.querySelectorAll('#mapModeTabs .filter-btn').forEach((btn) => {
+          btn.addEventListener('click', () => {
+            document.querySelectorAll('#mapModeTabs .filter-btn').forEach((b) => b.classList.remove('active'));
+            btn.classList.add('active');
+            renderMapMode(btn.dataset.mode);
+          });
+        });
+
+        document.querySelectorAll('[data-mode-card]').forEach((card) => {
+          card.style.cursor = 'pointer';
+          card.addEventListener('click', () => {
+            const mode = card.dataset.modeCard;
+            document.querySelectorAll('#mapModeTabs .filter-btn').forEach((b) => {
+              b.classList.toggle('active', b.dataset.mode === mode);
+            });
+            renderMapMode(mode);
+          });
+        });
+
+        renderMapMode('zones');
+      }
     });
   </script>
 </body>
