@@ -951,14 +951,235 @@
       background: rgba(24, 130, 230, 0.12);
     }
 
+    /* ==================== ПСЕВДО-3D ЛАБОРАТОРИЯ ВЕНТИЛЯЦИИ И УЗЛОВ ==================== */
+    .vent3d-grid {
+      display: grid;
+      grid-template-columns: 1.55fr 0.78fr;
+      gap: 22px;
+      align-items: stretch;
+    }
+    .vent3d-stage {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: #071325;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 22px 52px rgba(8, 22, 42, 0.22);
+    }
+    [data-theme="light"] .vent3d-stage {
+      background: #eef5fc;
+      box-shadow: 0 18px 42px rgba(15, 35, 65, 0.1);
+    }
+    .vent3d-canvas-wrap {
+      position: relative;
+      width: 100%;
+      flex: 1;
+      min-height: 490px;
+      cursor: grab;
+    }
+    #vent3dCanvas {
+      width: 100%;
+      height: 100%;
+      min-height: 490px;
+      display: block;
+    }
+    .vent3d-telemetry {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      padding: 12px 16px;
+      border-top: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+    }
+    .vent3d-kpi {
+      padding: 8px 10px;
+      border-radius: 10px;
+      background: rgba(24, 130, 230, 0.06);
+      border: 1px solid var(--border-subtle);
+    }
+    .vent3d-kpi small {
+      display: block;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-secondary);
+      margin-bottom: 3px;
+    }
+    .vent3d-kpi strong {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.94rem;
+      color: var(--text-white);
+    }
+    .vent3d-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      padding: 22px;
+      border-radius: 18px;
+      border: 1px solid var(--border-subtle);
+      background: var(--bg-card);
+    }
+    .vent3d-panel h3 {
+      font-size: 1.06rem;
+      font-weight: 800;
+      color: var(--text-white);
+      margin: 0;
+    }
+    .vent3d-slider-box {
+      padding: 14px;
+      border-radius: 12px;
+      background: rgba(24, 130, 230, 0.06);
+      border: 1px solid var(--border-subtle);
+    }
+    .vent3d-slider-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-white);
+    }
+    .vent3d-slider-head span {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--sky-accent);
+    }
+    .vent3d-slider-box input[type="range"] {
+      width: 100%;
+      accent-color: #0e86d4;
+      cursor: pointer;
+    }
+    .vent3d-toggles {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .vent3d-toggle-btn {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border-strong);
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .vent3d-toggle-btn.active {
+      background: rgba(14, 134, 212, 0.14);
+      border-color: var(--sky-accent);
+      color: var(--text-white);
+    }
+    .vent3d-status-note {
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: rgba(34, 197, 94, 0.08);
+      border: 1px solid rgba(34, 197, 94, 0.25);
+      font-size: 0.84rem;
+      line-height: 1.48;
+      color: var(--text-white);
+    }
+
+    /* Витрина 3 псевдо-3D мини-модулей */
+    .p3d-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+    .p3d-card {
+      border-radius: 16px;
+      overflow: hidden;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-card);
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 14px 36px rgba(8, 22, 42, 0.12);
+    }
+    .p3d-canvas-wrap {
+      position: relative;
+      width: 100%;
+      height: 290px;
+      cursor: move;
+      overflow: hidden;
+    }
+    .p3d-canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+    .p3d-badge {
+      position: absolute;
+      top: 12px;
+      left: 12px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: rgba(7, 19, 38, 0.8);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      color: #e2e8f0;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 700;
+      backdrop-filter: blur(6px);
+      pointer-events: none;
+    }
+    [data-theme="light"] .p3d-badge {
+      background: rgba(255, 255, 255, 0.9);
+      color: #0f2544;
+    }
+    .p3d-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      flex: 1;
+    }
+    .p3d-body h3 {
+      font-size: 1rem;
+      font-weight: 800;
+      color: var(--text-white);
+      margin: 0;
+    }
+    .p3d-body p {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      line-height: 1.48;
+      margin: 0;
+      flex: 1;
+    }
+    .p3d-btn {
+      padding: 9px 12px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: rgba(14, 134, 212, 0.1);
+      color: var(--text-white);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+    .p3d-btn:hover {
+      border-color: var(--sky-accent);
+      background: rgba(14, 134, 212, 0.2);
+    }
+
     @media (max-width: 1120px) {
       .stock-grid { grid-template-columns: repeat(3, 1fr); }
+      .p3d-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 900px) {
       .stock-grid { grid-template-columns: repeat(2, 1fr); }
-      .ba-grid, .tz-wrap, .risk-grid, .cases-grid, .sla-grid, .check-wrap, .ideas-grid, .hero-lab-meta, .almaty-grid {
+      .ba-grid, .tz-wrap, .risk-grid, .cases-grid, .sla-grid, .check-wrap, .ideas-grid, .hero-lab-meta, .almaty-grid, .vent3d-grid {
         grid-template-columns: 1fr;
       }
+      .vent3d-telemetry { grid-template-columns: 1fr; }
+      .vent3d-canvas-wrap, #vent3dCanvas { min-height: 360px; }
       .hero-lab-content { padding: 30px 24px; }
       .hero-lab-stage { min-height: 410px; }
     }
@@ -977,10 +1198,10 @@
       </a>
       <nav class="top-nav" aria-label="Навигация мастерской">
         <a href="../">← На основной сайт</a>
-        <a href="#hero-people">Hero с людьми</a>
+        <a href="#vent-3d">3D Вентиляция</a>
+        <a href="#pseudo3d-gallery">Псевдо-3D узлы</a>
         <a href="#almaty-map">Карта Алматы</a>
-        <a href="#stocks">Фото-стоки (42)</a>
-        <a href="#prototypes">Прототипы</a>
+        <a href="#stocks">Стоки (42)</a>
       </nav>
       <div class="header-cta">
         <button type="button" class="theme-toggle" id="themeToggle" aria-label="Переключить тему" title="Переключить тему">
@@ -1005,18 +1226,141 @@
 
     <div class="lab-subnav">
       <div class="container lab-subnav-row">
-        <a href="#hero-people">1. Hero с людьми (3 ниши)</a>
-        <a href="#almaty-map">2. Карта Алматы</a>
-        <a href="#stocks">3. Галерея стоков (42)</a>
-        <a href="#before-after">4. Слайдер До/После</a>
-        <a href="#tz-builder">5. Конструктор ТЗ</a>
-        <a href="#risk-map">6. Карта рисков</a>
-        <a href="#cases">7. Шаблон кейсов</a>
-        <a href="#sla">8. Тарифы (SLA)</a>
-        <a href="#checklist">9. Чек-лист</a>
-        <a href="#strategy">10. Стратегия и Reels</a>
+        <a href="#vent-3d">1. Псевдо-3D Вентиляция</a>
+        <a href="#pseudo3d-gallery">2. 3D-Витрина (Холод · Котельная · СКС)</a>
+        <a href="#hero-people">3. Hero с людьми (3 ниши)</a>
+        <a href="#almaty-map">4. Карта Алматы</a>
+        <a href="#stocks">5. Галерея стоков (42)</a>
+        <a href="#before-after">6. Слайдер До/После</a>
+        <a href="#tz-builder">7. Конструктор ТЗ</a>
+        <a href="#risk-map">8. Карта рисков</a>
+        <a href="#cases">9. Кейсы</a>
+        <a href="#sla">10. Тарифы SLA</a>
+        <a href="#checklist">11. Чек-лист</a>
+        <a href="#strategy">12. Стратегия</a>
       </div>
     </div>
+
+    <!-- ==================== НОВЫЙ ХИТ: ПСЕВДО-3D СИСТЕМА ВЕНТИЛЯЦИИ ==================== -->
+    <section class="lab-section" id="vent-3d">
+      <div class="container">
+        <div class="lab-sec-head">
+          <div>
+            <div class="lab-eyebrow">Новинка · Интерактивная 2.5D Изометрия + физика потоков</div>
+            <h2>Псевдо-3D Вентиляция: приток, зонт, калорифер и баланс воздуха</h2>
+          </div>
+          <p class="lab-sec-note">Поводите мышкой по 3D-сцене (работает объёмный параллакс), покрутите мощность вытяжки, выключите приточку или включите «Рентген коробов» — клиент за 5 секунд понимает, зачем нужен правильный проект вентиляции.</p>
+        </div>
+
+        <div class="filter-bar" id="ventSceneTabs">
+          <button type="button" class="filter-btn active" data-vscene="kitchen">Объект 1: Кухня ресторана (плита + зонт)</button>
+          <button type="button" class="filter-btn" data-vscene="club">Объект 2: Игровой зал киберклуба</button>
+          <button type="button" class="filter-btn" data-vscene="factory">Объект 3: Производственный цех</button>
+        </div>
+
+        <div class="vent3d-grid">
+          <div class="vent3d-stage">
+            <div class="vent3d-canvas-wrap">
+              <canvas id="vent3dCanvas" aria-label="Интерактивная псевдо-3D модель системы вентиляции"></canvas>
+            </div>
+            <div class="vent3d-telemetry">
+              <div class="vent3d-kpi">
+                <small>Температура в зале</small>
+                <strong id="ventMetricTemp">+21.0 °C</strong>
+              </div>
+              <div class="vent3d-kpi">
+                <small>Воздухообмен</small>
+                <strong id="ventMetricFlow">3 570 м³/ч</strong>
+              </div>
+              <div class="vent3d-kpi">
+                <small>Баланс давления</small>
+                <strong id="ventMetricBalance" style="color:#16a34a;">0 Па · Баланс OK</strong>
+              </div>
+            </div>
+          </div>
+
+          <div class="vent3d-panel">
+            <h3>Пульт инженера вентиляции</h3>
+            <div class="vent3d-slider-box">
+              <div class="vent3d-slider-head">
+                <label for="ventPowerSlider">Тяга вытяжки / дымососа</label>
+                <span id="ventPowerVal">85%</span>
+              </div>
+              <input type="range" id="ventPowerSlider" min="0" max="100" value="85" />
+              <small style="display:block;margin-top:6px;font-size:0.78rem;color:var(--text-secondary);">Убавьте ниже 35% — увидите, как дым и духота расползаются по залу.</small>
+            </div>
+
+            <div class="vent3d-toggles">
+              <button type="button" class="vent3d-toggle-btn active" id="ventToggleSupply">Приточка: ВКЛ</button>
+              <button type="button" class="vent3d-toggle-btn active" id="ventToggleHeater">Калорифер (-15°→+21°): ВКЛ</button>
+              <button type="button" class="vent3d-toggle-btn" id="ventToggleXray">Рентген коробов: ВЫКЛ</button>
+            </div>
+
+            <div class="vent3d-status-note" id="ventMetricStatus">
+              Идеальный зимний режим: свежий воздух подогревается калорифером до +21°C
+            </div>
+
+            <p style="font-size:0.82rem;color:var(--text-secondary);line-height:1.48;margin:0;">
+              <strong>Где применить:</strong> такую живую 3D-сцену можно поставить в Hero отдельной страницы <code>/ventilation/</code> или прямо в блок вентиляции на главной — никто из конкурентов в Алматы не объясняет баланс притока и вытяжки так наглядно.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== ВИТРИНА 3 ПСЕВДО-3D ИНЖЕНЕРНЫХ УЗЛОВ ==================== -->
+    <section class="lab-section" id="pseudo3d-gallery">
+      <div class="container">
+        <div class="lab-sec-head">
+          <div>
+            <div class="lab-eyebrow">Новинка · Псевдо-3D Витрина остальных направлений</div>
+            <h2>Холод, Котельная и Слаботочка в живой 2.5D изометрии</h2>
+          </div>
+          <p class="lab-sec-note">Наведите мышку на любую 3D-карточку (работает наклон/параллакс) и нажмите кнопку режима внизу. Любой из этих модулей можно вынести прямо на боевые страницы.</p>
+        </div>
+
+        <div class="p3d-grid">
+          <!-- 1. Холодильная камера и чиллер -->
+          <article class="p3d-card">
+            <div class="p3d-canvas-wrap">
+              <canvas id="cold3dCanvas" aria-label="Псевдо-3D холодильная камера и конденсатор"></canvas>
+              <span class="p3d-badge" id="cold3dBadge">-18.0 °C · ШОК/ХРАНЕНИЕ</span>
+            </div>
+            <div class="p3d-body">
+              <h3>Холодильная камера + чиллер</h3>
+              <p>Полупрозрачная сэндвич-камера в разрезе: вращаются вентиляторы воздухоохладителя, циркулирует холод и бежит фреон по медным трассам к наружному конденсатору.</p>
+              <button type="button" class="p3d-btn" id="cold3dToggle">Режим: Морозилка -18°C</button>
+            </div>
+          </article>
+
+          <!-- 2. Котельная и бойлер ГВС -->
+          <article class="p3d-card">
+            <div class="p3d-canvas-wrap">
+              <canvas id="boiler3dCanvas" aria-label="Псевдо-3D котельная и бойлер ГВС"></canvas>
+              <span class="p3d-badge" id="boiler3dBadge">+65 °C · ГВС СТАБИЛЬНО</span>
+            </div>
+            <div class="p3d-body">
+              <h3>Котельная и контур ГВС</h3>
+              <p>Котёл с живым пламенем, бойлер с видимым градиентом нагрева, коллекторная гребёнка, трубы подачи/обратки и резервный насос, который включается в пик нагрузки отеля.</p>
+              <button type="button" class="p3d-btn" id="boiler3dToggle">Нагрузка: Штатный режим</button>
+            </div>
+          </article>
+
+          <!-- 3. Серверная 42U, камеры и ОПС -->
+          <article class="p3d-card">
+            <div class="p3d-canvas-wrap">
+              <canvas id="weak3dCanvas" aria-label="Псевдо-3D серверная стойка, видеонаблюдение и ОПС"></canvas>
+              <span class="p3d-badge" id="weak3dBadge">СЕТЬ 10 Гбит/с · ОПС НОРМА</span>
+            </div>
+            <div class="p3d-body">
+              <h3>Серверная 42U, камеры и ОПС</h3>
+              <p>Стойка с мигающими LED-портами, сканирующая камера видеонаблюдения и датчик ОПС на потолке. По кнопке можно протестировать отработку пожарной тревоги и СОУЭ.</p>
+              <button type="button" class="p3d-btn" id="weak3dToggle">Тест тревоги ОПС / СОУЭ</button>
+            </div>
+          </article>
+        </div>
+      </div>
+    </section>
 
     <!-- ==================== НОВЫЙ БЛОК: HERO С ЖИВЫМИ ЛЮДЬМИ ==================== -->
     <section class="lab-section" id="hero-people">
@@ -1472,6 +1816,7 @@
   <div class="toast" id="copyToast" role="status" aria-live="polite"></div>
 
   <script src="../script.js?v=3"></script>
+  <script src="pseudo3d.js?v=1"></script>
   <script>
     document.addEventListener('DOMContentLoaded', () => {
       // ==================== 1. БАЗА 42 ПРОВЕРЕННЫХ СТОКОВЫХ ФОТО ====================
